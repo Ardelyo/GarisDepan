@@ -23,7 +23,7 @@ export interface Tambahan {
   /** daerah yang sedang melebur: [dari, ke] */ lebur: [number, number][];
 }
 const baru = (): Tambahan => ({ pasif: [], sudah: [], rencana: {}, laut: [], rusak: {}, buka: [], muda: {}, gerilya: -99, sisa: 0, sapu: [], lebur: [] });
-const HARI = 864e5, PETAK = 8; // sel per petak gerilya
+const PETAK = 8; // sel per petak gerilya
 
 /** Kota menurut nama; ejaan lain boleh ditulis dengan garis tegak. */
 export function cariKota(D: Dunia, nama: string): Kota | undefined { for (const n of nama.split('|')) { const k = D.kota.find(q => q.n === n); if (k) return k; } return undefined; }
@@ -37,7 +37,7 @@ export class Siasat {
   }
   k(nama: string) { if (!this.kota.has(nama)) this.kota.set(nama, cariKota(this.s.D, nama)); return this.kota.get(nama); }
   /** hari perang untuk sebuah tanggal */
-  hari(tgl: string) { let h = this.hariKe.get(tgl); if (h === undefined) this.hariKe.set(tgl, h = (Date.parse(tgl + 'T06:00:00Z') - this.s.mulai.getTime()) / HARI); return h; }
+  hari(tgl: string) { let h = this.hariKe.get(tgl); if (h === undefined) this.hariKe.set(tgl, h = (Date.parse(tgl + 'T06:00:00Z') - this.s.mulai.getTime()) / this.s.msHari); return h; }
   private pemilik(k: Kota) { return this.s.M.milik[k.s]; }
   /** kabar yang dilihat pemain, siapa pun pelakunya */
   private warta(teks: string, x = 0, y = 0) { if (this.s.pemain >= 0) this.s.kej.push({ t: 'lapor', teks, nat: this.s.pemain, x, y } as Kejadian); }

@@ -29,7 +29,7 @@ export function sektor(s: Sim, n: number): Sektor[] {
 }
 
 export function pikirNPC(s: Sim, n: Negara) {
-  const id = n.id;
+  const id = n.id; if (s.laga) { s.laga.pikir(n); return; }
   if (!n.ikut) { diplomasi(s, n); return; }
   // produksi: campuran sesuai sifat, cadangan dulu bila garis tipis
   const punya = s.U.filter(u => u.nat === id); const arm = punya.filter(u => u.tipe === 'arm').length;
@@ -41,7 +41,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
   for (const o of ops) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean); if (uu.length && uu.reduce((a, u) => a + u.sup, 0) / uu.length < (T.khusus?.logistik ? .4 : .3)) s.batalkan(o.id); }
   const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55 && !u.tugas && !s.siasat?.dipesan(u));
-  const batas = Math.max(1, Math.min(T.operasi[NEGARA[id].kode] ?? 2, Math.round(punya.length / 11))) + (s.sulit > 1.2 ? 1 : 0);
+  const batas = Math.max(1, Math.min(T.operasi[NEGARA[id].kode] ?? 2, Math.round(punya.length / (T.skala?.operasiPer ?? 11)))) + (s.sulit > 1.2 ? 1 : 0);
   if (ops.length < batas && siap.length > 2) {
     const ag = T.agresif[NEGARA[id].kode] ?? .8, agresif = typeof ag === 'number' ? ag : s.hari > ag[1] ? ag[2] : ag[0];
     const musim = s.musim() > .5 && T.gentarDingin.includes(NEGARA[id].kode) ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;

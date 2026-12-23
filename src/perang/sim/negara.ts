@@ -1,5 +1,7 @@
 /** Identitas negara dan aturan tiap teater (peta). Indeks negara mengikuti daftar negara di peta/<teater>/dunia.json. */
 import { TEATER_ASIA } from './teater-asia';
+import type { AturanLaga } from './laga';
+import type { Skala } from './skala';
 export type Bentuk = 'belah' | 'bulat' | 'kotak';
 export type Blok = 'poros' | 'sekutu' | 'komintern' | '';
 export interface NegaraMeta {
@@ -61,6 +63,7 @@ export interface Skenario {
   main: string[];
   /** susunan awal menurut kota; negara tanpa daftar ini disebar di perbatasannya menurut `pasukan` */ letak?: Record<string, Letak[]>;
   /** ibu kota pada tanggal mulai bila bukan yang tertulis di NegaraMeta */ ibu?: Record<string, string>;
+  /** nomor lapisan pemilik awal (oNNNN dan iNNNN) bila bukan menurut tahunnya, untuk dua skenario di tahun yang sama */ batas?: number;
   /** syarat menang menurut negara pemain; tanpa ini berlaku aturan umum (kekuatan besar lawan tumbang) */ menang?: Record<string, Menang>;
 }
 /** Korps yang mulai di satu tempat. Beberapa ejaan kota boleh ditulis dengan garis tegak: 'Hsuchow|Xuzhou'. */
@@ -91,7 +94,7 @@ const SKENARIO_EROPA: Skenario[] = [
 ];
 
 // ------------------------------------------------------------ teater
-export type IdTeater = 'eropa' | 'asia';
+export type IdTeater = 'eropa' | 'asia' | 'surabaya';
 export interface Teater {
   id: IdTeater; nama: string; /** subfolder di public/peta, berakhiran garis miring bila ada */ folder: string;
   negara: NegaraMeta[]; ekonomi: Record<string, number>; armada: Record<string, number>; skenario: Skenario[];
@@ -108,7 +111,9 @@ export interface Teater {
   /** tahun peta batas asli, dasar kepemilikan sah tanah pendudukan */ tahunAsli: number;
   /** negara yang sudah melebur ke negara lain pada skenario sesudah tahunAsli */ lebur: Record<string, string>;
   /** kelompok negara yang berbagi tanah: pemilik peta skenario belakangan dianggap sah bila asalnya sekelompok */ rumpun?: string[][];
-  iklim: 'eropa' | 'asia';
+  /** tropis: tanpa musim dingin dan lumpur, tanpa aturan tampilan Asia */ iklim: 'eropa' | 'asia' | 'tropis';
+  /** arti satuan mesin di teater ini; kosong = 1 km, 24 jam, korps */ skala?: Skala;
+  /** pertempuran satu kota: gerbang, garis bernama, akhir tanpa menyerah */ laga?: AturanLaga;
   /** aturan tambahan teater ini; Eropa tidak memakainya */ khusus?: Khusus;
 }
 export type LL = [lon: number, lat: number];

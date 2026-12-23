@@ -9,6 +9,7 @@ import { Efek } from './efek';
 import type { Tema } from './peta';
 import type { Dunia } from '../sim/dunia';
 import { Geografi } from './geografi';
+import { satuan } from '../sim/skala';
 
 type P2 = [number, number];
 export interface Sketsa { p: P2[]; jenis: 'serang' | 'tahan' | 'gerak'; warna: string; teks: string; nada: string }
@@ -189,7 +190,7 @@ export class Lapis {
   /** Angka kilometer di pinggir selatan lembar, segaris dengan pita skala yang dilukis shader. */
   private pinggir() {
     const { c, K } = this, y = (this.KH0 - K.y) * K.z + K.H / 2 + 24; if (y > K.H + 8) return; c.font = '600 11px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = this.tema === 1 ? 'rgb(60,55,46)' : 'rgb(165,175,172)';
-    const kecil = Math.max(0, Math.min(1, (K.z * 100 - 34) / 14)); for (let k = Math.ceil((K.x - K.W / 2 / K.z) / 100); k * 100 < K.x + K.W / 2 / K.z; k++) { const x = (k * 100 - K.x) * K.z + K.W / 2, a = (k % 2 ? kecil : 1) * this.teduh(x - 12, y - 5, x + 12, y + 5, true); if (a < .02 || !k) continue; c.globalAlpha = a * .85; c.fillText(String(k * 100), x, y); } c.globalAlpha = 1;
+    const km = (TEATER.skala?.m ?? 1000) / 10, kecil = Math.max(0, Math.min(1, (K.z * 100 - 34) / 14)); for (let k = Math.ceil((K.x - K.W / 2 / K.z) / 100); k * 100 < K.x + K.W / 2 / K.z; k++) { const x = (k * 100 - K.x) * K.z + K.W / 2, a = (k % 2 ? kecil : 1) * this.teduh(x - 12, y - 5, x + 12, y + 5, true); if (a < .02 || !k) continue; c.globalAlpha = a * .85; c.fillText((k * km).toLocaleString('id-ID', { useGrouping: false }), x, y); } c.globalAlpha = 1;
   }
 
   // ------------------------------------------------------------ panah
@@ -258,7 +259,7 @@ export class Lapis {
     if (D <= 11) return;
     for (const v of this.panahT.values()) {
       if (!v.milik || v.laut || !v.jml) continue; const km = this.sisaPanah(v, 0), n = km.length, pts = new Float32Array(n * 2); let L = 0; for (let i = 0; i < n; i++) { const [x, y] = this.K.kePx(km[i][0], km[i][1]); pts[i * 2] = x; pts[i * 2 + 1] = y; if (i) L += Math.hypot(x - pts[i * 2 - 2], y - pts[i * 2 - 1]); } if (L < 84) continue; const pj = Math.min(1, (L - 84) / 24);
-      this.label(pts, n, v.t, `${v.jml} korps`, 15, v.w * .72 + 12, campurPutih(v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, .35), 'rgba(7,13,14,.78)', v.a * pj * Math.min(1, (this.t - v.lahir) / .5), 600, dt, true);
+      this.label(pts, n, v.t, `${v.jml} ${satuan()}`, 15, v.w * .72 + 12, campurPutih(v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, .35), 'rgba(7,13,14,.78)', v.a * pj * Math.min(1, (this.t - v.lahir) / .5), 600, dt, true);
     }
   }
   private garisTahan(p: P2[], D: number) {
