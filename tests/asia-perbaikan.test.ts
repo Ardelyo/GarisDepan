@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { rakitDunia, type Dunia } from '../src/perang/sim/dunia';
-import { NEGARA, SKENARIO, idN, pasangTeater } from '../src/perang/sim/negara';
+import { artikan } from '../src/perang/goresan';
+import { PetaGL } from '../src/perang/render/peta';
+import { proyeksiAsia } from '../src/perang/sim/teater-asia';
+import { NEGARA, SKENARIO, idN, namaZaman, pasangNama, pasangTeater } from '../src/perang/sim/negara';
 import { pikirNPC } from '../src/perang/sim/npc';
 import { bungkus, pulihkan } from '../src/perang/sim/simpan';
 import { Sim, type Kejadian, type Korps } from '../src/perang/sim/sim';
@@ -72,3 +75,30 @@ describe('tujuan, basis, dan simpanan', () => {
   }, 40000);
 });
 const TEATER_RENCANA = () => pasangTeater('asia').khusus!.rencana!;
+
+describe('tulisan dan peta', () => {
+  it('Siam berganti nama menjadi Thailand pada tanggalnya, dan skenario 1941 selalu Thailand', () => {
+    const a = SKENARIO.find(q => q.id === 'tiongkok37')!, b = SKENARIO.find(q => q.id === 'pasifik41')!, i = idN('TH'); expect(pasangNama(a, new Date('1938-01-01'))).toBe(''); expect(NEGARA[i].nama).toBe('Siam'); expect(pasangNama(a, new Date('1939-06-24'))).toContain('Thailand'); expect(NEGARA[i].nama).toBe('Thailand');
+    pasangNama(a, new Date('1938-01-01')); expect(pasangNama(b, new Date('1941-12-08'))).toBe(''); expect(NEGARA[i].nama).toBe('Thailand'); expect(namaZaman(a, i, new Date('1937-07-07'))).toBe('Siam');
+  });
+  it('jatuhnya Manila tidak disebut sebagai Amerika Serikat yang menyerah', () => { for (const k of ['US', 'UK']) { const m = NEGARA[idN(k)]; expect(m.pemerintah).toBeTruthy(); expect(m.tentara).toMatch(/^Pasukan/); } });
+  it('contoh pertama tiap negara utama bisa dijalankan', () => {
+    for (const sk of ['tiongkok37', 'pasifik41']) { const k = SKENARIO.find(q => q.id === sk)!; for (const [n, j] of Object.entries(k.ajar!)) { const s = buat(sk, 3, n); maju(s, .46); if ('garis' in j) { const a = artikan(s, j.garis.map(q => proyeksiAsia(q[0], q[1])), { tahan: true, kelompok: null, halus: 10 }); expect(a.sebab, `${sk} ${n}`).toBe(''); expect(a.unit.length).toBeGreaterThan(0); } else { expect(s.musuh(s.pemain, s.M.milik[kota(j.ke).s]), `${sk} ${n}`).toBe(true); if (j.dari) expect(s.kawan(s.pemain, s.M.milik[kota(j.dari).s])).toBe(true); } } }
+  });
+  it('sapuan pendudukan sampai ke layar pada bingkai yang sama', () => {
+    // hanya bagian penyalinan ke tekstur; kartu grafisnya diganti tiruan
+    const s = buat('pasifik41', 3), n = D.n, g = D.gw, P = Object.create(PetaGL.prototype) as Record<string, unknown> & { unggah: PetaGL['unggah'] }; const b32 = new Uint32Array(n), isian = new Uint8Array(n); for (let i = 0; i < n; i++) isian[i] = D.walk[i];
+    Object.assign(P, { hilang: false, penuh: false, D: s.D, b32, isian, bAwal: new Int32Array(n).fill(-1), bLanjut: new Int32Array(n).fill(-1), xa: new Int32Array(D.gh).fill(g), xb: new Int32Array(D.gh).fill(-1), gilir: 0, ke: 0, keS: 0, kirim: () => undefined });
+    P.unggah(s.M, s.hari, true); while (!s.menyapu || !s.N[idN('NL')].lemah) { s.langkah(.05); s.kej.length = 0; if (s.hari > 120) break; } expect(s.N[idN('NL')].lemah).toBeGreaterThan(0); P.unggah(s.M, s.hari, true);
+    let terburuk = 0; for (let f = 0; f < 40; f++) { s.langkah(.05); s.langkah(.05); s.kej.length = 0; P.unggah(s.M, s.hari, false, s.menyapu); let beda = 0; for (let i = 0; i < n; i++) if (isian[i] && (b32[i] & 255) !== s.M.milik[i]) beda++; terburuk = Math.max(terburuk, beda); } expect(terburuk).toBe(0);
+  }, 40000);
+});
+
+describe('tujuan yang menuntut perbuatan', () => {
+  it('Thailand yang menolak memberi jalan sungguh diserang, dan Bangkok yang tidak dibela jatuh', () => {
+    const s = buat('pasifik41', 3, 'TH'); while (!s.siasat!.X.minta && s.hari < 5) maju(s, s.hari + .1); s.siasat!.jawab(false); expect(s.musuh(idN('JP'), idN('TH'))).toBe(true); while (s.usai === null && s.hari < 75) maju(s, s.hari + 1); expect(s.usai).toBe(false);
+  }, 60000);
+  it('tujuan negara utama Asia tidak tercapai hanya dengan menunggu tanggalnya', () => {
+    for (const sk of ['tiongkok37', 'pasifik41']) { const k = SKENARIO.find(q => q.id === sk)!; for (const n of k.main!) { const G = k.menang![n]; expect(G, `${sk} ${n}`).toBeTruthy(); expect(G.kota.length + (G.pegang?.length ?? 0), `${sk} ${n}`).toBeGreaterThan(0); for (const q of [...G.kota, ...G.pegang ?? [], ...G.hadir ?? []]) expect(kota(q), q).toBeTruthy(); } }
+  });
+});
