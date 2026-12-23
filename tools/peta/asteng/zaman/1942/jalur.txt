@@ -43,7 +43,7 @@ rel|Pariaman|0|SSS|Padang; Pariaman@100.13,-0.62
 rel|Sumatra Selatan|0|ZSS 1067 mm|Oosthaven; Tanjungkarang; Kotabumi; Martapura (Sumatra); Baturaja; Prabumulih; Palembang
 rel|Lubuklinggau|0|ZSS, 1933|Prabumulih; Muara Enim; Lahat; Lubuklinggau
 # ================================================================ REL MALAYA DAN BORNEO
-rel|Malaya barat|0|FMSR 1000 mm|Singapura; Johor Bahru; Kluang; Segamat; Gemas; Seremban; Kuala Lumpur; Kuala Kubu; Tanjung Malim@101.52,3.68; Slim River; Kampar; Ipoh; Kuala Kangsar; Taiping; Butterworth; Sungai Petani; Gurun; Alor Setar; Jitra; Padang Besar@100.32,6.66; Hat Yai
+rel|Malaya barat|0|FMSR 1000 mm|Singapura; Johor Bahru; Kluang; Segamat; Gemas; Seremban; Kuala Lumpur; Kuala Kubu; Tanjung Malim@101.52,3.68; Slim River; Kampar; Ipoh; Kuala Kangsar; Padang Rengas@100.85,4.78; Taiping; Butterworth; Sungai Petani; Gurun; Alor Setar; Jitra; Padang Besar@100.32,6.66; Hat Yai
 rel|Malaya timur|0|selesai 1931|Gemas; Mentakab; Jerantut; Kuala Lipis; Gua Musang; Kuala Krai; Pasir Mas@102.14,6.04; Sungai Golok@101.97,6.03; Yala; Hat Yai
 rel|Kota Bharu|0|Palekbang di seberang Sungai Kelantan|Pasir Mas@102.14,6.04; Kota Bharu
 rel|Port Swettenham|0||Kuala Lumpur; Port Swettenham
@@ -68,7 +68,7 @@ rel|Phan Thiet|0||Muong Man@107.98,11.00; Phan Thiet
 rel|My Tho|0||Saigon; My Tho
 rel|Loc Ninh|0||Saigon; Loc Ninh
 rel|Burma Pegu|0|1000 mm|Rangoon; Pegu@96.48,17.33; Utara@96.55,18.10
-rel|Burma Prome|0||Rangoon; Letpadan@95.75,17.79; Henzada@95.46,17.65; Bassein
+rel|Burma Prome|0||Rangoon; Taikkyi@95.96,17.22
 rel|Burma Martaban|0|Moulmein dengan feri|Pegu@96.48,17.33; Sittang@96.88,17.45; Bilin@97.23,17.22; Thaton@97.37,16.92; Martaban@97.59,16.55
 rel|Burma Ye|0||Moulmein; Ye
 # ================================================================ REL FILIPINA
@@ -155,7 +155,7 @@ jalan|Miri-Seria|0||Miri; Seria; Brunei
 setapak|Borneo Utara barat|0||Beaufort; Jesselton; Kudat
 # ================================================================ JALAN SULAWESI DAN MALUKU
 jalan|Makassar-Palopo|0||Makassar; Maros; Parepare; Enrekang; Makale; Palopo
-jalan|Bone|0||Maros; Watampone; Sengkang; Parepare
+jalan|Bone|0||Maros; Watampone; Sengkang; Pangkajene Sidenreng@119.80,-3.93; Parepare
 jalan|Bulukumba|0||Makassar; Bulukumba; Watampone
 jalan|Mandar|0||Parepare; Majene; Mamuju
 setapak|Malili-Kolonodale|0||Palopo; Malili; Kolonodale

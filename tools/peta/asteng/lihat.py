@@ -44,7 +44,7 @@ def tulis(im, x0, y0, s, arti=0, nama=True, lap=True):
         for q in J['lapangan']: X, Y = k(q['x'], q['y']); d.line([X - 5, Y, X + 5, Y], fill=(120, 230, 255), width=2); d.line([X, Y - 4, X, Y + 4], fill=(120, 230, 255), width=2)
         for q in J['sumber']: X, Y = k(q['s'] % GW * 10 + 5, q['s'] // GW * 10 + 5); d.rectangle([X - 3, Y - 3, X + 3, Y + 3], outline=(255, 120, 40), width=2)
     if nama:
-        z = s * 2
+        z = s
         for q in J['nama']:
             if not q['z0'] <= z <= q['z1']: continue
             X, Y = k(q['x'], q['y']); t = q['n'] + (f" {q['m']}" if 'm' in q else ''); w = d.textlength(t, font=HRF); g = Image.new('RGBA', (int(w) + 8, 20)); ImageDraw.Draw(g).text((4, 2), t, font=HRF, fill=(190, 225, 240) if q['j'] in ('laut', 'selat', 'teluk', 'danau', 'sungai') else (250, 214, 150), stroke_width=1, stroke_fill=(20, 40, 50)); g = g.rotate(-q.get('r', 0), expand=True, resample=Image.BICUBIC); im.paste(g, (int(X - g.width / 2), int(Y - g.height / 2)), g)

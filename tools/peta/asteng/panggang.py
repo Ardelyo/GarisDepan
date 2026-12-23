@@ -212,7 +212,11 @@ def jalur():
         for i, (a, b) in enumerate(zip(p, p[1:])):
             k = hashlib.md5(f"4 {q['jenis']} {a.round(1).tolist()} {b.round(1).tolist()}".encode()).hexdigest()[:16]
             if k not in G: G[k] = _rute(biaya[q['jenis']], a, b).round(1).tolist(); baru += 1
-            g = np.array(G[k]); r.append(_licin(g, 5)); L = np.hypot(*np.diff(g, axis=0).T).sum(); D = math.hypot(*(a - b)); xy = g.astype(int); basah = air[xy[:, 1].clip(0, H2 - 1), xy[:, 0].clip(0, W2 - 1)].sum()
+            g = np.array(G[k])
+            if np.hypot(*np.diff(g, axis=0).T).sum() > 2.6 * math.hypot(*(a - b)) + 6:            # jalan masa kini memutar jauh ke jembatan baru: pakai lintasan langsung, sungai diseberangi
+                if k + 'l' not in G: G[k + 'l'] = _rute(np.where(air, 6, dasar), a, b).round(1).tolist(); baru += 1
+                g = np.array(G[k + 'l'])
+            r.append(_licin(g, 5)); L = np.hypot(*np.diff(g, axis=0).T).sum(); D = math.hypot(*(a - b)); xy = g.astype(int); basah = air[xy[:, 1].clip(0, H2 - 1), xy[:, 0].clip(0, W2 - 1)].sum()
             if L > 1.9 * D + 12 or basah > 6: jauh.append(f"{q['jenis']} {q['n']} ruas {i + 1}: {L / 2:.0f} km untuk {D / 2:.0f} km, {int(basah) / 2:.0f} km di air")
         q['garis'] = r
         if baru and baru % 40 == 0: json.dump(G, open(simpanan, 'w'))
@@ -308,6 +312,12 @@ def jenis_sel():
     for q in T: i, j = sel_kota(q['x'], q['y']); kt[np.unique(lb2[j - 1:j + 2, i - 1:i + 2])] = True
     jenis[w & (uk[lb2] < 4) & ~kt[lb2]] = 3
     for q in M.BUKAN_MEDAN: jenis[isi(q, GW, GH) & (jenis > 0)] = 3
+    # pulau yang terlalu kecil untuk sel darat dan jauh dari daratan tetap punya pemilik, supaya tidak tampak kelabu
+    dekat = ndi.binary_dilation(jenis > 0, structure=delapan, iterations=2); lepas = 0
+    for b, (v, a) in sorted(terbaik.items(), key=lambda q: -q[1][0]):
+        j, i = divmod(int(a), GW)
+        if luas[b] * .25 >= 1.5 and not dekat[j, i]: jenis[j, i] = 3; milik[j, i] = b; dekat[j - (j > 0):j + 2, i - (i > 0):i + 2] = True; lepas += 1
+    print('pulau lepas statis', lepas)
     simpan('pulau-sel', np.where(jenis > 0, milik, 0)); print('sel darat', int((jenis == 1).sum()), 'selat dan danau', int((jenis == 2).sum()), 'pulau statis', int((jenis == 3).sum())); return jenis
 
 
@@ -363,7 +373,7 @@ KET = dict(satuan='1 satuan = 500 m, 1 sel = 10 satuan = 5 km = 25 km2; (0,0) su
            sawah='dataran sawah 0..255; saat basah kendaraan terikat tanggul', kebun='perkebunan besar 0..255, daerahnya kira-kira', kering='sabana dan tanah gersang 0..255', sungai='besar sungai menurut debit rata-rata: 60 sungai kecil, 150 sungai utama, 255 penghalang besar', jalan='jalan raya 0..255; jalan setapak paling tinggi 100', rel='jalan kereta 0..255',
            berat='beban medan rimba basah dan rawa, sudah dikurangi jalan; laju *= 1 - 0,6 * berat / 255', hujan='rata-rata tiga bulan terbasah, 255 = 600 mm per bulan', muson='nomor daerah hujan mulai 1; basah[bulan] di daftar muson dikali lapisan hujan = kebasahan bulan itu', milik='o1941 dan i1941 = 8 Desember 1941 sebelum serangan; o1942 dan i1942 = 10 Januari 1942 malam',
            kota='p = ribu jiwa sekitar 1940 (kira-kira); a = arti militer 0..3; k = nama kini bila berbeda; c = ibu kota atau pusat pemerintahan; t = tanda: P1-P3 pelabuhan, L pangkalan laut, U lapangan terbang, G garnisun, X simpang rel, M minyak, T tambang',
-           nama='j jenis; u ukuran huruf px; z0 sampai z1 = rentang zoom tampak dalam px layar per KM (bukan per satuan); r putaran derajat; m tinggi gunung meter; v gunung api', lapangan='lapangan terbang; besar 1..3; yakin 0 = letak kira-kira; laut = pesawat laut', zaman='rel, jalan, lahan garapan, tempat, nama, dan pemilik milik zaman ini; pantai.webp, relief.webp, dan jenis sel berlaku untuk semua zaman')
+           nama='j jenis; u ukuran huruf px; z0 sampai z1 = rentang zoom tampak dalam px layar per satuan peta; r putaran derajat; m tinggi gunung meter; v gunung api', lapangan='lapangan terbang; besar 1..3; yakin 0 = letak kira-kira; laut = pesawat laut', zaman='rel, jalan, lahan garapan, tempat, nama, dan pemilik milik zaman ini; pantai.webp, relief.webp, dan jenis sel berlaku untuk semua zaman')
 
 
 def sel():
@@ -415,7 +425,7 @@ def sel():
     for q in baca('sumber.tsv', ('n', 'j', 'lon', 'lat', 'sk', 'sejak')): x, y = map(float, proj(float(q['lon']), float(q['lat']))); sb.append(dict(jenis=q['j'], n=q['n'], s=sel_dekat(x, y), skala=float(q['sk'])))
     em = ndi.maximum_filter(np.asarray(muat('elevasi')), 17)
     for q in baca('nama.tsv', ('n', 'j', 'lon', 'lat', 'u', 'z0', 'z1', 'r', 'm', 'k')):
-        x, y = map(float, proj(float(q['lon']), float(q['lat']))); r = dict(n=q['n'], j=q['j'], x=round(x, 1), y=round(y, 1), u=float(q['u']), z0=float(q['z0']), z1=float(q['z1']))
+        x, y = map(float, proj(float(q['lon']), float(q['lat']))); r = dict(n=q['n'], j=q['j'], x=round(x, 1), y=round(y, 1), u=float(q['u']), z0=round(float(q['z0']) * .5, 3), z1=round(float(q['z1']) * .5, 3))
         if not (20 < x < KM[0] - 20 and 20 < y < KM[1] - 20): print('  nama di luar peta', q['n']); continue
         if q['r']: r['r'] = float(q['r'])
         if q['m']:

@@ -1,7 +1,7 @@
 """Bingkai dan proyeksi peta Asia Tenggara.
 
 Lambert azimut sama luas, berpusat di 112,95 BT 3,15 LU. Bujur dan lintang memancar dari tengah peta, jadi jarak hampir benar di mana-mana:
-galatnya di bawah 0,6% di Jawa, Sumatra selatan, Kalimantan, dan Sulawesi, dan paling besar 1,8% di sudut peta. Luas selalu benar, jadi satu sel selalu 25 km2.
+antara 15 kota yang tersebar (105 pasang) galatnya -1,35% sampai +1,02%, rata-rata 0,26%; skala setempat paling jauh 1,9% di sudut peta. Luas selalu benar, jadi satu sel selalu 25 km2.
 1 satuan peta = 500 m, 1 sel = 10 satuan = 5 km. (0,0) = sudut barat laut. Sama dengan src/perang/sim/proyeksi-asteng.ts, diuji di tests/asteng-data.test.ts.
 """
 import math
