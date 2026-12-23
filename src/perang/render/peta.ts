@@ -113,7 +113,7 @@ void main(){
   if(H>0.){
     float hot=clamp(panas*1.6,0.,1.); float lb=uTebal*(uTema==1?.62:1.)*(1.+hot*(uTema==1?.75:.22)); float tepi=max(smoothstep(-1.2,.6,sd*uZ),.7*smoothstep(-6.5,-.5,sd)*smoothstep(.8,.45,basah))*smoothstep(1.,.88,basah); // menyambung samar di atas danau dan selat sempit, tetapi tidak menyeberangi laut atau memotong pulau di tengahnya
     if(uTema==0){ float sisi=step(.75,X.r); float ha=smoothstep(uTebal*3.2+4.,0.,px); hsl=mix(hsl,vec3(.208,.275,.341),ha*ha*.62*sisi*tepi); hsl=mix(hsl,hsl*.6,smoothstep(lb+3.*uDpr,lb*.5,px)*.4*tepi*(1.-sisi)); }
-    vec2 n=gr/max(length(gr),1e-5); float ca=dot(n,nrm)*length(nrm)*uCA; vec3 pc=vec3(px-ca,px,px+ca); vec3 ln=1.-smoothstep(vec3(lb*.5-.7),vec3(lb*.5+.7),abs(pc)); 
+    vec2 n=gr/max(length(gr),1e-5); vec2 tl=c/max(uRes.x,uRes.y); float ca=dot(n,tl)*length(tl)*uCA; /* sisi panjang: di layar mendatar geserannya tetap tipis */ vec3 pc=vec3(px-ca,px,px+ca); vec3 ln=1.-smoothstep(vec3(lb*.5-.7),vec3(lb*.5+.7),abs(pc)); 
     vec3 cl=uTema==0?mix(vec3(.70,.735,.755),vec3(.95,.965,.97),hot):uTema==1?mix(vec3(.90,.83,.755),vec3(1.,.95,.88),hot):mix(vec3(.86,.62,.68),vec3(1.,.86,.88),hot);
     float bl=exp(-px/(uTebal*1.5+2.*uDpr)); hsl+=cl*bl*hot*(uTema==1?.20:.24)*tepi; hsl=mix(hsl,cl,ln*tepi*(uTema==1?.92:1.));
   }
