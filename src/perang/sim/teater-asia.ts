@@ -195,7 +195,7 @@ const KHUSUS: Khusus = {
   pasif: { pasifik41: ['IC'] },
   perawatan: { CN: .3, CP: .22, GX: .3, YN: .3, SX: .3, MA: .3, SC: .3, XJ: .3, MZ: .3, MJ: .3, NJ: .3, UK: .6, NL: .5, US: .5, TH: .4 }, pelatihan: { JP: 2.4, CN: .45, CP: .4, GX: .45, YN: .5, SX: .5, MA: .5, SC: .5, UK: 1.8, MZ: .7, NJ: .7, MJ: .7 }, mutuBaru: { CN: .88, CP: .9, SX: .85, UK: .85 },
   batasKorps: { NL: 2.2, US: 3, IC: 1.6, TH: 2, UK: 12, MJ: 1, MZ: 4, NJ: 3, CP: 7, SU: 24, MN: 2, XJ: 2, TB: 1, NP: 1, AF: 2 },
-  garnisun: { JP: ['Peiping', 'Nanking', 'Hankow', 'Kanton', 'Singapura', 'Rangoon', 'Manila', 'Hsuchow', 'Taiyuan'], CN: ['Chungking', 'Changsha', 'Sian'] },
+  garnisun: { JP: ['Shanghai', 'Peiping', 'Nanking', 'Hankow', 'Kanton', 'Singapura', 'Rangoon', 'Manila', 'Hsuchow', 'Taiyuan'], CN: ['Chungking', 'Changsha', 'Sian'] },
   sasaran: [
     { a: 'JP', kota: 'Hong Kong', dari: '1941-12-08', sampai: '1943-01-01', kali: 5 },
     ...['Hankow', 'Kiukiang', 'Nanchang', 'Sinyang', 'Anking'].map(kota => ({ a: 'JP', kota, dari: '1937-07-01', sampai: kota === 'Anking' ? '1938-05-15' : '1938-06-15', kali: .15 })),

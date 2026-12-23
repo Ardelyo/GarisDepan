@@ -45,4 +45,18 @@ describe('korps sadar keadaan', () => {
   it('setiap niat punya laporan dan tidak ada angka rusak', () => {
     const s = new Sim(D, SKENARIO.find(k => k.id === 'timur41')!, 2); s.pikirNPC = pikirNPC; maju(s, 15, () => { for (const u of s.U) { const t = laporan(s, u); expect(/NaN|undefined|Infinity/.test(t)).toBe(false); if (u.sadar && u.sadar.niat !== 'tahan') expect(t.length).toBeGreaterThan(10); } });
   });
+  it('tidak ada yang lari dari koridor suplai yang lapang, dan laporannya tidak menyebut angka palsu', () => {
+    const s = new Sim(D, SKENARIO.find(k => k.id === 'eropa39')!, 2); s.pikirNPC = pikirNPC; const dulu = new Map<number, string>(), lapang: number[] = [], bohong: string[] = [];
+    maju(s, 12, () => { for (const u of s.U) { const z = u.sadar; if (!z) continue; if (z.niat === 'lolos' && dulu.get(u.id) !== 'lolos' && z.leher >= 75) lapang.push(u.id); dulu.set(u.id, z.niat); const l = laporan(s, u); if (/ 0 km|\d{3,} km/.test(l) && z.leher >= 200 || / 0 km/.test(l) || /Lawan 0/.test(l)) bohong.push(l); } });
+    expect(lapang).toEqual([]); expect(bohong).toEqual([]);
+  });
+  it('mundur lentur hanya ke medan yang benar-benar lebih baik', () => {
+    const s = new Sim(D, SKENARIO.find(k => k.id === 'timur41')!, 1); s.pikirNPC = pikirNPC; const dulu = new Map<number, string>(); let n = 0, buruk = 0;
+    maju(s, 20, () => { for (const u of s.U) { const z = u.sadar; if (!z) continue; if (z.niat === 'lentur' && dulu.get(u.id) !== 'lentur') { n++; if (D.tahan[s.sel(z.x, z.y)] <= D.tahan[s.sel(u.x, u.y)]) buruk++; } dulu.set(u.id, z.niat); } });
+    expect(n).toBeGreaterThan(5); expect(buruk).toBe(0);
+  });
+  it('perintah baru langsung menghapus niat lama, juga saat dijeda', () => {
+    const s = buat('timur41', 'DE'); maju(s, 1); const u = s.U.filter(q => q.nat === s.pemain && q.keadaan === 'garis'); const isi = (k: Korps) => { k.sadar!.niat = 'istirahat'; k.sadar!.nanti = s.hari + .5; };
+    isi(u[0]); s.pindahkan(u[0], u[0].x, u[0].y); expect(u[0].sadar!.niat).toBe('tahan'); isi(u[1]); s.serang(s.pemain, [[u[1].x, u[1].y], [u[1].x + 80, u[1].y]], [u[1].id]); expect(u[1].sadar!.niat).toBe('tahan'); isi(u[2]); s.patuh = true; expect(u[2].sadar!.niat).toBe('tahan');
+  });
 });
