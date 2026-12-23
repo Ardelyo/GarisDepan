@@ -86,6 +86,9 @@ export class Satuan {
   private diJejak(s: Sim, u: Korps, r: Rinci, x: number, y: number, hadap: number, jauh: number): [number, number, number] {
     let px = x, py = y, sisa = jauh, a = hadap; const j = r.jejak; for (let i = 0; i < j.length; i += 2) { const L = Math.hypot(j[i] - px, j[i + 1] - py); if (L > .5) a = Math.atan2(py - j[i + 1], px - j[i]); if (L >= sisa && L > 0) { const X = px + (j[i] - px) * sisa / L, Y = py + (j[i + 1] - py) * sisa / L; return s.D.walk[s.sel(X, Y)] ? [X, Y, a] : [x, y, hadap]; } sisa -= L; px = j[i]; py = j[i + 1]; } const cx = Math.cos(a), cy = Math.sin(a); for (let d = sisa; d > 2; d *= .6) if (s.own(px - cx * d, py - cy * d, u.nat)) return [px - cx * d, py - cy * d, a]; return [px, py, a];
   }
+  /** Garis pantai yang tampak lebih halus dari sel 10 km: di sel pantai, sudut selnya sering sudah air. Tempat yang jatuh di sana ditarik ke dekat titik tengah selnya. */
+  private diDarat(s: Sim, x: number, y: number): boolean { const c = s.sel(x, y); return !s.D.pantai[c] || Math.hypot(x - (c % s.D.gw + .5) * 10, y - (((c / s.D.gw) | 0) + .5) * 10) < 3.6; }
+  private keDarat(s: Sim, x: number, y: number, X: number, Y: number): P2 { if (this.diDarat(s, x + X, y + Y)) return [X, Y]; const c = s.sel(x + X, y + Y), kx = (c % s.D.gw + .5) * 10 - x, ky = (((c / s.D.gw) | 0) + .5) * 10 - y, d = Math.hypot(X - kx, Y - ky) || 1; return [kx + (X - kx) * 3 / d, ky + (Y - ky) * 3 / d]; }
   /** Hitung ulang tempat divisi dan meriam di garis. Menelusuri tepi wilayah mahal, jadi hanya beberapa kali per detik; gerak di antaranya diredam. */
   private susun(s: Sim, u: Korps, r: Rinci, uu: Korps[], x: number, y: number, z: number, w: number, D: number) {
     r.gb = this.bingkai; r.gz = z; const n = jumlahDivisi(u), badan = (w * .33 + 6) / z, { hx, hy, nat } = u, garis = r.jaga, G: [number, number, boolean][] = []; r.g.length = 0; const papan = r.mau; r.mau = 0;
@@ -100,11 +103,11 @@ export class Satuan {
     maju = laju / n;
     // korps yang berbalik arah: divisi terdekat yang mengisi, bukan semuanya bersilang
     if (r.lihat > 0) { let lurus = 0, silang = 0; for (let i = 0; i < n; i++) { const a = r.balik ? n - 1 - i : i; lurus += Math.hypot(x + G[a][0] - r.p[i * 3], y + G[a][1] - r.p[i * 3 + 1]); silang += Math.hypot(x + G[n - 1 - a][0] - r.p[i * 3], y + G[n - 1 - a][1] - r.p[i * 3 + 1]); } if (silang < lurus * .75) r.balik = !r.balik; }
-    for (let i = 0; i < n; i++) { const q = G[r.balik ? n - 1 - i : i]; r.g.push(q[0], q[1], q[2] ? 1 : 0); }
+    for (let i = 0; i < n; i++) { const q = G[r.balik ? n - 1 - i : i], [X, Y] = u.keadaan === 'laut' ? q : this.keDarat(s, x, y, q[0], q[1]); r.g.push(X, Y, q[2] ? 1 : 0); }
     // meriam 10-15 km di belakang barisan, selalu di tanah kawan; bila tidak ada tempat, tidak digambar
     for (let k = 0; k < 2; k++) {
       const sisi = k ? 1 : -1, o0 = garis ? -ki + lebar * (k ? .74 : .26) : sisi * (D * .5 + w * .5 + 2) / z, d0 = garis ? maju - Math.max(12, Math.min(15, w * .95 / z)) : 0; let ada = 0;
-      for (const [fo, dd] of [[1, 0], [.5, 0], [0, 0], [.5, -6], [0, -10]] as P2[]) { const o = o0 * fo + (fo ? 0 : sisi * w * .3 / z), d = d0 + dd, X = -hy * o + hx * d, Y = hx * o + hy * d; if (s.own(x + X, y + Y, nat) && s.own(x + X - hx * 4, y + Y - hy * 4, nat)) { r.gm[k * 3] = X; r.gm[k * 3 + 1] = Y; ada = 1; break; } } r.gm[k * 3 + 2] = ada;
+      for (const [fo, dd] of [[1, 0], [.5, 0], [0, 0], [.5, -6], [0, -10]] as P2[]) { const o = o0 * fo + (fo ? 0 : sisi * w * .3 / z), d = d0 + dd, X = -hy * o + hx * d, Y = hx * o + hy * d; if (s.own(x + X, y + Y, nat) && s.own(x + X - hx * 4, y + Y - hy * 4, nat) && this.diDarat(s, x + X, y + Y)) { r.gm[k * 3] = X; r.gm[k * 3 + 1] = Y; ada = 1; break; } } r.gm[k * 3 + 2] = ada;
     }
     // papan nomor berdiri di belakang meriamnya
     if (garis) { const mau = Math.min(0, maju - Math.max(18, (w * 1.55 + D * .5 + 3) / z)); for (const f of [1, .7, .4]) if (s.own(x + hx * mau * f, y + hy * mau * f, nat)) { r.mau = mau * f; break; } if (Math.abs(r.mau - papan) < 6 && papan < 0 && s.own(x + hx * papan, y + hy * papan, nat)) r.mau = papan; } if (r.lihat < 0) r.mundur = r.mau;
@@ -134,7 +137,7 @@ export class Satuan {
     for (let i = 0; i < n; i++) {
       const { u, r, i: k } = milik[i]; if (k < 0) continue; let ox = X[i] - TX[i], oy = Y[i] - TY[i]; const L = Math.hypot(ox, oy), garis = r.kolom < .5 ? badan : 0; if (L > 12) { ox *= 12 / L; oy *= 12 / L; }
       // penataan tidak boleh memindahkan pasukan ke tanah lawan atau ke laut
-      const sah = (a: number, b: number) => s.own(TX[i] + a, TY[i] + b, u.nat) && s.own(TX[i] + a + u.hx * garis, TY[i] + b + u.hy * garis, u.nat);
+      const sah = (a: number, b: number) => s.own(TX[i] + a, TY[i] + b, u.nat) && s.own(TX[i] + a + u.hx * garis, TY[i] + b + u.hy * garis, u.nat) && this.diDarat(s, TX[i] + a, TY[i] + b);
       if (L > .3 && !sah(ox, oy)) { if (sah(ox - u.hx * 6, oy - u.hy * 6)) { ox -= u.hx * 6; oy -= u.hy * 6; } else if (sah(ox * .5, oy * .5)) { ox *= .5; oy *= .5; } else ox = oy = 0; } r.o[k * 2] = ox; r.o[k * 2 + 1] = oy;
     }
   }

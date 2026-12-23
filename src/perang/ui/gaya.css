@@ -82,6 +82,8 @@
 .gd .dijeda { display: none; pointer-events: auto; min-height: 40px; margin-top: 2px; padding: 0 12px; font: 600 15px/1.15 var(--isi); text-align: left; } .gd .dijeda.tampil { display: block; } .gd .ada-kartu .dijeda { display: none; }
 .kabar { margin-top: 4px; display: grid; justify-items: start; }
 .kabar button { pointer-events: auto; text-align: left; font: 600 16px/1.2 var(--isi) !important; text-shadow: 0 0 4px #000, 0 1px 2px #000; min-height: 44px; padding: 3px 10px 3px 0 !important; }
+/* alat sedang dipakai: goresan yang mulai di atas tulisan tetap sampai ke peta */
+.gd .membidik .kabar button, .gd .membidik .dijeda { pointer-events: none; }
 .kabar button.genting { color: #ffb4a6 !important; }
 .kabar button.lama { opacity: 0; transition: opacity .5s; }
 .kanan-atas { position: absolute; right: calc(8px + var(--ar)); top: calc(8px + var(--at)); display: flex; pointer-events: auto; }

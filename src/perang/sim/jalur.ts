@@ -7,7 +7,7 @@ export class Kisi {
   darat: Uint8Array; biaya: Float32Array; laut: Uint8Array;
   /** ongkos suplai tiap petak: sama dengan ongkos jalan, kecuali teaternya punya aturan logistik sendiri. biayaSup0 = tanpa gangguan gerilya */ biayaSup: Float32Array; biayaSup0: Float32Array;
   /** petak berel atau di tepi sungai yang dilayari (hanya bila ada aturan logistik) */ jalurAngkut: Uint8Array;
-  private g: Float32Array; private dari: Int32Array; private cap: Int32Array; private stempel = 0;
+  /** rute laut menjauhi petak yang memuat tanah lawan */ private pesisir = false; private g: Float32Array; private dari: Int32Array; private cap: Int32Array; private stempel = 0;
   private T: Tumpukan; private S: Tumpukan;
   constructor(public D: Dunia, A?: Khusus, tahun = 9999) {
     this.w = D.gw >> 1; this.h = D.gh >> 1; const n = this.n = this.w * this.h;
@@ -21,7 +21,7 @@ export class Kisi {
       const j = y * this.w + x; this.darat[j] = l >= 1 ? 1 : 0; this.laut[j] = air >= 3 ? 1 : 0;
       this.biaya[j] = l ? Math.min(4, c / l) * (rel > 40 ? .36 : jl > 40 ? .5 : 1) : 1;
     }
-    this.biayaSup = this.biayaSup0 = this.biaya; this.jalurAngkut = new Uint8Array(0); if (A?.logistik) this.susunLogistik(A, tahun);
+    this.biayaSup = this.biayaSup0 = this.biaya; this.jalurAngkut = new Uint8Array(0); if (A?.logistik) { this.pesisir = true; this.susunLogistik(A, tahun); }
     this.wakilSel = new Int32Array(n);
     for (let j = 0; j < n; j++) {
       const o = ((j / this.w) | 0) * 2 * D.gw + (j % this.w) * 2; let r = o;
@@ -57,7 +57,7 @@ export class Kisi {
   cari(ax: number, ay: number, bx: number, by: number, boleh: (sel: number) => boolean, bolehLaut: boolean, maks = 60000): { p: [number, number][]; laut: boolean } | null {
     const s = this.idx(ax, ay), t = this.idx(bx, by), w = this.w, st = ++this.stempel, { g, dari, cap, T } = this;
     T.n = 0; g[s] = 0; dari[s] = -1; cap[s] = st; T.push(s, 0);
-    const tx = t % w, ty = (t / w) | 0, H = bolehLaut ? .5 : .3; let n = 0; // sel laut berongkos .55, jadi arah boleh lebih dipercaya
+    const tx = t % w, ty = (t / w) | 0, H = bolehLaut ? .5 : .3, beda = this.pesisir ? 1e-3 : 1e-6; /* ongkos disimpan 32 bit: di rute panjang selisih di bawah seperseribu hanyalah pembulatan, dan mengulanginya meluapkan tumpukan */ let n = 0; // sel laut berongkos .55, jadi arah boleh lebih dipercaya
     while (T.n) {
       const c = T.pop(); if (c === t) break; if (++n > maks) return null;
       const cx = c % w, cy = (c / w) | 0;
@@ -67,10 +67,10 @@ export class Kisi {
         if (!dx && !dy) continue; const X = cx + dx, Y = cy + dy; if (X < 1 || Y < 1 || X >= w - 1 || Y >= this.h - 1) continue;
         const j = Y * w + X; let b: number;
         if (this.darat[j] && (j === t || boleh(this.wakil(j)))) b = this.biaya[j] + (cl ? 0 : 6);
-        else if (bolehLaut && this.laut[j]) b = .55 + (cl && c !== s ? 9 : 0);
+        else if (bolehLaut && this.laut[j]) b = .55 + (cl && c !== s ? 9 : 0) + (this.pesisir && this.darat[j] && j !== t && !boleh(this.wakil(j)) ? 5 : 0);
         else continue;
         const ng = g[c] + b * (dx && dy ? 1.414 : 1);
-        if (cap[j] !== st || ng < g[j] - 1e-6) { cap[j] = st; g[j] = ng; dari[j] = c; T.push(j, ng + H * Math.hypot(X - tx, Y - ty)); }
+        if (cap[j] !== st || ng < g[j] - beda) { cap[j] = st; g[j] = ng; dari[j] = c; T.push(j, ng + H * Math.hypot(X - tx, Y - ty)); }
       }
     }
     if (cap[t] !== st) return null;

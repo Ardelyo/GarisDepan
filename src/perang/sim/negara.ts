@@ -9,6 +9,7 @@ export interface NegaraMeta {
   /** warna panah & aksen */
   aksen: string;
   mutu: number;
+  /** nama pemerintah dan pasukannya di teater ini bila bukan negaranya sendiri: pemerintah jajahan atau persemakmuran */ pemerintah?: string; tentara?: string;
 }
 const N = (kode: string, nama: string, sifat: string, ibu: string, w: [string, string, string], aksen: string, mutu = .8): NegaraMeta => ({ kode, nama, sifat, ibu, w, aksen, mutu });
 
@@ -61,6 +62,8 @@ export interface Skenario {
   main: string[];
   /** susunan awal menurut kota; negara tanpa daftar ini disebar di perbatasannya menurut `pasukan` */ letak?: Record<string, Letak[]>;
   /** ibu kota pada tanggal mulai bila bukan yang tertulis di NegaraMeta */ ibu?: Record<string, string>;
+  /** nama negara yang berbeda pada zaman ini, dan tanggal ia berganti ke nama tetapnya */ nama?: Record<string, { nama: string; sampai: string; teks: string }>;
+  /** contoh pertama untuk pemain baru: serangan ke satu kota, atau garis yang digores untuk dijaga */ ajar?: Record<string, { ke: string; dari?: string } | { garis: LL[]; teks: string }>;
   /** syarat menang menurut negara pemain; tanpa ini berlaku aturan umum (kekuatan besar lawan tumbang) */ menang?: Record<string, Menang>;
 }
 /** Korps yang mulai di satu tempat. Beberapa ejaan kota boleh ditulis dengan garis tegak: 'Hsuchow|Xuzhou'. */
@@ -72,7 +75,7 @@ export interface Letak {
   /** enggan pergi lebih jauh dari sekian km dari tempat ini */ betah?: number; /** kota pusat daerah tugasnya bila bukan `kota` */ pusat?: string; /** sudah berlayar saat skenario dimulai: posisi konvoi dan kota tujuannya */ laut?: { di: LL; tuju: string };
   nama?: string; xp?: number;
 }
-export interface Menang { teks: string; /** semua kota ini di tangan kubu sendiri selama `hari` hari berturut-turut */ kota: string[]; hari: number; /** hari baru dihitung sejak tanggal ini */ sejak?: string; /** atau: masih berdiri pada tanggal ini */ tahan?: string }
+export interface Menang { teks: string; /** semua kota ini di tangan kubu sendiri selama `hari` hari berturut-turut */ kota: string[]; hari: number; /** hari baru dihitung sejak tanggal ini */ sejak?: string; /** atau: masih berdiri pada tanggal ini */ tahan?: string; /** bersama `tahan`: kota yang harus di tangan sendiri pada tanggal itu atau sesudahnya */ pegang?: string[]; /** kota tempat korps pemain sendiri harus berdiri: kemenangan sekutu saja belum cukup */ hadir?: string[]; /** saran untuk pemain yang meneruskan sesudah menang */ sesudah?: string }
 const SKENARIO_EROPA: Skenario[] = [
   {
     id: 'timur41', teater: 'eropa', judul: 'Front Timur', sub: 'Juni 1941. Garis 2.000 km langsung terbuka.', tahun: 1941, mulai: '1941-06-22',
@@ -126,7 +129,9 @@ export interface Khusus {
   /** kekuatan penjaga setempat tanpa korps, terhadap nilai umum; bawaan 1 */ milisi?: Record<string, number>; /** tekanan korps yang tidak sedang menyerang, terhadap nilai umum; kecil = garis lebih beku di luar operasi */ tekan?: number;
   /** Milik negara-negara ini di daratan yang terputus (pulau, semenanjung) menyerah bertahap begitu korps terakhirnya hilang. */ sapu?: string[];
   /** Tanah yang direbut negara kunci dipegang negara nilai, kecuali tanah asalnya sendiri: sekutu kecil tidak menampung wilayah yang jauh. */ penampung?: Record<string, string>;
-  /** paling banyak sekian korps penuh dibentuk NPC: garnisun jajahan tidak tumbuh menjadi tentara lapangan */ batasKorps?: Record<string, number>;
+  /** paling banyak sekian korps penuh dibentuk NPC: garnisun jajahan tidak tumbuh menjadi tentara lapangan; boleh berganti menurut tanggal */ batasKorps?: Record<string, number | [string, number][]>;
+  /** ukuran korps baru terhadap korps penuh: orang, senjata, dan biayanya ikut mengecil; bawaan 1 */ ukuran?: Record<string, number>;
+  /** tambahan tetap per hari di luar kota: sukarelawan desa dan bengkel basis */ pemasukan?: Record<string, { orang: number; industri: number }>;
   /** kota kunci yang selalu dijaga satu korps NPC selama dipegang, menurut urutan penting */ garnisun?: Record<string, string[]>;
   /** kota yang diutamakan NPC dalam kurun waktu tertentu */ sasaran?: { a: string; kota: string; dari: string; sampai?: string; kali: number }[];
   /** seberapa giat NPC menyerang lawan tertentu dalam kurun waktu tertentu; bawaan 1 */ minat?: { a: string; b: string; dari: string; sampai?: string; kali: number }[];
@@ -153,17 +158,19 @@ export interface Gerilya { /** tanah inti yang rakyatnya melawan pendudukan */ i
 export interface Bantuan { nama: string; untuk: string; lewat: string[]; dari: string; sampai?: string; industri: number }
 export interface RencanaDarat {
   nama: string; nat: string; tgl: string; dari: string; ke: string; inf: number; arm?: number;
-  /** kota tujuan sesudah mendarat */ lanjut?: string;
+  /** kota tujuan sesudah mendarat */ lanjut?: string; /** sungai di Logistik.kapal yang disusuri konvoinya dari muara sampai ke dermaga kota `ke` */ sungai?: string;
   /** awal nama korps yang diutamakan, pilihan dipisah garis tegak */ satuan?: string; /** serbuan lewat darat dari kota `dari`, bukan pendaratan */ darat?: boolean; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
   /** menyerah menunggu setelah sekian hari */ batas?: number;
   /** perbekalan yang dibawa dan direbut: pasokan satuan bernama itu tidak turun di bawah nilai ini selama rencananya berjalan, asal tidak terputus */ bekal?: number;
+  /** sesudah kotanya direbut satu korpsnya menetap di sana */ tetap?: boolean;
+  /** pemusatan meriam dan pesawat untuk rencana ini: pengali tekanan pasukan penyerangnya selama serbuannya berjalan; bawaan 1 */ tenaga?: number;
 }
 export interface Peristiwa {
   id: string; tgl: string; /** sesudah tanggal ini kesempatannya lewat */ sampai?: string; teks?: string;
-  t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir' | 'susun'; a: string; b: string; /** susun: satuan bernama milik `a` yang dibentuk di tempatnya, kecuali yang namanya sudah ada */ satuan?: Letak[];
+  /** minta: `b` meminta jalan lewat negeri `a` yang dipimpin pemain; diterima berarti bersekutu, ditolak berarti perang */ t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir' | 'susun' | 'minta'; a: string; b: string; /** susun: satuan bernama milik `a` yang dibentuk di tempatnya, kecuali yang namanya sudah ada */ satuan?: Letak[];
   /** tahun peta yang menentukan tanah mana yang berpindah (gabung, berdiri) */ peta?: number;
-  /** syarat: kota di tangan negara itu atau sekutunya */ pegang?: [string, string][];
+  /** syarat: kota di tangan negara itu atau sekutunya */ pegang?: [string, string][]; /** syarat: ada korps negara ini dalam sekian km dari salah satu kota */ dekat?: { nat: string; km: number; kota: string[] };
   /** hanya bila negara `a` bukan pemain */ npc?: boolean; /** korps yang dibentuk (berdiri) */ korps?: number;
 }
 export const TEATER: Partial<Record<IdTeater, Teater>> = {
@@ -181,6 +188,14 @@ export const TEATER: Partial<Record<IdTeater, Teater>> = {
 export let T: Teater = TEATER.eropa!;
 export let NEGARA: NegaraMeta[] = T.negara, EKONOMI = T.ekonomi, ARMADA = T.armada;
 export function pasangTeater(id: IdTeater): Teater { const t = TEATER[id]; if (!t) throw new Error(`teater ${id} tidak ada`); if (t !== T) { T = t; NEGARA = t.negara; EKONOMI = t.ekonomi; ARMADA = t.armada; } return t; }
+/** Nama negara pada satu tanggal: beberapa negeri berganti nama di tengah skenario. */
+const NAMA_TETAP = new Map<NegaraMeta, [nama: string, sifat: string]>();
+export function namaZaman(sk: Skenario, i: number, tanggal: Date): string { const m = TEATER[sk.teater]!.negara[i]; if (!m) return ''; const g = sk.nama?.[m.kode]; return g && tanggal.getTime() < Date.parse(g.sampai) ? g.nama : NAMA_TETAP.get(m)?.[0] ?? m.nama; }
+/** Pasang nama yang berlaku pada tanggal itu ke daftar negara. @returns kabar pergantian yang baru saja terjadi, bila ada */
+export function pasangNama(sk: Skenario, tanggal: Date): string {
+  let kabar = ''; for (const [i, m] of TEATER[sk.teater]!.negara.entries()) { const g = sk.nama?.[m.kode], lama = NAMA_TETAP.get(m); if (!g && !lama) continue; if (!lama) NAMA_TETAP.set(m, [m.nama, m.sifat]); const n = namaZaman(sk, i, tanggal); if (n === m.nama) continue; if (g && m.nama === g.nama) kabar = g.teks; m.nama = n; m.sifat = n === NAMA_TETAP.get(m)![0] ? NAMA_TETAP.get(m)![1] : n; }
+  return kabar;
+}
 /** semua skenario dari semua teater, urut tampil */
 export const SKENARIO: Skenario[] = Object.values(TEATER).flatMap(t => t!.skenario);
 /** Sakelar teater Asia. Petanya ada di public/peta/asia; false menyembunyikannya dari menu dan simpanannya tidak bisa dibuka. */

@@ -154,7 +154,7 @@ export class PetaGL {
   private bAwal: Int32Array; private bLanjut: Int32Array;
   /** rentang kolom yang berubah tiap baris; xa > xb berarti tidak ada */
   private xa: Int16Array; private xb: Int16Array; private keS = 0; private gilir = 0;
-  /** musim per petak 40 km: r hujan, g dingin, b sawah tergenang, a dingin di pegunungan */ private cuaca: { w: number; h: number; b: Uint8Array; /** sel yang diperiksa tiap petak, -1 = laut lepas */ sel: Int32Array; sawah: Int32Array; porsi: Float32Array; hari: number; C: Cuaca | null } | null = null;
+  /** musim per petak 40 km: r hujan, g dingin, b sawah tergenang, a dingin di pegunungan */ private cuaca: { w: number; h: number; b: Uint8Array; /** nilai sebelum diratakan, dan baris yang sedang diratakan (-1 = selesai) */ p: Uint8Array; baris: number; /** sel yang diperiksa tiap petak, -1 = laut lepas */ sel: Int32Array; sawah: Int32Array; porsi: Float32Array; hari: number; C: Cuaca | null } | null = null;
   /** tahun jalur yang diminta dan yang terpasang di tekstur */ private tahun = 0; private tahunPasang = 0;
   constructor(public cv: HTMLCanvasElement, private D: Dunia, private base: string, private folder = '') {
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: false }); if (!gl) throw new Error('WebGL2 tidak tersedia'); this.gl = gl;
@@ -178,15 +178,17 @@ export class PetaGL {
     const D = this.D; if (!D.muson) { this.cuaca = null; return; } const { gw, gh } = D, P = PETAK_CUACA, w = Math.ceil(gw / P), h = Math.ceil(gh / P), n = w * h, sel = new Int32Array(n).fill(-1), sawah = new Int32Array(n).fill(-1), porsi = new Float32Array(n);
     for (let z = 0; z < n; z++) { let bd = 99, bs = 0, jml = 0, m = 0; const x0 = z % w * P, y0 = ((z / w) | 0) * P; for (let y = 0; y < P; y++) for (let x = 0; x < P; x++) { const X = x0 + x, Y = y0 + y; if (X >= gw || Y >= gh) continue; const i = Y * gw + X; if (!D.walk[i]) continue; m++; const d = Math.abs(x - 1.5) + Math.abs(y - 1.5), s = D.sawah?.[i] ?? 0; if (d < bd) { bd = d; sel[z] = i; } jml += s; if (s > bs) { bs = s; sawah[z] = i; } } porsi[z] = bs ? jml / m / bs : 0; }
     for (let k = 0; k < 2; k++) { const a = sel.slice(); for (let z = 0; z < n; z++) if (a[z] < 0) for (const j of [z - 1, z + 1, z - w, z + w, z - w - 1, z - w + 1, z + w - 1, z + w + 1]) if (j >= 0 && j < n && Math.abs(j % w - z % w) < 2 && a[j] >= 0) { sel[z] = a[j]; break; } }
-    this.cuaca = { w, h, b: new Uint8Array(n * 4), sel, sawah, porsi, hari: -1, C: null };
+    this.cuaca = { w, h, b: new Uint8Array(n * 4), p: new Uint8Array(n * 4), baris: -1, sel, sawah, porsi, hari: -1, C: null };
   }
   /** Perbarui warna musim bila harinya berganti. Teater tanpa cuaca per wilayah memakai satu musim untuk seluruh peta. */
   segarCuaca(C: Cuaca | null, hari: number) {
-    const q = this.cuaca; if (!q || !C || this.hilang) return; hari = Math.floor(hari); if (q.C === C && q.hari === hari) return; q.C = C; q.hari = hari; const { w, h, b, sel, sawah, porsi } = q, n = w * h; let ada = false;
-    const p = new Uint8Array(n * 4); for (let z = 0; z < n; z++) { const i = sel[z]; if (i < 0) continue; const d = C.dingin(i); p[z * 4] = C.basah(i) * 255; p[z * 4 + 1] = d * 255; if (sawah[z] >= 0) p[z * 4 + 2] = Math.min(255, C.sawah(sawah[z]) * porsi[z] * 255); p[z * 4 + 3] = C.gunungDingin(i) * 255; ada = true; } if (!ada) return;
+    const q = this.cuaca; if (!q || !C || this.hilang) return; hari = Math.floor(hari); const { w, h, b, sel, sawah, porsi, p } = q, n = w * h, awal = q.C !== C; if (awal || (q.baris < 0 && q.hari !== hari)) {
+    q.C = C; q.hari = hari; q.baris = 0; let ada = false; for (let z = 0; z < n; z++) { const i = sel[z]; if (i < 0) continue; const d = C.dingin(i); p[z * 4] = C.basah(i) * 255; p[z * 4 + 1] = d * 255; if (sawah[z] >= 0) p[z * 4 + 2] = Math.min(255, C.sawah(sawah[z]) * porsi[z] * 255); p[z * 4 + 3] = C.gunungDingin(i) * 255; ada = true; } if (!ada) { q.baris = -1; return; } }
+    if (q.baris < 0) return;
     // batas daerah hujan diratakan: di alam tidak ada garis lurus antara daerah basah dan kering
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 4; k++) { let v = 0, m = 0; const z = (y * w + x) * 4 + k; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h || sel[Y * w + X] < 0) continue; const g = dx || dy ? 1 : 2; v += p[(Y * w + X) * 4 + k] * g; m += g; } b[z] = m ? v / m : 0; }
-    this.kirimCuaca();
+    // dicicil dua belas bingkai supaya pergantian hari tidak tersendat di HP; saat perang baru dibuka langsung penuh
+    const y1 = awal ? h : Math.min(h, q.baris + Math.ceil(h / 12)); for (let y = q.baris; y < y1; y++) for (let x = 0; x < w; x++) for (let k = 0; k < 4; k++) { let v = 0, m = 0; const z = (y * w + x) * 4 + k; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h || sel[Y * w + X] < 0) continue; const g = dx || dy ? 1 : 2; v += p[(Y * w + X) * 4 + k] * g; m += g; } b[z] = m ? v / m : 0; }
+    q.baris = y1 < h ? y1 : -1; if (q.baris < 0) this.kirimCuaca();
   }
   private kirimCuaca() { const q = this.cuaca; if (!q) return; const gl = this.gl; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.bindTexture(gl.TEXTURE_2D, this.tCuaca); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, q.w, q.h, gl.RGBA, gl.UNSIGNED_BYTE, q.b); }
   private bangunCuaca() { const gl = this.gl, q = this.cuaca; if (this.tCuaca) gl.deleteTexture(this.tCuaca); this.tCuaca = tekstur(gl, null, gl.RGBA8, gl.RGBA, false, q?.w ?? 1, q?.h ?? 1)!; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); if (q) this.kirimCuaca(); }
@@ -257,13 +259,14 @@ export class PetaGL {
    * Kirim hanya potongan yang nilainya benar-benar berubah.
    * Sel front diperiksa tiap bingkai (tetangganya bergilir tiga) supaya geraknya sub-piksel; sisa baris kotor (tanah di belakang yang memulihkan diri) dicicil.
    */
-  unggah(M: Medan, hari: number, semua = false) {
+  /** @param deras tanah sedang berpindah seluas negeri: semua baris yang berubah dikirim pada bingkai yang sama, supaya baris yang bertetangga tidak menampilkan hari yang berbeda */
+  unggah(M: Medan, hari: number, semua = false, deras = false) {
     this.hari = hari; if (this.hilang) return; const { gw, gh } = this.D, K = M.kotor; if (this.penuh) semua = true;
     if (semua) { this.penuh = false; this.sel(M, hari, 0, this.D.n, true); this.xa.fill(gw); this.xb.fill(-1); K.fill(0); this.kirim(0, 0, gw, gh); return; }
     const g = this.gilir = (this.gilir + 1) % 3; for (let k = 0; k < M.nFront; k++) { const i = M.front[k]; if (k % 3 === g) { this.sel(M, hari, i - 1, i + 2, false); this.sel(M, hari, i - gw, i - gw + 1, false); this.sel(M, hari, i + gw, i + gw + 1, false); } else this.sel(M, hari, i, i + 1, false); }
     // Umur arsiran dihitung shader dari cap tanggal, jadi baris diam tidak perlu dikirim ulang. Sapuan kecil ini hanya menghapus cap yang kedaluwarsa.
     for (let k = 0; k < 3; k++) { K[this.ke] = 1; this.ke = (this.ke + 1) % gh; }
-    for (let k = 0, n = 0; k < gh && n < 48; k++) { const y = this.keS; this.keS = (y + 1) % gh; if (K[y]) { K[y] = 0; n++; this.sel(M, hari, y * gw, (y + 1) * gw, false); } }
+    for (let k = 0, n = 0, batas = deras ? gh : 48; k < gh && n < batas; k++) { const y = this.keS; this.keS = (y + 1) % gh; if (K[y]) { K[y] = 0; n++; this.sel(M, hari, y * gw, (y + 1) * gw, false); } }
     // gabungkan baris berdekatan menjadi kotak selama kotaknya tetap padat: satu panggilan kira-kira semahal 1500 sel
     const { xa, xb } = this; let y0 = -1, y1 = 0, a = 0, b = 0;
     for (let y = 0; y < gh; y++) {
