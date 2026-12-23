@@ -13,7 +13,8 @@ const I: Record<string, string> = {
 };
 export function ikon(n: string, u = 24): SVGSVGElement { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', String(u)); s.setAttribute('height', String(u)); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2.1'); s.setAttribute('stroke-linecap', 'square'); s.setAttribute('stroke-linejoin', 'miter'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = I[n] ?? ''; return s; }
 export const ribu = (n: number) => Math.round(n).toLocaleString('id-ID');
-export const juta = (n: number) => n >= 1e6 ? (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2, minimumFractionDigits: n < 1e7 ? 2 : 1 }) + ' juta' : ribu(Math.round(n / 1000)) + ' ribu';
+/** Jumlah orang yang dibulatkan: "4,02 juta", "297 ribu", "2,5 ribu". Di bawah seribu ditulis apa adanya, supaya nol tidak menjadi "0 ribu". */
+export const juta = (n: number) => n >= 999500 ? (n / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2, minimumFractionDigits: n < 1e7 ? 2 : 1 }) + ' juta' : n < 999.5 ? ribu(Math.max(0, n)) : (n < 9950 ? (n / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 }) : ribu(n / 1000)) + ' ribu';
 const BL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 export const tanggalPanjang = (d: Date) => `${d.getUTCDate()} ${BL[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 export function getar(p: number | number[]) { try { if (localStorage.getItem('gd-getar') !== '0') navigator.vibrate?.(p); } catch { /* tidak didukung */ } }
