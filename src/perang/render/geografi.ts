@@ -24,7 +24,8 @@ const DARAT: Nama[] = [
   ['Shantung', 118.4, 36.3, 11.5, .36, 1.2], ['Hopeh', 115.7, 38.1, 11, .4, 1.2], ['Honan', 113.6, 33.7, 11, .4, 1.2], ['Shensi', 109.0, 35.0, 11, .4, 1.2], ['Hupeh', 112.4, 31.2, 11, .4, 1.2], ['Hunan', 111.6, 27.6, 11, .4, 1.2], ['Kiangsi', 115.7, 27.4, 11, .4, 1.2], ['Anhwei', 117.1, 31.9, 11, .42, 1.2], ['Kiangsu', 119.8, 33.2, 11, .42, 1.2], ['Chekiang', 120.1, 28.9, 11, .42, 1.2], ['Fukien', 118.0, 25.9, 11, .4, 1.2], ['Kwangtung', 114.4, 23.9, 11, .38, 1.2], ['Kwangsi', 108.3, 23.7, 11, .38, 1.2], ['Kweichow', 106.8, 26.9, 11, .4, 1.2], ['Szechwan', 103.6, 30.6, 13, .28, 1.1], ['Yunnan', 101.6, 24.6, 13, .28, 1.1], ['Kansu', 104.3, 36.0, 11.5, .34, 1.2], ['Shansi', 112.2, 37.4, 11, .4, 1.2], ['Suiyuan', 108.6, 41.2, 11, .38, 1.2], ['Chahar', 114.6, 43.2, 11, .38, 1.2], ['Jehol', 119.2, 42.2, 11, .38, 1.2],
   ['Sikang', 100.2, 30.4, 12, .3, 1.1], ['Tsinghai', 96.6, 35.6, 13, .26, 1.1], ['Gobi', 105.6, 43.6, 14, .2, 1.1], ['Himalaya', 85.8, 28.4, 12, .24, 1.2, 14], ['Amur', 130.2, 50.6, 12, .24, 1.1], ['Primorye', 135.0, 45.6, 11, .34, 1.2, -58],
 ];
-interface Letak { t: string; x: number; y: number; u: number; a: number; b: number; r: number; laut: boolean }
+interface Letak { t: string; x: number; y: number; u: number; a: number; b: number; r: number; laut: boolean; /** puncak: 1 gunung, 2 gunung berapi */ puncak?: number }
+const BERAIR = new Set(['laut', 'teluk', 'selat', 'danau', 'sungai']);
 interface Tambang { j: JenisSumber; x: number; y: number; besar: boolean; buka: number }
 type Teduh = (x0: number, y0: number, x1: number, y1: number) => number;
 type Kotak = [number, number, number, number];
@@ -32,20 +33,23 @@ type Kotak = [number, number, number, number];
 export class Geografi {
   private nama: Letak[] = []; private sumber: Tambang[] = [];
   pasang(D: Dunia) {
-    this.nama = []; this.sumber = []; const f = T.khusus?.proyeksi; if (!f || T.id !== 'asia') return; const taruh = (l: Nama[], laut: boolean) => { for (const [t, lon, lat, u, a, b, r = 0] of l) { const [x, y] = f(lon, lat); if (x > 20 && y > 20 && x < D.km[0] - 20 && y < D.km[1] - 20) this.nama.push({ t, x, y, u, a, b, r: r * Math.PI / 180, laut }); } };
-    taruh(LAUT, true); taruh(DARAT, false); for (const q of D.sumber ?? []) this.sumber.push({ j: KELOMPOK[q.jenis] ?? 'mineral', x: (q.s % D.gw + .5) * 10, y: (((q.s / D.gw) | 0) + .5) * 10, besar: q.skala >= .2, buka: q.buka ?? 0 });
+    this.nama = []; this.sumber = []; if (D.nama) { for (const q of D.nama) this.nama.push({ t: q.m ? `${q.n} ${q.m}` : q.n, x: q.x, y: q.y, u: q.u, a: q.z0, b: q.z1, r: (q.r ?? 0) * Math.PI / 180, laut: BERAIR.has(q.j), puncak: q.j === 'gunung' ? q.v ? 2 : 1 : 0 }); this.pasangSumber(D); return; } const f = T.khusus?.proyeksi; if (!f || T.id !== 'asia') return; const taruh = (l: Nama[], laut: boolean) => { for (const [t, lon, lat, u, a, b, r = 0] of l) { const [x, y] = f(lon, lat); if (x > 20 && y > 20 && x < D.km[0] - 20 && y < D.km[1] - 20) this.nama.push({ t, x, y, u, a, b, r: r * Math.PI / 180, laut }); } };
+    taruh(LAUT, true); taruh(DARAT, false); this.pasangSumber(D);
+  }
+  private pasangSumber(D: Dunia) {
+    for (const q of D.sumber ?? []) this.sumber.push({ j: KELOMPOK[q.jenis] ?? 'mineral', x: (q.s % D.gw + .5) * 10, y: (((q.s / D.gw) | 0) + .5) * 10, besar: q.skala >= .2, buka: q.buka ?? 0 });
   }
   /** Laut miring berwarna air, daratan tegak dan redup: keduanya di bawah nama negara dan kota. Tidak menimpa kotak yang sudah terisi. */
   tulis(c: CanvasRenderingContext2D, K: Kamera, tema: number, isi: Kotak[], teduh: Teduh, negara: string[]) {
     if (!this.nama.length) return; const z = K.z; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     for (const q of this.nama) {
       const a = Math.min(1, (z - q.a) / Math.max(.03, q.a * .22), (q.b - z) / (q.b * .16)); if (a <= .02 || (z < .62 && !q.laut && negara.includes(q.t))) continue; // provinsi yang sedang berdiri sendiri sudah tertulis sebagai nama negara
-      const [x, y] = K.kePx(q.x, q.y); if (x < -120 || y < -60 || x > K.W + 120 || y > K.H + 60) continue;
+      const [x, y0] = K.kePx(q.x, q.y), y = q.puncak ? y0 + 12 : y0; if (x < -120 || y < -60 || x > K.W + 120 || y > K.H + 60) continue;
       const fs = Math.max(10.5, Math.min(q.u * 1.7, q.u * Math.pow(Math.max(z, .12) / .3, .5))), jarak = fs * (q.laut ? .14 : .2); c.font = q.laut ? `italic 500 ${fs}px Barlow, sans-serif` : `600 ${fs}px "Barlow Condensed"`; c.letterSpacing = `${jarak}px`; const w = c.measureText(q.t).width / 2 + 3, C = Math.abs(Math.cos(q.r)), S = Math.abs(Math.sin(q.r)), hw = w * C + fs * .5 * S, hh = w * S + fs * .5 * C;
       const b: Kotak = [x - hw, y - hh, x + hw, y + hh], td = teduh(...b); if (td < .05) continue;
       // nama miring diperiksa di beberapa titik sepanjang tulisannya, bukan dengan kotak besar yang mengelilinginya
       const n = Math.max(2, Math.ceil(w * 2 / fs / 1.6)); let kena = false; for (let i = 0; i < n && !kena; i++) { const d = (i / (n - 1) - .5) * 2 * (w - fs * .4), X = x + Math.cos(q.r) * d, Y = y + Math.sin(q.r) * d; kena = isi.some(p => X > p[0] - fs * .45 && X < p[2] + fs * .45 && Y > p[1] - fs * .45 && Y < p[3] + fs * .45); } if (kena) continue;
-      c.save(); c.translate(x, y); if (q.r) c.rotate(q.r); c.globalAlpha = a * td * (q.laut ? .74 : .62); if (!q.laut) { c.lineWidth = fs * .2; c.strokeStyle = tema === 1 ? 'rgba(250,247,238,.45)' : 'rgba(8,14,15,.4)'; c.strokeText(q.t, 0, 0); } c.fillStyle = q.laut ? tema === 1 ? '#5a7796' : tema === 0 ? '#9fc0c4' : '#7f8ea3' : tema === 1 ? '#4a4437' : '#c9d2ca'; c.fillText(q.t, 0, 0); c.restore();
+      c.save(); c.translate(x, y); if (q.r) c.rotate(q.r); c.globalAlpha = a * td * (q.laut ? .74 : .62); if (!q.laut) { c.lineWidth = fs * .2; c.strokeStyle = tema === 1 ? 'rgba(250,247,238,.45)' : 'rgba(8,14,15,.4)'; c.strokeText(q.t, 0, 0); } c.fillStyle = q.laut ? tema === 1 ? '#5a7796' : tema === 0 ? '#9fc0c4' : '#7f8ea3' : tema === 1 ? '#4a4437' : '#c9d2ca'; c.fillText(q.t, 0, 0); if (q.puncak) { c.beginPath(); c.moveTo(0, -fs * 1.35); c.lineTo(fs * .42, -fs * .7); c.lineTo(-fs * .42, -fs * .7); c.closePath(); if (q.puncak > 1) c.fill(); else { c.lineWidth = 1.2; c.strokeStyle = c.fillStyle; c.stroke(); } } c.restore();
       if (q.r) for (let i = 0; i < n; i++) { const d = (i / (n - 1) - .5) * 2 * (w - fs * .4), X = x + Math.cos(q.r) * d, Y = y + Math.sin(q.r) * d; isi.push([X - fs * .5, Y - fs * .5, X + fs * .5, Y + fs * .5]); } else isi.push(b);
     }
     c.restore();

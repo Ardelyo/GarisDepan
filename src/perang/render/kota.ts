@@ -168,7 +168,7 @@ const HANGUS = 70;
 
 /** Yang bergerak di atas kota. Semua koordinat satuan peta; umur dihitung dari detik layar. */
 export class MedanKota {
-  t = 0; hemat = 1; private D: Dunia | null = null; private api: Api[] = []; private bekas: Hangus[] = []; private peluru: Peluru[] = []; private pesawat: Pesawat[] = []; private kapal: Kapal[] = []; private kapalDari = ''; private nyala = 0; private benih = 1; private gumpal: HTMLCanvasElement[] = []; private noda: HTMLCanvasElement[] = []; private bara: HTMLCanvasElement | null = null;
+  t = 0; hemat = 1; /** api juga menyala sendiri di garis yang sengit */ sepanjangGaris = true; private D: Dunia | null = null; private api: Api[] = []; private bekas: Hangus[] = []; private peluru: Peluru[] = []; private pesawat: Pesawat[] = []; private kapal: Kapal[] = []; private kapalDari = ''; private nyala = 0; private benih = 1; private gumpal: HTMLCanvasElement[] = []; private noda: HTMLCanvasElement[] = []; private bara: HTMLCanvasElement | null = null;
   pasang(D: Dunia | null) { this.D = D; this.kosongkan(); if (D && !this.gumpal.length && typeof document !== 'undefined') this.siapkan(); }
   kosongkan() { this.api = []; this.bekas = []; this.peluru = []; this.pesawat = []; this.kapal = []; this.kapalDari = ''; this.nyala = 0; }
   /** gumpalan asap dan noda hangus dari bulatan-bulatan yang bertumpuk: tepinya bergelombang, bukan lingkaran pudar */
@@ -187,7 +187,7 @@ export class MedanKota {
     this.t += dt; for (const l of [this.api, this.bekas, this.peluru, this.pesawat]) for (const q of l) q.t += dt;
     for (const q of this.api) if (q.t >= q.d) this.bekas.push({ x: q.x, y: q.y, t: 0, r: q.r, s: q.s }); this.api = this.api.filter(q => q.t < q.d); this.bekas = this.bekas.filter(q => q.t < HANGUS); if (this.bekas.length > 36) this.bekas.shift();
     // api menyala di sepanjang garis yang sedang sengit saja
-    if ((this.nyala -= dt) <= 0 && s.M.nFront && dt > 0) { this.nyala = .45; for (let k = 0; k < 6; k++) { const i = s.M.front[Math.floor(Math.random() * s.M.nFront)]; if (s.M.panas[i] < .2 || Math.random() > s.M.panas[i]) continue; this.bakar((i % s.D.gw + Math.random()) * 10, (((i / s.D.gw) | 0) + Math.random()) * 10); break; } }
+    if (this.sepanjangGaris && (this.nyala -= dt) <= 0 && s.M.nFront && dt > 0) { this.nyala = .45; for (let k = 0; k < 6; k++) { const i = s.M.front[Math.floor(Math.random() * s.M.nFront)]; if (s.M.panas[i] < .2 || Math.random() > s.M.panas[i]) continue; this.bakar((i % s.D.gw + Math.random()) * 10, (((i / s.D.gw) | 0) + Math.random()) * 10); break; } }
     for (const q of this.peluru) if (q.t >= q.d && q.t - dt < q.d) { efek.ledak(q.b[0], q.b[1], q.kapal ? 1.15 : .8); if (q.bakar) this.bakar(q.b[0], q.b[1], q.kapal ? 1.25 : 1); } this.peluru = this.peluru.filter(q => q.t < q.d);
     for (const q of this.pesawat) { const j = q.t / q.d * q.L; while (q.bom < 3 && j > q.L * .5 + (q.bom - 1) * q.r * .55) { const x = q.b[0] + q.u[0] * (q.bom - 1) * q.r * .5 + (Math.random() - .5) * 8, y = q.b[1] + q.u[1] * (q.bom - 1) * q.r * .5 + (Math.random() - .5) * 8; efek.ledak(x, y, 1.05); this.bakar(x, y, 1.2); q.bom++; } } this.pesawat = this.pesawat.filter(q => q.t < q.d);
     this.susunKapal(s); for (const q of this.kapal) { q.t += dt; q.tembak = Math.max(0, q.tembak - dt * 1.6); }

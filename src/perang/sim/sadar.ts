@@ -60,7 +60,7 @@ export function nilai(s: Sim, u: Korps) {
   z.cemas = z.leher < 75 && lawan > 0 ? Math.min(5, z.cemas + SELANG) : z.leher > 200 ? 0 : Math.max(0, z.cemas - SELANG * 2);
   const sisi = z.kiri === z.kanan || u.jalur ? 0 : z.kanan ? 1 : -1; z.buka = sisi === 0 ? 0 : sisi * (z.buka ?? 0) > 0 ? (z.buka ?? 0) + sisi : sisi;
   // perintah pemain didahulukan: korps yang disuruh bertahan di satu titik atau menyerang tidak pergi sendiri
-  if (u.op || u.jaga || u.jalur || (s.N[u.nat].pemain && s.patuh)) { ubah(s, u, 'tahan'); return; }
+  if (u.op || u.jaga || u.jalur || (s.dipegang(u) && s.patuh)) { ubah(s, u, 'tahan'); return; }
   if (kepung) { const t = keluar(s, u); if (t && u.org > .22) { z.x = t[0]; z.y = t[1]; ubah(s, u, 'terobos'); return; } ubah(s, u, 'tahan'); return; }
   if (z.niat === 'lolos' && z.leher < 110 && umur < 6 && Math.hypot(z.x - u.x, z.y - u.y) > 16) return;
   // kesadaran datang terlambat pada komandan yang ragu, jadi pengepungan cepat tetap berhasil
@@ -83,7 +83,7 @@ export function nilai(s: Sim, u: Korps) {
   if (u.beban > 0 && (Math.abs(z.buka) >= 2 || z.niat === 'sayap' && umur < 2 && !(ki && ka))) { ubah(s, u, 'sayap'); return; }
   ubah(s, u, 'tahan');
 }
-function ubah(s: Sim, u: Korps, n: Niat) { const z = u.sadar!; if (z.niat === n) return; z.niat = n; z.sejak = s.hari; if (n !== 'istirahat' && n !== 'bantu') z.untuk = 0; if (u.nat === s.pemain && (n === 'lolos' || n === 'terobos')) s.kej.push({ t: 'niat', u: u.id, niat: n, x: u.x, y: u.y, nat: u.nat }); }
+function ubah(s: Sim, u: Korps, n: Niat) { const z = u.sadar!; if (z.niat === n) return; z.niat = n; z.sejak = s.hari; if (n !== 'istirahat' && n !== 'bantu') z.untuk = 0; if (u.nat === s.pemain && !u.jenderal && (n === 'lolos' || n === 'terobos')) s.kej.push({ t: 'niat', u: u.id, niat: n, x: u.x, y: u.y, nat: u.nat }); }
 const dekatSerangan = (s: Sim, u: Korps) => s.O.some(o => o.jenis === 'serang' && s.kawan(o.nat, u.nat) && o.sudahMaju && Math.hypot(o.ux - u.x, o.uy - u.y) < 170);
 
 /** Perintah baru menghapus niat lama saat itu juga, juga ketika permainan dijeda. */
