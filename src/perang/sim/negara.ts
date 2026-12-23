@@ -67,8 +67,9 @@ export interface Skenario {
   /** ibu kota pada tanggal mulai bila bukan yang tertulis di NegaraMeta */ ibu?: Record<string, string>;
   /** nomor lapisan pemilik awal (oNNNN dan iNNNN) bila bukan menurut tahunnya, untuk dua skenario di tahun yang sama */ batas?: number;
   /** latar sebelum perang dimulai, dan catatan sejarah di layar akhir beserta sumbernya; tiap butir satu paragraf */ catatan?: { latar: string[]; penutup: string[]; sumber: string };
+  /** dua baris yang tertulis di peta saat perang baru dibuka */ pembuka?: { judul: string; teks: string };
   /** nama negara yang berbeda pada zaman ini, dan tanggal ia berganti ke nama tetapnya */ nama?: Record<string, { nama: string; sampai: string; teks: string }>;
-  /** contoh pertama untuk pemain baru: serangan ke satu kota, atau garis yang digores untuk dijaga */ ajar?: Record<string, { ke: string; dari?: string } | { garis: LL[]; teks: string }>;
+  /** contoh pertama untuk pemain baru: serangan ke satu kota, atau garis yang digores untuk dijaga */ ajar?: Record<string, { ke: string; dari?: string } | { /** bujur dan lintang; di teater tanpa proyeksi, satuan peta */ garis: LL[]; teks: string }>;
   /** syarat menang menurut negara pemain; tanpa ini berlaku aturan umum (kekuatan besar lawan tumbang) */ menang?: Record<string, Menang>;
 }
 /** Korps yang mulai di satu tempat. Beberapa ejaan kota boleh ditulis dengan garis tegak: 'Hsuchow|Xuzhou'. */

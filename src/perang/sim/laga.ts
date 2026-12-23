@@ -198,7 +198,8 @@ export class Laga {
   lindung(u: Korps) { return u.nat !== this.bertahan ? 0 : u.jaga ? this.kubu[this.s.sel(u.x, u.y)] : u.op ? 0 : this.S.sendiri - 1; }
   kaliLawan() { const q = this.A.sulit ?? [.85, 1, 1.15], v = this.s.sulit; return v < .8 ? q[0] : v < 1.2 ? q[1] : q[2]; }
   /** pengali korban: menyerang di siang hari berarti terlihat oleh meriam kapal, artileri, dan pesawat */
-  terbuka(u: Korps) { return this.A.malam && !this.gelap && u.op && u.nat === this.bertahan ? this.A.malam.terbuka : 1; }
+  terbuka(u: Korps) { return this.A.malam && !this.gelap && u.nat === this.bertahan && this.menyerbu(u) ? this.A.malam.terbuka : 1; }
+  /** sedang ikut serangan. Menggores garis pertahanan juga sebuah operasi, tetapi bukan menyerang */ private menyerbu(u: Korps) { return !!u.op && this.s.O.find(o => o.id === u.op)?.jenis !== 'tahan'; }
   /** serangan malam pihak yang mengenal kampungnya */
   kejut(u: Korps) { return this.gelap && u.nat === this.bertahan ? this.A.malam!.kejut ?? 1 : 1; }
   batasOrg(u: Korps) { return Math.max(u.org, 1 - this.S.beratLetih * (u.letih ?? 0)); }
@@ -221,9 +222,9 @@ export class Laga {
   langkah(dt: number) {
     const S = this.S, s = this.s; this.keluarkan(); if (this.X.surut) for (const k in this.X.surut) if (this.X.surut[k] < s.hari) delete this.X.surut[k];
     this.satuanDi.clear(); for (const u of s.U) this.satuanDi.add(s.sel(u.x, u.y)); this.gelap = !!this.A.malam && waktu(s.tanggal) === 'malam';
-    if (this.A.malam && !this.gelap && s.pemain === this.bertahan && !this.X.sudah.includes('siang') && s.U.some(u => u.op && u.nat === s.pemain && u.tempur > .2)) { this.X.sudah.push('siang'); this.warta('Menyerang siang hari mahal: meriam dan pesawat lawan melihat kita. Malam lebih aman'); }
+    if (this.A.malam && !this.gelap && s.pemain === this.bertahan && !this.X.sudah.includes('siang') && s.U.some(u => u.nat === s.pemain && u.tempur > .2 && this.menyerbu(u))) { this.X.sudah.push('siang'); this.warta('Menyerang siang hari mahal: meriam dan pesawat lawan melihat kita. Malam lebih aman'); }
     if (!S.letihNaik) return; const dekat = s.M;
-    for (const u of s.U) { const l = u.letih ?? 0, v = u.tempur > .06 ? l + dt * S.letihNaik * Math.min(1, u.tempur * 1.5) * (u.op ? 1.25 : 1) + (u.op && u.nat === this.bertahan ? dt * S.letihSerang : 0) : l - dt * S.letihTurun * u.sup * (dekat.diFront[s.sel(u.x, u.y)] >= 0 ? .3 : 1); u.letih = Math.max(0, Math.min(1, v)); }
+    for (const u of s.U) { const l = u.letih ?? 0, v = u.tempur > .06 ? l + dt * S.letihNaik * Math.min(1, u.tempur * 1.5) * (this.menyerbu(u) ? 1.25 : 1) + (u.nat === this.bertahan && this.menyerbu(u) ? dt * S.letihSerang : 0) : l - dt * S.letihTurun * u.sup * (dekat.diFront[s.sel(u.x, u.y)] >= 0 ? .3 : 1); u.letih = Math.max(0, Math.min(1, v)); }
   }
   /** pekerjaan harian; true berarti pertempuran sudah berakhir */
   harian() { this.cuaca(); this.susunUmum(); this.jadwal(); this.nilaiGaris(false); }
@@ -240,6 +241,10 @@ export class Laga {
       for (const u of uu) this.tarik(u, k.n); if (uu.length && q.teks) this.warta(q.teks, k.x, k.y);
     }
     for (const [i, q] of (this.A.warta ?? []).entries()) { const id = `w${i}`; if (X.sudah.includes(id) || this.hari(q.tgl) > s.hari) continue; X.sudah.push(id); if (this.hari(q.tgl) >= 0) this.warta(q.teks, q.di?.[0], q.di?.[1]); }
+  }
+  /** garis bernama yang diikuti sebuah goresan, bila sebagian besar titiknya jatuh di barikadenya */
+  garisDi(p: XY[]): GarisNama | null {
+    let b: GarisNama | null = null, bv = .6; for (const q of this.A.garis) { let n = 0; for (const [x, y] of p) { let d = 1e9; for (let i = 1; i < q.p.length; i++) { const [ax, ay] = q.p[i - 1], dx = q.p[i][0] - ax, dy = q.p[i][1] - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); d = Math.min(d, Math.hypot(ax + dx * t - x, ay + dy * t - y)); } if (d < 45) n++; } const v = n / Math.max(1, p.length); if (v > bv) { bv = v; b = q; } } return b;
   }
   /** bagian garis bernama yang di tangan lawan pihak bertahan */
   porsiLepas(i: number) { const s = this.s, c = this.selGaris[i]; let n = 0; for (const j of c) if (s.musuh(this.bertahan, s.M.milik[j])) n++; return c.length ? n / c.length : 0; }

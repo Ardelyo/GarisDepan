@@ -11,8 +11,8 @@ const B = (kota: string, nama: string, o: Partial<Letak> = {}): Letak => ({ kota
 const LAPIS = { inf: 0, arm: 1 };
 const NEGARA_SBY: NegaraMeta[] = [
   { kode: '--', nama: 'Tak bertuan', sifat: '', ibu: '', w: ['#3a4547', '#d8d8cc', '#8b9198'], aksen: '#9aa5a8', mutu: .5 },
-  { kode: 'ID', nama: 'Republik Indonesia', sifat: 'Republik', ibu: '', w: ['#8c2f2a', '#c9574d', '#f0c9bd'], aksen: '#f0785f', mutu: .5 },
-  { kode: 'IN', nama: 'Inggris-India', sifat: 'Inggris-India', ibu: '', w: ['#6d6a3a', '#a9a56a', '#d8d4a8'], aksen: '#d6d08a', mutu: 2 },
+  { kode: 'ID', nama: 'Republik Indonesia', sifat: 'Republik', ibu: '', w: ['#6b2f2b', '#d98d7c', '#b8645a'], aksen: '#ff9a86', mutu: .5 },
+  { kode: 'IN', nama: 'Inggris-India', sifat: 'Inggris-India', ibu: '', w: ['#544e35', '#bdb383', '#94895a'], aksen: '#dccf93', mutu: 2 },
 ];
 
 /**
@@ -62,10 +62,10 @@ const SUMBER = 'S. Woodburn Kirby, The War Against Japan, jilid V. Kasdi dkk. da
 export const TEATER_SURABAYA: Teater = {
   id: 'surabaya', nama: 'Surabaya', folder: 'surabaya/', negara: NEGARA_SBY, ekonomi: {}, armada: { IN: 3, ID: 0 }, besar: ['ID', 'IN'], kapitulasi: {}, agresif: {}, operasi: {}, pendarat: {}, selera: {}, ringan: {}, gentarDingin: [], pengalaman: {}, penerus: [], tahunAsli: 1945, lebur: {}, iklim: 'tropis',
   skenario: [
-    { id: 'sby45', teater: 'surabaya', judul: 'Surabaya 1945', sub: 'Dari pelabuhan ke Kanal Wonokromo, 10 sampai 28 November.', tahun: 1945, mulai: '1945-11-10', blok: { poros: ['ID'], sekutu: ['IN'], komintern: [] }, perang: [['IN', 'ID']], pasukan: {}, main: ['ID'], letak: { IN: INGGRIS_10, ID: REPUBLIK_10 }, catatan: { latar: LATAR, penutup: PENUTUP, sumber: SUMBER } },
-    { id: 'sby45b', teater: 'surabaya', judul: 'Viaduk ke Wonokromo', sub: 'Garis sudah di Gedung Pengadilan, 15 November.', tahun: 1945, batas: 1115, mulai: '1945-11-15', blok: { poros: ['ID'], sekutu: ['IN'], komintern: [] }, perang: [['IN', 'ID']], pasukan: {}, main: ['ID'], letak: { IN: INGGRIS_15, ID: REPUBLIK_15 }, catatan: { latar: [...LATAR.slice(2), 'Setelah lima hari, garis Inggris-India membentang lewat Gedung Pengadilan, dari emplasemen Pasar Turi sampai Kali Mas dan Sidotopo. Pejuang bertahan di Pasar Turi, Bubutan, Blauran, dan Jagalan.'], penutup: PENUTUP, sumber: SUMBER } },
+    { id: 'sby45', teater: 'surabaya', judul: 'Surabaya 1945', sub: 'Dari pelabuhan ke Kanal Wonokromo, 10 sampai 28 November.', tahun: 1945, mulai: '1945-11-10', blok: { poros: ['ID'], sekutu: ['IN'], komintern: [] }, perang: [['IN', 'ID']], pasukan: {}, main: ['ID'], letak: { IN: INGGRIS_10, ID: REPUBLIK_10 }, pembuka: { judul: '10 November 1945', teks: 'Ultimatum sudah ditolak. Pukul enam pagi meriam kapal mulai menembak, dan pasukan Inggris-India bergerak dari pelabuhan ke selatan.' }, ajar: { ID: { garis: [[500, 525], [600, 522], [700, 520], [840, 520]], teks: 'Krembangan' } }, catatan: { latar: LATAR, penutup: PENUTUP, sumber: SUMBER } },
+    { id: 'sby45b', teater: 'surabaya', judul: 'Viaduk ke Wonokromo', sub: 'Garis sudah di Gedung Pengadilan, 15 November.', tahun: 1945, batas: 1115, mulai: '1945-11-15', blok: { poros: ['ID'], sekutu: ['IN'], komintern: [] }, perang: [['IN', 'ID']], pasukan: {}, main: ['ID'], letak: { IN: INGGRIS_15, ID: REPUBLIK_15 }, pembuka: { judul: '15 November 1945', teks: 'Viaduk sudah lepas. Garis melintas di Gedung Pengadilan, dan berikutnya Tunjungan.' }, ajar: { ID: { garis: [[490, 830], [590, 822], [690, 815], [840, 846]], teks: 'Tunjungan' } }, catatan: { latar: [...LATAR.slice(2), 'Setelah lima hari, garis Inggris-India membentang lewat Gedung Pengadilan, dari emplasemen Pasar Turi sampai Kali Mas dan Sidotopo. Pejuang bertahan di Pasar Turi, Bubutan, Blauran, dan Jagalan.'], penutup: PENUTUP, sumber: SUMBER } },
   ],
-  skala: { m: 10, jam: 6, orang: .018, tank: .04, meriam: .05, satuan: 'batalion', lapis: 'skuadron', bawah: 'kompi', tanda: 'II', jalan: 5, tempo: .22 },
+  skala: { m: 10, jam: 6, orang: .018, tank: .04, meriam: .05, satuan: 'batalion', lapis: 'skuadron', bawah: 'kompi', tanda: 'II', jalan: 5, tempo: .23 },
   laga: {
     bertahan: 'ID', menyerang: 'IN', akhir: '1945-12-05',
     gerbang: [{ nama: 'Gresik', di: [15, 482], pihak: 'ID', g: 12 }, { nama: 'Mojokerto', di: [330, 1585], pihak: 'ID' }, { nama: 'Sidoarjo', di: [585, 1585], pihak: 'ID' }],
@@ -117,7 +117,7 @@ export const TEATER_SURABAYA: Teater = {
         { nama: 'Tengah', poros: [[660, 330], [660, 560], [670, 820], [660, 1060], [657, 1265], [640, 1480]] },
         { nama: 'Timur', poros: [[800, 300], [800, 600], [810, 860], [790, 1060], [780, 1270], [820, 1480]] },
       ],
-      tahap: [{ sejak: '1945-11-10', langkah: 100, jeda: 2.2, serentak: 3 }, { sejak: '1945-11-14', langkah: 35, jeda: 3.5, serentak: 2 }, { sejak: '1945-11-20', langkah: 63, jeda: .9, serentak: 3 }], berani: 1.05, kejar: .67, pukul: .5, malam: 4,
+      tahap: [{ sejak: '1945-11-10', langkah: 100, jeda: 2.2, serentak: 3 }, { sejak: '1945-11-13', langkah: 35, jeda: 3, serentak: 2 }, { sejak: '1945-11-20', langkah: 63, jeda: .9, serentak: 3 }], berani: 1.05, kejar: .67, pukul: .5, malam: 4,
     },
     tahan: { mulai: 'Krembangan', lepas: .3, cadangan: .25, balik: 6 },
   },
