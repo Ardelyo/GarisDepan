@@ -22,7 +22,7 @@ export interface HasilUmum extends Omit<HasilLaga, 'sebab'> {
   /** kota komando yang masih dipegang */ kota: { ada: number; awal: number }; /** diungsikan lewat laut, di antara yang selamat */ satuanUngsi: number;
   /** hanya untuk tulisan, tidak ikut dinilai */ ladang: { nama: string; st: NasibLadang }[];
 }
-const JENIS = { hari: 3, selamat: 40, patokan: .5 };
+const JENIS: NonNullable<DataPeran['nilai']> & { hari: number; selamat: number; patokan: number } = { hari: 3, selamat: 40, patokan: .5 };
 const nyata = (s: Sim, h: number) => h * s.msHari / 864e5;
 
 /** data peran pemain sekarang: menurut komandonya, lalu menurut negaranya */
@@ -46,14 +46,14 @@ export class Peran {
     const s = this.s, X = this.X, d = dataPeran(s); if (!d || X.hasil) return; const kini = this.kotaSemua().filter(n => this.kita(n)), n = s.N[s.pemain];
     for (const k of this.kotaSemua()) if (kini.includes(k) !== X.punya.includes(k)) X.ganti[k] = s.hari; X.punya = kini; this.catatSatuan();
     const habis = () => { const K = s.komando, uu = s.U.some(u => s.dipegang(u)); return !uu && (K ? K.kota().ada === 0 : !s.D.kota.some(k => s.M.milik[k.s] === s.pemain)); };
-    const sebab: HasilUmum['sebab'] | null = !n.hidup || n.lemah > 0 ? 'runtuh' : d.menyerang && d.tempat.every(t => kini.includes(t.kota)) ? 'kuasai' : s.hari >= this.hari(d.akhir) ? 'tanggal' : habis() ? 'habis' : null; if (!sebab) return;
+    const sebab: HasilUmum['sebab'] | null = !n.hidup || n.lemah > 0 ? 'runtuh' : d.menyerang && d.tempat.every(t => kini.includes(t.kota)) ? 'kuasai' : d.tuntas && !kini.includes(d.tempat[d.tempat.length - 1].kota) ? 'habis' : s.hari >= this.hari(d.akhir) ? 'tanggal' : habis() ? 'habis' : null; if (!sebab) return;
     const h = X.hasil = this.hitung(sebab)!; s.usai = h.menang; s.kej.push({ t: 'akhir', menang: h.menang });
   }
   hitung(sebab: HasilUmum['sebab'] = 'tanggal'): HasilUmum | null {
     const s = this.s, X = this.X, d = dataPeran(s); if (!d) return null; const p = s.N[s.pemain], W = { ...JENIS, ...d.nilai }, tgl = (h: number) => new Date(s.mulai.getTime() + h * s.msHari).toISOString(), zh = this.hari(d.akhir);
     // bertahan: hari kota itu lepas, dan yang masih dipegang dihitung sampai tanggal akhir. menyerang: hari kota itu direbut, dan yang belum dihitung sampai tanggal akhir
     const garis = d.tempat.map(t => { const kita = X.punya.includes(t.kota), jadi = !!d.menyerang === kita, h = jadi ? X.ganti[t.kota] ?? 0 : undefined, sj = t.sejarah ? this.hari(t.sejarah) : undefined, beda = sj === undefined || h === 0 ? 0 : (h ?? (sebab === 'tanggal' || sebab === 'kuasai' ? zh : d.menyerang ? zh : s.hari)) - sj; return { nama: t.nama, jatuh: h === undefined ? null : tgl(h), sejarah: t.sejarah ?? null, selisih: Math.round(nyata(s, d.menyerang ? -beda : beda) * 10) / 10 || 0 }; });
-    const sj = garis.filter(g => g.sejarah), sel = sj.length ? sj.reduce((a, g) => a + g.selisih, 0) / sj.length : 0, semua = Object.entries(X.satuan), runtuh = sebab === 'runtuh', hidup = runtuh ? [] : s.U.filter(u => s.dipegang(u));
+    const sj = garis.filter(g => g.sejarah), sel = sj.length ? sj.reduce((a, g) => a + (W.batas ? Math.max(-W.batas, Math.min(W.batas, g.selisih)) : g.selisih), 0) / sj.length : 0, semua = Object.entries(X.satuan), runtuh = sebab === 'runtuh' || !!d.tuntas && sebab === 'habis', hidup = s.U.filter(u => runtuh ? u.nat === s.pemain && !!u.keluar && u.keadaan === 'laut' && !!X.satuan[u.id] : s.dipegang(u)); // kapal pengungsi yang sudah berangkat tidak ikut tertawan
     const ungsi = (s.pulau?.X.selamat ?? []).filter(q => q.nat === s.pemain && semua.some(([, z]) => z.nama === q.nama)), selamat = hidup.length + ungsi.length, ikut = Math.max(1, semua.length), bagian = selamat / ikut, nilai = Math.round(Math.max(0, Math.min(100, 50 + W.hari * sel + W.selamat * (bagian - W.patokan)))), ak = garis[garis.length - 1], akh = d.tempat[d.tempat.length - 1];
     return {
       sebab, menyerang: !!d.menyerang, garis, teks: d.teks, mulai: s.mulai.toISOString(), akhir: tgl(zh), hari: Math.round(nyata(s, ak?.jatuh ? X.ganti[akh.kota] ?? 0 : s.hari) * 10) / 10, hariSejarah: akh?.sejarah ? Math.round(nyata(s, this.hari(akh.sejarah)) * 10) / 10 : 0,
