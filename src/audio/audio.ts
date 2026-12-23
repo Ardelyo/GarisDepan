@@ -6,6 +6,10 @@ export class Audio {
   private pad: { gain: GainNode } | null = null;
   muted = false;
   private noiseBuf: AudioBuffer | null = null;
+  /** asleep = paused or in a menu: the drone fades out and the context is suspended, UI clicks may still wake it briefly */
+  private asleep = false;
+  private sleepTimer = 0;
+  private level = -1;
 
   private ensure() {
     if (this.ctx) return this.ctx;
@@ -19,22 +23,58 @@ export class Audio {
     this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // nothing on the native side stops a WebView from playing in the background, so do it here for both modes
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.suspend(); else if (!this.asleep) this.resume(); });
     return this.ctx;
+  }
+  private resume() {
+    clearTimeout(this.sleepTimer);
+    if (this.ctx && !this.muted && !document.hidden && this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+  }
+  private suspend() {
+    clearTimeout(this.sleepTimer);
+    this.stopScribble();
+    if (this.ctx?.state === 'running') void this.ctx.suspend().catch(() => undefined);
+  }
+  private suspendIn(ms: number) { clearTimeout(this.sleepTimer); this.sleepTimer = window.setTimeout(() => this.suspend(), ms); }
+  /** Context ready to play a sound of `dur` seconds. A suspended context freezes its clock: sounds queued on it would all burst out at once later. */
+  private ready(dur: number) {
+    if (this.muted || document.hidden) return null;
+    const c = this.ensure();
+    if (!c) return null;
+    this.resume();
+    if (this.asleep) this.suspendIn(dur * 1000 + 250);
+    return c;
   }
 
   unlock() {
-    const c = this.ensure();
-    if (c && c.state === 'suspended') void c.resume();
+    if (!this.ensure()) return;
+    this.resume();
+    if (this.asleep) this.suspendIn(600);
+  }
+  /** Fade the drone to true silence, then stop the audio clock (no hum, no battery drain). */
+  tidur() {
+    if (this.asleep) return;
+    this.asleep = true;
+    this.level = -1;
+    if (this.ctx && this.pad) this.pad.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+    this.suspendIn(550);
+  }
+  bangun() {
+    if (!this.asleep) return;
+    this.asleep = false;
+    this.resume();
   }
 
   setMuted(m: boolean) {
     this.muted = m;
     if (this.master) this.master.gain.value = m ? 0 : 0.6;
+    if (m) this.suspend(); else if (!this.asleep) this.resume();
   }
 
   boom(intensity = 0.5) {
-    const c = this.ensure();
-    if (!c || !this.master || !this.noiseBuf || this.muted) return;
+    const c = this.ready(1);
+    if (!c || !this.master || !this.noiseBuf) return;
     const t = c.currentTime;
     const src = c.createBufferSource();
     src.buffer = this.noiseBuf;
@@ -61,8 +101,8 @@ export class Audio {
   }
 
   sting(kind: 'capture' | 'moment' | 'curtain' | 'click') {
-    const c = this.ensure();
-    if (!c || !this.master || this.muted) return;
+    const c = this.ready(kind === 'click' ? 0.3 : 1.1);
+    if (!c || !this.master) return;
     const t = c.currentTime;
     const notes = kind === 'moment' ? [220, 277, 330] : kind === 'capture' ? [440, 660] : kind === 'curtain' ? [330, 247] : [880];
     notes.forEach((f, i) => {
@@ -83,8 +123,8 @@ export class Audio {
   }
 
   plane() {
-    const c = this.ensure();
-    if (!c || !this.master || this.muted) return;
+    const c = this.ready(3.3);
+    if (!c || !this.master) return;
     const t = c.currentTime;
     const o = c.createOscillator();
     o.type = 'sawtooth';
@@ -102,8 +142,9 @@ export class Audio {
   }
 
   startScribble() {
-    const c = this.ensure();
-    if (!c || !this.master || !this.noiseBuf || this.muted || this.scribble) return;
+    if (this.scribble) return;
+    const c = this.ready(60);
+    if (!c || !this.master || !this.noiseBuf) return;
     const src = c.createBufferSource();
     src.buffer = this.noiseBuf;
     src.loop = true;
@@ -124,13 +165,17 @@ export class Audio {
     if (!this.scribble) return;
     this.scribble.src.stop();
     this.scribble = null;
+    if (this.asleep) this.suspendIn(400);
   }
 
-  /** Ambient drone whose intensity follows the number of active battles. */
+  /** Ambient drone whose intensity follows the number of active battles. 0 = silence, not a quiet hum. */
   setIntensity(level: number) {
-    const c = this.ensure();
-    if (!c || !this.master) return;
+    const target = this.muted || this.asleep || level <= 0 ? 0 : 0.015 + Math.min(0.05, level * 0.012);
+    // called every frame: touch the automation timeline only when it really changes, and never create the context here (no user gesture yet)
+    if (!this.ctx || !this.master || Math.abs(target - this.level) < 0.0015 && (target > 0 || this.level === 0)) return;
+    const c = this.ctx;
     if (!this.pad) {
+      if (!target) return;
       const gain = c.createGain();
       gain.gain.value = 0;
       gain.connect(this.master);
@@ -149,6 +194,7 @@ export class Audio {
       }
       this.pad = { gain };
     }
-    this.pad.gain.gain.setTargetAtTime(this.muted ? 0 : 0.015 + Math.min(0.05, level * 0.012), c.currentTime, 1.2);
+    this.level = target;
+    this.pad.gain.gain.setTargetAtTime(target, c.currentTime, 1.2);
   }
 }

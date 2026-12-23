@@ -1,0 +1,84 @@
+/**
+ * Mengartikan goresan jari menjadi perintah: korps mana, ke mana, seberapa unggul, lewat laut atau tidak.
+ * Murni logika (tanpa DOM) supaya bisa diuji; goresan lurus dan sedikit melengkung harus berarti sama.
+ */
+import { catmullRom, simplify } from '../core/geom';
+import { NEGARA } from './sim/negara';
+import type { Korps, Sim } from './sim/sim';
+
+export type P2 = [number, number];
+export interface Arti {
+  p: P2[]; unit: Korps[]; jenis: 'serang' | 'tahan' | 'gerak'; kota: string; rasio: number;
+  /** alasan ditolak, kosong = sah */ sebab: string; laut: boolean;
+  /** negara netral yang menghalangi (0 = tidak ada), supaya UI bisa langsung menawarkan perang */ netral: number;
+}
+export interface Cara { tahan: boolean; kelompok: Korps[] | null; /** toleransi penghalusan, km */ halus: number }
+
+/** Jarak antar-titik paling jauh satu sel (10 km): keputusan "di mana garis ditembus" dan "lewat laut" dibaca per titik. */
+export const LANGKAH = 10;
+/** laut yang lebih sempit dari ini cukup disusuri tepinya */
+const SELAT = 4;
+
+export function padatkan(p: P2[], maks = LANGKAH): P2[] {
+  const o: P2[] = p.length ? [p[0]] : [];
+  for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / maks - 1e-9)); for (let k = 1; k <= n; k++) o.push([ax + (bx - ax) * k / n, ay + (by - ay) * k / n]); }
+  return o;
+}
+/** Buang getaran jari, haluskan, lalu padatkan. Goresan lurus tersisa 2 titik setelah disederhanakan, jadi pemadatan wajib paling akhir. */
+export function rapikan(g: P2[], halus: number): P2[] { return padatkan(catmullRom(simplify(g.map(([x, y]) => ({ x, y })), halus), 6).map(q => [q.x, q.y] as P2)); }
+export const panjang = (p: P2[]) => { let L = 0; for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return L; };
+
+const tengah = (s: Sim, c: number): P2 => [(c % s.D.gw + .5) * 10, (((c / s.D.gw) | 0) + .5) * 10];
+const darat = (s: Sim, q: P2) => s.D.walk[s.sel(q[0], q[1])] === 1;
+export const kotaDekat = (s: Sim, x: number, y: number, r = 110) => { let n = '', b = r; for (const k of s.D.kota) { const d = Math.hypot(k.x - x, k.y - y); if (d < b) { b = d; n = k.n; } } return n; };
+
+/** Goresan yang hanya memotong teluk kecil disusurkan ke tepi: operasi darat akan macet di satu sel air, sedangkan armada tidak dipanggil untuk selebar itu. */
+function susurTepi(s: Sim, p: P2[]): P2[] {
+  const o = p.map(q => [q[0], q[1]] as P2);
+  for (let i = 0; i < p.length; i++) {
+    if (darat(s, p[i])) continue; let e = i; while (e + 1 < p.length && !darat(s, p[e + 1])) e++;
+    if (i > 0 && e < p.length - 1 && e - i + 1 < SELAT) for (let k = i; k <= e; k++) { const c = daratDekat(s, p[k], 4); if (c >= 0) o[k] = tengah(s, c); }
+    i = e;
+  }
+  return padatkan(o);
+}
+function daratDekat(s: Sim, q: P2, r: number) { const g = s.D.gw, c = s.sel(q[0], q[1]); let b = -1, bd = 1e9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const j = c + y * g + x, d = x * x + y * y; if (d < bd && s.D.walk[j]) { bd = d; b = j; } } return b; }
+
+/** Garis bertahan harus berada di wilayah kawan. Tepi yang sedikit lewat ditarik pulang; yang digores di tanah lawan ditolak. */
+function garisTahan(s: Sim, p: P2[], n: number): P2[] | null {
+  const o: P2[] = []; let sah = 0;
+  for (const q of p) { const c = s.sel(q[0], q[1]); if (s.D.walk[c] && s.kawan(n, s.M.milik[c])) { o.push(q); sah++; continue; } const k = s.selKawan(q[0], q[1], n, 4); if (k >= 0) { o.push(tengah(s, k)); sah += .6; } }
+  if (o.length < 2 || sah < p.length * .55) return null;
+  // titik tarikan melompat antar-pusat sel: ratakan supaya garisnya tetap terbaca sebagai satu goresan
+  const h = o.map((q, i) => { let x = 0, y = 0, m = 0; for (let k = Math.max(0, i - 2); k <= Math.min(o.length - 1, i + 2); k++) { x += o[k][0]; y += o[k][1]; m++; } return i && i < o.length - 1 ? [x / m, y / m] as P2 : q; });
+  return padatkan(h);
+}
+
+export function artikan(s: Sim, g: P2[], cara: Cara): Arti {
+  const n = s.pemain, { kelompok } = cara; let p = rapikan(g, cara.halus); const e = p[p.length - 1], oe = s.milikDi(e[0], e[1]), kota = kotaDekat(s, e[0], e[1]);
+  const hasil = (x: Partial<Arti>): Arti => ({ p, unit: [], jenis: 'serang', kota, rasio: 0, sebab: '', laut: false, netral: 0, ...x });
+  if (cara.tahan) {
+    const t = garisTahan(s, p, n); if (!t) return hasil({ jenis: 'tahan', sebab: 'Gores di wilayahmu sendiri' });
+    const L = panjang(t), m = t[t.length >> 1], unit = kelompok ?? s.terdekat(n, m[0], m[1], Math.max(230, L * .7)).filter(q => !q.op).slice(0, Math.max(2, Math.min(9, Math.round(L / 55))));
+    return hasil({ p: t, jenis: 'tahan', unit, sebab: unit.length ? '' : 'Tidak ada korps bebas di dekat sini' });
+  }
+  if (!darat(s, e)) return hasil({ kota: '', sebab: 'Akhiri panah di daratan', laut: true });
+  if (s.kawan(oe, n)) { const unit = kelompok ?? s.terdekat(n, p[0][0], p[0][1], 260).slice(0, 3); return hasil({ jenis: 'gerak', unit, sebab: unit.length ? '' : 'Tidak ada korps di dekat sini' }); }
+  if (!s.musuh(oe, n)) return hasil({ sebab: `${NEGARA[oe].nama} masih netral`, netral: oe });
+  p = susurTepi(s, p);
+  const lawanDi = (q: P2) => darat(s, q) && s.musuh(s.milikDi(q[0], q[1]), n);
+  // titik tembus: sel musuh pertama di jalur. Panah yang dimulai sedikit di seberang garis disambung ke tanah sendiri.
+  let i0 = p.findIndex(lawanDi); if (i0 < 0) i0 = p.length - 1;
+  if (i0 === 0) { const c = s.selKawan(p[0][0], p[0][1], n, 24); if (c < 0) return hasil({ sebab: 'Mulai panah dari garismu' }); const sambung = padatkan([tengah(s, c), p[0]]); p = [...sambung.slice(0, -1), ...p]; i0 = Math.max(1, p.findIndex(lawanDi)); }
+  // negara netral yang benar-benar dilintasi (bukan terserempet) akan menghentikan operasi tanpa penjelasan, jadi tolak di sini
+  let beruntun = 0; for (const q of p) { const o = s.milikDi(q[0], q[1]); beruntun = darat(s, q) && o > 0 && !s.kawan(o, n) && !s.musuh(o, n) ? beruntun + 1 : 0; if (beruntun >= 3) return hasil({ p, sebab: `Jalurnya melintasi ${NEGARA[o].nama} yang netral` }); }
+  let air = 0, laut = false; for (let i = 0; i < i0; i++) { air = darat(s, p[i]) ? 0 : air + 1; if (air >= SELAT) laut = true; }
+  // kekuatan lawan di sekitar 60 km pertama setelah garis, dengan bobot yang memudar halus: tidak berubah banyak bila goresan bergeser sedikit
+  const i1 = Math.min(p.length - 1, i0 + 6), masuk = p.slice(i0, i1 + 1); let lawan = 0, th = 0;
+  for (const q of s.U) if (s.musuh(q.nat, n)) { let d = 1e18; for (const z of masuk) d = Math.min(d, (q.x - z[0]) ** 2 + (q.y - z[1]) ** 2); const w = 1 - d / (120 * 120); if (w > 0) lawan += s.daya(q) * (1 + .4 * q.parit) * w; }
+  for (const z of masuk) th += s.D.tahan[s.sel(z[0], z[1])] || 1; lawan = (lawan + .13) * Math.sqrt(th / masuk.length);
+  const a = laut ? p[0] : p[i0], calon = kelompok ?? s.terdekat(n, a[0], a[1], laut ? 420 : 390).filter(q => !q.op && q.org > .35); let unit = calon;
+  if (!kelompok) { unit = []; let d = 0; const maks = laut ? 6 : 10; for (const q of calon) { if (unit.length >= maks || (unit.length >= 3 && d > lawan * 2.1)) break; unit.push(q); d += s.daya(q) * (q.tipe === 'arm' ? 1.15 : 1); } }
+  const kuat = unit.reduce((x, q) => x + s.daya(q), 0) * (laut ? .7 : .95);
+  return hasil({ p, unit, rasio: kuat / lawan, sebab: unit.length ? '' : 'Tidak ada korps yang siap di dekat sini', laut });
+}
