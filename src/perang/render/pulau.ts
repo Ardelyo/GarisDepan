@@ -75,20 +75,21 @@ export class RupaPulau {
     const z = K.z, P = s.pulau, terang = tema === 1, kabut = terang ? 'rgba(246,243,234,.8)' : 'rgba(10,17,18,.7)', tulis = terang ? '#3a352b' : '#d5dcd2', bebas = (x: number, y: number, u: number) => !isi.some(p => x > p[0] - u * .8 && x < p[2] + u * .8 && y > p[1] - u * .8 && y < p[3] + u * .8) && !pion.some(p => Math.hypot(p[0] - x, p[1] - y) < R + u * .8), /** keterangan di kanan, kiri, atau bawah tandanya; tidak ditulis bila tidak ada yang kosong */
       kata = (t: string, x: number, y: number, r: number, w = tulis) => { c.font = '500 11.5px Barlow'; const l = c.measureText(t).width, ok = (a: number, b: number) => !isi.some(p => a < p[2] && a + l > p[0] && b - 7 < p[3] && b + 7 > p[1]) && !pion.some(p => p[0] > a - R && p[0] < a + l + R && Math.abs(p[1] - b) < R + 6), di = ([[x + r + 3, y + .5], [x - r - 3 - l, y + .5], [x - l / 2, y + r + 9]] as P2[]).find(q => ok(q[0], q[1])); if (!di) return; [x, y] = di; isi.push([x, y - 7, x + l, y + 7]); c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = kabut; c.strokeText(t, x, y); c.fillStyle = w; c.fillText(t, x, y); };
     /** tempat kosong terdekat di sekitar titiknya */ const cari = (x: number, y: number, u: number): P2 | null => { for (const [a, b] of [[1.6, 1.3], [-1.6, 1.3], [1.9, -.3], [-1.9, -.3], [0, 2.2], [2.4, 2.4], [-2.4, 2.4]]) if (bebas(x + a * u, y + b * u, u)) return [x + a * u, y + b * u]; return null; };
-    if (P && z > .24) for (const q of P.daftarLadang()) {
+    this.tanda = []; if (P && z > .24) for (const q of P.daftarLadang()) {
       const [kx, ky] = K.kePx(q.x, q.y), u = Math.max(7, Math.min(11, 5.6 + z * 4)); if (kx < -30 || ky < -30 || kx > K.W + 30 || ky > K.H + 30) continue; const t = cari(kx, ky, u); if (!t) continue; const td = teduh(t[0] - u, t[1] - u, t[0] + u, t[1] + u) * Math.min(1, (z - .24) / .06); if (td < .05) continue; isi.push([t[0] - u, t[1] - u, t[0] + u, t[1] + u]);
-      c.save(); c.globalAlpha = td * (q.st === 'rusak' ? .72 : 1); c.translate(t[0], t[1]); lukisSumber(c, 'minyak', u, tema); if (q.st === 'rusak') { c.strokeStyle = terang ? '#a5311f' : '#ff9a72'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-u * .8, -u * .35); c.lineTo(u * .8, u * .75); c.stroke(); }
+      if (td > .4) this.tanda.push({ jenis: 'ladang', nama: q.l.nama, x: t[0], y: t[1] }); c.save(); c.globalAlpha = td * (q.st === 'rusak' ? .72 : 1); c.translate(t[0], t[1]); lukisSumber(c, 'minyak', u, tema); if (q.st === 'rusak') { c.strokeStyle = terang ? '#a5311f' : '#ff9a72'; c.lineWidth = 1.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-u * .8, -u * .35); c.lineTo(u * .8, u * .75); c.stroke(); }
       c.restore(); if (z > .5 || q.st === 'disiapkan') { c.globalAlpha = td; kata(q.st === 'rusak' ? 'terbakar' : q.st === 'disiapkan' ? 'disiapkan untuk dirusak' : q.st === 'sebagian' ? 'rusak sebagian' : 'minyak', t[0], t[1], u, q.st === 'rusak' || q.st === 'disiapkan' ? terang ? '#96261a' : '#ffb59a' : tulis); }
     }
     const main = P?.daftarLapangan() ?? [];
     if (z > .28) for (const q of main) {
       const [kx, ky] = K.kePx(q.x, q.y), u = Math.max(5.6, Math.min(9.5, 4.4 + z * 4)); if (kx < -30 || ky < -30 || kx > K.W + 30 || ky > K.H + 30) continue; const t = cari(kx, ky, u * 1.1); if (!t) continue; const td = teduh(t[0] - u, t[1] - u, t[0] + u, t[1] + u) * Math.min(1, (z - .28) / .08); if (td < .05) continue; isi.push([t[0] - u * 1.2, t[1] - u * 1.2, t[0] + u * 1.2, t[1] + u * 1.2]);
-      const belum = q.siap > 0; c.save(); c.translate(t[0], t[1]); c.globalAlpha = td * (belum ? .62 : 1); this.lapangan(c, u, NEGARA[q.nat].aksen, warnaTeks(q.nat, tema), terang, belum); c.restore(); if (belum && z > .5) { c.globalAlpha = td; kata(`${Math.ceil(q.siap)} hari`, t[0], t[1], u * 1.2); }
+      if (td > .4) this.tanda.push({ jenis: 'lapangan', nama: q.nama, x: t[0], y: t[1] }); const belum = q.siap > 0; c.save(); c.translate(t[0], t[1]); c.globalAlpha = td * (belum ? .62 : 1); this.lapangan(c, u, NEGARA[q.nat].aksen, warnaTeks(q.nat, tema), terang, belum); c.restore(); if (belum && z > .5) { c.globalAlpha = td; kata(`${Math.ceil(q.siap)} hari`, t[0], t[1], u * 1.2); }
     }
     // lapangan lain yang tidak ikut aturan udara: hanya landasannya, samar
     const a2 = Math.min(1, (z - .9) / .2); if (a2 > 0) for (const q of this.lap) { if (main.some(m => Math.hypot(m.x - q.x, m.y - q.y) < 70)) continue; const [x, y] = K.kePx(q.x, q.y); if (x < 0 || y < 0 || x > K.W || y > K.H || !bebas(x, y, 7)) continue; c.save(); c.translate(x, y); c.rotate(-.5 + acak(q.s) * 1.2); c.globalAlpha = a2 * .6 * teduh(x - 7, y - 7, x + 7, y + 7); c.strokeStyle = kabut; c.lineWidth = 4.6; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.stroke(); c.strokeStyle = tulis; c.lineWidth = 2; c.stroke(); c.restore(); }
     c.globalAlpha = 1;
   }
+  /** tempat tanda itu benar-benar tergambar: digeser ke ruang kosong bila ada pasukan di titiknya, jadi jarilah yang mengikuti gambarnya */ private tanda: (Tempat & { x: number; y: number })[] = [];
   /** pesawat dari atas di lingkaran berwarna pemiliknya; lingkaran putus-putus = landasannya masih diperbaiki */
   private lapangan(c: CanvasRenderingContext2D, u: number, w: string, wt: string, terang: boolean, belum: boolean) {
     const r = u * 1.18; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = terang ? 'rgba(250,247,238,.9)' : 'rgba(12,20,22,.82)'; c.fill(); if (belum) c.setLineDash([3, 2.6]); c.strokeStyle = terang ? wt : w; c.lineWidth = Math.max(1.5, u * .2); c.stroke(); c.setLineDash([]); if (belum) c.globalAlpha *= .7;
@@ -152,12 +153,12 @@ export class RupaPulau {
   }
   /** ladang, lapangan, atau sasaran rencana staf di bawah jari */
   kenaTempat(K: Kamera, s: Sim, px: number, py: number): Tempat | null {
-    const P = s.pulau; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } if (!P) return null; const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
+    const P = s.pulau; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } if (P) for (const q of this.tanda) { const d = Math.hypot(q.x - px, q.y - py); if (d < bd) { bd = d; b = { jenis: q.jenis, nama: q.nama, jauh: d }; } } return b;
   }
 }
 /** pijakan yang masih muda memang belum tersambung ke mana pun; itu bukan kepungan */
 export const baruMendarat = (s: Sim, u: { pijak?: [number, number, number] }) => !!u.pijak && s.hari - u.pijak[2] < 5;
-export interface Tempat { jenis: 'ladang' | 'lapangan' | 'rencana'; nama: string }
+export interface Tempat { jenis: 'ladang' | 'lapangan' | 'rencana'; nama: string; /** jarak jari ke tandanya, piksel */ jauh?: number }
 /** Rencana staf pemain yang belum dijalankan dan sudah bisa dijalankan, menurut urutan jadwalnya. */
 export function rencanaSiap(s: Sim) {
   const S = s.siasat; if (!s.pulau && !s.komando || !S || s.pemain < 0) return []; const o: { r: ReturnType<typeof S.daftarRencana>[number]['r']; hari: number; a: { x: number; y: number }; e: { x: number; y: number } }[] = [];
