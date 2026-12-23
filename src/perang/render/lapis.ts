@@ -3,8 +3,8 @@ import { halus, koalisi, type Rantai } from '../sim/garis';
 import { NEGARA } from '../sim/negara';
 import type { Korps, Operasi, Sim } from '../sim/sim';
 import type { Kamera } from './kamera';
-import { AtlasPion, type Bentuk } from './pion';
-import { Satuan } from './satuan';
+import { AtlasPion, R_RINGKAS, type Bentuk } from './pion';
+import { Satuan, type Papan } from './satuan';
 import { Efek } from './efek';
 import type { Tema } from './peta';
 
@@ -16,7 +16,7 @@ interface Angka { kx: number; ky: number; /** garis yang tampil, dan garis terba
 /** Busur landai (parabola) yang menampung satu teks: titik = M + u*a + n*(c0 + c1*a + c2*a^2 + geser) */
 interface Busur { mx: number; my: number; ux: number; uy: number; nx: number; ny: number; c0: number; c1: number; c2: number; geser: number; lipat: number }
 interface PanahTampil { id: number; nat: number; sumber: P2[]; p: Float32Array; kum: Float32Array; n: number; LK: number; len: number; m: number; lahir: number; a: number; jml: number; mandek: boolean; /** pangkal tampilan yang dituju (km sepanjang o.len), detik sasaran sudah di tangan kawan, jam periksa */ ekor: number; sampai: number; cekE: number; laut: boolean; milik: boolean; w: number; ada: boolean; t: Tempat }
-interface Pos { x: number; y: number; a: number; hidup: boolean; /** seberapa tampak (0 = sembunyi) */ v: number; /** geseran hiasan supaya pion tidak bertumpuk, km: tujuan dan yang tampil */ tx: number; ty: number; ox: number; oy: number }
+interface Pos { x: number; y: number; a: number; hidup: boolean; /** seberapa tampak (0 = sembunyi) */ v: number; /** geseran hiasan supaya pion tidak bertumpuk, km: tujuan dan yang tampil */ tx: number; ty: number; ox: number; oy: number; /** papan nomor mundur ke belakang barisan divisinya, km */ mx: number; my: number; /** 0 = pion di darat, 1 = kapal di air */ kapal: number; /** batang kekuatan: tampak, dan apakah korpsnya lemah */ b: number; lemah: boolean }
 /** Nama negara: x,y,r yang tampil; tx,ty,tr tujuan; a = tampak. `pindah`: memudar dulu, baru muncul di jangkar baru. */
 interface Nama { n: number; x: number; y: number; r: number; tx: number; ty: number; tr: number; a: number; ada: boolean; pindah: boolean }
 export interface Kotak { x: number; y: number; w: number; h: number }
@@ -27,7 +27,7 @@ export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].bl
 const rapi = (n: number) => Math.round(n).toLocaleString('id-ID');
 
 export class Lapis {
-  c: CanvasRenderingContext2D; atlas = new AtlasPion(); satuan = new Satuan(); efek = new Efek();
+  c: CanvasRenderingContext2D; atlas = new AtlasPion(); satuan = new Satuan(this.atlas); efek = new Efek();
   private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
   private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: Nama[] = []; private aNama = 9;
   private panahT = new Map<number, PanahTampil>(); private dekatFront = new Map<number, number>();
@@ -39,34 +39,45 @@ export class Lapis {
   constructor(public cv: HTMLCanvasElement, private K: Kamera) { this.KH0 = K.KH; this.c = cv.getContext('2d')!; }
   /** ukuran peta berubah: buang semua yang dihitung dari peta lama */
   gantiPeta() { this.KH0 = this.K.KH; this.reset(); }
-  /** diameter pion dalam piksel CSS pada zoom sekarang */
-  get D() { return Math.max(7, Math.min(44, this.K.z * 26 + 2)); }
-  posisi(u: Korps): P2 { const p = this.pos.get(u.id); return p ? [p.x + p.ox, p.y + p.oy] : [u.x, u.y]; }
+  /** ukuran umum mengikuti zoom: tebal garis depan, panah, efek */
+  get skala() { return Math.max(7, Math.min(44, this.K.z * 26 + 2)); }
+  /** Diameter pion dalam piksel CSS. Tumbuh bersama zoom, lalu menyusut terus-menerus menjadi papan nomor saat divisinya terurai. */
+  get D() { const e = Satuan.urai(this.K.z); return this.skala * (1 - e) + R_RINGKAS * 2 * e; }
+  posisi(u: Korps): P2 { const p = this.pos.get(u.id); return p ? [p.x + p.mx + p.ox, p.y + p.my + p.oy] : [u.x, u.y]; }
+  /** 0 = pion berlambang, 1 = papan nomor. Berganti menurut waktu, bukan zoom, supaya nomornya tidak pernah diam setengah bertumpuk. */
+  private ringkas = 0;
+  /** tempat korps tanpa geseran hiasan */
+  private dasar = (u: Korps): P2 => { const p = this.pos.get(u.id); return p ? [p.x, p.y] : [u.x, u.y]; };
   reset() { this.pos.clear(); this.satuan.bersih(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); }
 
   gambar(s: Sim | null, dt: number, dpr: number) {
     const { c, K, cv } = this, W = K.W, H = K.H; this.t += dt; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (!s) return;
-    const D = this.D; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
+    const D = this.D, B = this.skala; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
     this.kotakNama = []; this.segarTirai(dt); this.pinggir(); this.namaNegara(s, dt); this.kota(s, W, H);
-    this.operasiSemua(s, dt, D);
-    this.pion(s, W, H, D, dt); this.labelPanah(dt, D); this.angkaFront(s, dt, D);
-    if (this.hantu) this.contoh(s, this.hantu, D);
-    this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, D);
-    if (this.sketsa) this.lukisSketsa(this.sketsa, D); if (this.bidik) this.reticle(this.bidik);
+    this.operasiSemua(s, dt, B);
+    this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); this.angkaFront(s, dt, B);
+    if (this.hantu) this.contoh(s, this.hantu, B);
+    this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B);
+    if (this.sketsa) this.lukisSketsa(this.sketsa, B); if (this.bidik) this.reticle(this.bidik);
   }
   private halusPosisi(s: Sim, dt: number, D: number) {
-    const k = 1 - Math.exp(-dt * 7); for (const p of this.pos.values()) p.hidup = false;
-    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true, v: 0, tx: 0, ty: 0, ox: 0, oy: 0 }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); p.v = this.tampak(s, u, D); }
+    const k = 1 - Math.exp(-dt * 7), km = 1 - Math.exp(-dt * 3), ur = Satuan.urai(this.K.z); for (const p of this.pos.values()) p.hidup = false;
+    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true, v: 0, tx: 0, ty: 0, ox: 0, oy: 0, mx: 0, my: 0, kapal: u.keadaan === 'laut' && this.diAir(s, u.x, u.y) ? 1 : 0, b: 0, lemah: false }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); p.v = this.tampak(s, u, D);
+      // kapal hanya di atas air: selama masih di darat, korps yang akan berlayar tetap berupa pion dengan kolomnya
+      const layar = p.kapal > .5; p.kapal = Math.max(0, Math.min(1, p.kapal + (u.keadaan === 'laut' && this.diAir(s, p.x, p.y) ? dt : -dt) / .3)); if (layar && p.kapal <= .5) this.satuan.mendarat(u, p.x, p.y);
+      const md = p.kapal > 0 ? 0 : this.satuan.mundur(u) * ur; p.mx += (u.hx * md - p.mx) * km; p.my += (u.hy * md - p.my) * km;
+    }
     for (const [i, p] of this.pos) if (!p.hidup) this.pos.delete(i); this.renggang(s, dt, D);
   }
+  private diAir(s: Sim, x: number, y: number) { return s.D.walk[s.sel(x, y)] === 0; }
   /**
    * Pion yang berdesakan saling menggeser di layar sampai berjarak ~.95D. Murni tampilan: posisi simulasi tidak berubah.
    * Tujuan geseran diteruskan dari bingkai ke bingkai lalu diredam, jadi pion mengalir, tidak bergetar. Tetangga dicari lewat tabel hash.
    */
   private renggang(s: Sim, dt: number, D: number) {
     const { K, kepala } = this, J = .95 * D / K.z, maks = .8 * D / K.z, L: Pos[] = [], id: Korps[] = [], bw = K.W / 2 / K.z + J * 2, bh = K.H / 2 / K.z + J * 2;
-    for (const u of s.U) { const p = this.pos.get(u.id)!; if (p.v > 0 && u.keadaan !== 'laut' && Math.abs(p.x - K.x) < bw && Math.abs(p.y - K.y) < bh) { L.push(p); id.push(u); } else { p.tx *= .9; p.ty *= .9; } }
-    const n = L.length; if (this.urutan.length < n) this.urutan = new Int32Array(n + 64); const urut = this.urutan, X = new Float32Array(n), Y = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = L[i].x + L[i].tx * .97; Y[i] = L[i].y + L[i].ty * .97; }
+    for (const u of s.U) { const p = this.pos.get(u.id)!; if (p.v > 0 && p.kapal < .5 && Math.abs(p.x - K.x) < bw && Math.abs(p.y - K.y) < bh) { L.push(p); id.push(u); } else { p.tx *= .9; p.ty *= .9; } }
+    const n = L.length, px = L.map(p => p.x + p.mx), py = L.map(p => p.y + p.my); if (this.urutan.length < n) this.urutan = new Int32Array(n + 64); const urut = this.urutan, X = new Float32Array(n), Y = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = px[i] + L[i].tx * .97; Y[i] = py[i] + L[i].ty * .97; }
     const kc = (cx: number, cy: number) => (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) & 1023;
     for (let it = 0; it < 3; it++) {
       kepala.fill(-1); for (let i = 0; i < n; i++) { const h = kc(Math.floor(X[i] / J), Math.floor(Y[i] / J)); urut[i] = kepala[h]; kepala[h] = i; }
@@ -78,18 +89,18 @@ export class Lapis {
           const q = (J - d) * .42 / d; X[i] -= dx * q; Y[i] -= dy * q; X[j] += dx * q; Y[j] += dy * q;
         }
       }
-      for (let i = 0; i < n; i++) { const dx = X[i] - L[i].x, dy = Y[i] - L[i].y, d = Math.hypot(dx, dy); if (d > maks) { X[i] = L[i].x + dx * maks / d; Y[i] = L[i].y + dy * maks / d; } }
+      for (let i = 0; i < n; i++) { const dx = X[i] - px[i], dy = Y[i] - py[i], d = Math.hypot(dx, dy); if (d > maks) { X[i] = px[i] + dx * maks / d; Y[i] = py[i] + dy * maks / d; } }
     }
     const k = 1 - Math.exp(-dt * 6);
     for (let i = 0; i < n; i++) {
-      const p = L[i], u = id[i]; let tx = X[i] - p.x, ty = Y[i] - p.y; const sah = (a: number, b: number) => { const c = s.sel(p.x + a, p.y + b); return s.D.walk[c] === 1 && s.kawan(u.nat, s.M.milik[c]); };
+      const p = L[i], u = id[i]; let tx = X[i] - px[i], ty = Y[i] - py[i]; const sah = (a: number, b: number) => { const c = s.sel(px[i] + a, py[i] + b); return s.D.walk[c] === 1 && s.kawan(u.nat, s.M.milik[c]); };
       // hiasan tidak boleh memindahkan pion ke tanah lawan atau ke laut
       if (tx * tx + ty * ty > 1 && !sah(tx, ty) && sah(0, 0)) { if (sah(p.tx, p.ty)) { tx = p.tx; ty = p.ty; } else { let q = 3; while (q-- && !sah(tx, ty)) { tx *= .5; ty *= .5; } if (!sah(tx, ty)) tx = ty = 0; } }
       p.tx = tx; p.ty = ty;
     }
     for (const p of this.pos.values()) { p.ox += (p.tx - p.ox) * k; p.oy += (p.ty - p.oy) * k; }
   }
-  catatHilang(u: Korps) { const p = this.pos.get(u.id); this.hilang.push({ x: p?.x ?? u.x, y: p?.y ?? u.y, t: 0, u: { ...u } }); }
+  catatHilang(u: Korps) { const p = this.pos.get(u.id); this.hilang.push({ x: p ? p.x + p.mx + p.ox : u.x, y: p ? p.y + p.my + p.oy : u.y, t: 0, u: { ...u } }); }
 
   // ------------------------------------------------------------ kota & nama
   private kota(s: Sim, W: number, H: number) {
@@ -233,7 +244,7 @@ export class Lapis {
   }
   private lukisSketsa(k: Sketsa, D: number) {
     if (k.p.length < 2) return; if (k.jenis === 'tahan') this.garisTahan(k.p, D); else this.panah(k.p, Math.max(6, Math.min(16, D * .36)), k.warna === '#8f9896' ? k.warna : WARNA_OPERASI.milik, 1, .95); // abu-abu = perintah tidak sah
-    const e = this.K.kePx(...k.p[k.p.length - 1]); const { c } = this; c.save(); c.font = '700 17px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = k.teks.split('\n'), w = Math.max(...l.map(t => c.measureText(t).width)) + 20, h = 10 + l.length * 19; let x = Math.min(this.K.W - w / 2 - 8, Math.max(w / 2 + 8, e[0])), y = e[1] - 64 - h / 2; if (y - h / 2 < 60) y = e[1] + 70; c.fillStyle = '#dfe4db'; c.fillRect(x - w / 2, y - h / 2, w, h); c.fillStyle = k.nada; c.fillRect(x - w / 2, y - h / 2, 5, h); l.forEach((t, i) => { c.fillStyle = i ? '#3c4a47' : '#121b1a'; c.font = i ? '500 14px Barlow' : '700 17px "Barlow Condensed"'; c.fillText(t, x + 2, y - h / 2 + 15 + i * 19); }); c.restore();
+    const e = this.K.kePx(...k.p[k.p.length - 1]); const { c } = this; c.save(); c.font = '700 17px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = k.teks.split('\n'), w = Math.max(...l.map(t => c.measureText(t).width)) + 20, h = 10 + l.length * 19; let x = Math.min(this.K.W - w / 2 - 8, Math.max(w / 2 + 8, e[0])), y = e[1] - 64 - h / 2; if (y - h / 2 < 60) y = e[1] + 70; c.fillStyle = '#dfe4db'; c.fillRect(x - w / 2, y - h / 2, w, h); l.forEach((t, i) => { c.fillStyle = i ? '#3c4a47' : k.nada; c.font = i ? '500 14px Barlow' : '700 17px "Barlow Condensed"'; c.fillText(t, x, y - h / 2 + 15 + i * 19); }); c.restore();
   }
   private reticle(b: { x: number; y: number; r: number }) { const { c, K } = this, [x, y] = K.kePx(b.x, b.y), r = b.r * K.z; c.save(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([10, 6]); c.lineDashOffset = -this.t * 20; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.setLineDash([]); c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(x + Math.cos(a) * (r - 8), y + Math.sin(a) * (r - 8)); c.lineTo(x + Math.cos(a) * (r + 8), y + Math.sin(a) * (r + 8)); } c.stroke(); c.restore(); }
 
@@ -316,26 +327,33 @@ export class Lapis {
     let d = this.dekatFront.get(u.id); if (d === undefined || Math.random() < .03) { d = 1e9; for (const v of s.U) if (s.kawan(v.nat, p)) d = Math.min(d, Math.hypot(v.x - u.x, v.y - u.y)); this.dekatFront.set(u.id, d); }
     return s.musuh(u.nat, p) ? (d < 330 ? 1 : 0) : (D > 20 ? .5 : 0);
   }
-  private pion(s: Sim, W: number, H: number, D: number, dt: number) {
-    this.pusatPion.length = 0; const { c, K } = this, r = D / 2; const yt = (u: Korps) => { const p = this.pos.get(u.id); return p ? p.y + p.oy : u.y; }; const urut = s.U.filter(u => this.pos.get(u.id)!.v > 0).sort((a, b) => (a.nat === s.pemain ? 1 : 0) - (b.nat === s.pemain ? 1 : 0) || yt(a) - yt(b)); // yang lebih ke bawah menutupi palang yang di atasnya
-    for (const h of this.hilang) { h.t += dt; const [x, y] = K.kePx(h.x, h.y); c.globalAlpha = Math.max(0, 1 - h.t / .5); this.stempel(s, h.u, x, y, r * (1 + h.t * .5)); } this.hilang = this.hilang.filter(h => h.t < .5);
-    const posisi = (u: Korps) => this.posisi(u); this.satuan.langkah(s, dt, posisi); this.satuan.gambar(c, s, K, urut, posisi, D, dt, u => { const p = this.pos.get(u.id); return p ? p.a * p.v : 0; });
+  private pion(s: Sim, W: number, H: number, D: number, dt: number, dpr: number) {
+    this.pusatPion.length = 0; const { c, K } = this, r = D / 2, ur = Satuan.urai(K.z), e = this.ringkas = Math.max(0, Math.min(1, this.ringkas + (ur > (this.ringkas > .5 ? .35 : .5) ? dt : -dt) * 5)); const yt = (u: Korps) => { const p = this.pos.get(u.id); return p ? p.y + p.my + p.oy : u.y; }; const urut = s.U.filter(u => this.pos.get(u.id)!.v > 0).sort((a, b) => (a.nat === s.pemain ? 1 : 0) - (b.nat === s.pemain ? 1 : 0) || yt(a) - yt(b)); // yang lebih ke bawah menutupi yang di atasnya
+    for (const h of this.hilang) { h.t += dt; const [x, y] = K.kePx(h.x, h.y); c.globalAlpha = Math.max(0, 1 - h.t / .5); this.stempel(s, h.u, x, y, r * (1 + h.t * .5), e); } this.hilang = this.hilang.filter(h => h.t < .5);
+    const posisi = (u: Korps) => this.posisi(u), S = this.satuan; S.pilih = this.pilih; S.tema = this.tema; S.langkah(s, dt, this.dasar); S.gambar(c, s, K, urut, this.dasar, posisi, D, dt, u => { const p = this.pos.get(u.id); return p ? p.a * p.v * (1 - p.kapal) : 0; }, dpr); const papan: Papan[] = [];
     for (const u of urut) {
-      const p = this.pos.get(u.id)!; if (p.v <= 0) continue; const [x, y] = K.kePx(p.x + p.ox, p.y + p.oy); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const v = p.v; this.pusatPion.push(x, y); c.globalAlpha = p.a * v * (u.keadaan === 'mundur' ? .62 : 1);
-      if (u.keadaan === 'laut') { this.kapal(x, y, Math.max(7, r), Math.atan2(u.hy, u.hx), NEGARA[u.nat].aksen); continue; }
-      const pl = this.pilih.includes(u.id); if (pl) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = -this.t * 14; c.beginPath(); c.arc(x, y, r * 1.62 + 3, 0, 7); c.stroke(); c.setLineDash([]); }
+      const p = this.pos.get(u.id)!; if (p.v <= 0) continue; const [x, y] = K.kePx(p.x + p.mx + p.ox, p.y + p.my + p.oy); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const a = p.a * p.v * (u.keadaan === 'mundur' ? .62 : 1);
+      if (p.kapal > 0) { c.globalAlpha = p.a * p.v * p.kapal; this.kapal(x, y, Math.max(7, Math.min(15, r)), Math.atan2(u.hy, u.hx), NEGARA[u.nat].aksen); if (p.kapal >= 1) continue; } this.pusatPion.push(x, y);
+      const al = a * (1 - p.kapal), pl = this.pilih.includes(u.id), bentuk = bentukNegara(s, u.nat); c.globalAlpha = al; if (pl) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = -this.t * 14; c.beginPath(); c.arc(x, y, r * 1.42 + 4, 0, 7); c.stroke(); c.setLineDash([]); }
       // hentakan kecil saat bertempur, searah hadap
-      const g = u.tempur > .18 && u.keadaan === 'serang' ? Math.max(0, Math.sin(this.t * 7 + u.id)) * r * .09 * Math.min(1, u.tempur) : 0; const X = x + u.hx * g, Y = y + u.hy * g; this.stempel(s, u, X, Y, r);
-      if (D > 25 && (u.nat === s.pemain || pl || s.musuh(u.nat, s.pemain))) { const w = r * 1.35, by = Y + r * (u.tipe === 'arm' ? 1.42 : 1.22), bh = Math.max(2.2, r * .13); c.fillStyle = 'rgba(6,12,13,.8)'; c.fillRect(X - w / 2 - 1, by - 1, w + 2, bh * 2 + 3); c.fillStyle = '#e8ece6'; c.fillRect(X - w / 2, by, w * u.men / u.men0, bh); c.fillStyle = u.org < .3 ? '#ee5a4c' : u.org < .55 ? '#e9b44a' : '#66cf86'; c.fillRect(X - w / 2, by + bh + 1, w * u.org, bh); }
-      this.satuan.tanda(c, u, X, Y, r);
-      if (D > 17 && s.apakahTerkepung(u) && u.sadar?.niat !== 'terobos') { c.fillStyle = '#ee5a4c'; c.beginPath(); c.arc(X + r * .95, Y - r * .95, r * .34, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `700 ${r * .55}px "Barlow Condensed"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', X + r * .95, Y - r * .93); }
+      const g = u.tempur > .18 && u.keadaan === 'serang' ? Math.max(0, Math.sin(this.t * 7 + u.id)) * r * .09 * Math.min(1, u.tempur) : 0; const X = x + u.hx * g, Y = y + u.hy * g; this.stempel(s, u, X, Y, r, e);
+      // batang jumlah orang dan organisasi, menempel di tepi bawah papan: hanya korps terpilih dan korps yang lemah
+      p.lemah = u.org < (p.lemah ? .6 : .52) || u.men < u.men0 * (p.lemah ? .64 : .56); p.b = Math.max(0, Math.min(1, p.b + (D > 22 && (pl || p.lemah && (u.nat === s.pemain || s.musuh(u.nat, s.pemain))) ? dt : -dt) * 4));
+      if (p.b > 0) { const w = r * 1.5, bh = Math.max(2.4, r * .15), by = Y + r * (bentuk === 'belah' ? .74 : .66); c.globalAlpha = al * p.b; c.fillStyle = '#0a1112'; c.fillRect(X - w / 2 - 1.2, by - 1.2, w + 2.4, bh * 2 + 3.4); c.fillStyle = '#e8ece6'; c.fillRect(X - w / 2, by, w * Math.min(1, u.men / u.men0), bh); c.fillStyle = u.org < .3 ? '#ff6a58' : u.org < .55 ? '#e9b44a' : '#66cf86'; c.fillRect(X - w / 2, by + bh + 1, w * u.org, bh); }
+      papan.push({ u, x: X, y: Y, a: al, k: bentuk === 'belah' ? .86 : bentuk === 'kotak' ? .98 : .8 });
     }
-    c.globalAlpha = 1;
+    S.tanda(c, papan, r, dt); c.globalAlpha = 1;
   }
-  private stempel(s: Sim, u: Korps, x: number, y: number, r: number) { this.atlas.gambar(this.c, x, y, r, u.nat, bentukNegara(s, u.nat), u.tipe, u.no, u.keadaan === 'mundur'); }
+  private stempel(s: Sim, u: Korps, x: number, y: number, r: number, e = 0) {
+    const { c, atlas } = this, b = bentukNegara(s, u.nat), redup = u.keadaan === 'mundur', a = c.globalAlpha; if (e < 1) atlas.gambar(c, x, y, r, u.nat, b, u.tipe, u.no, redup); if (e <= 0) return;
+    c.globalAlpha = a * e; atlas.gambar(c, x, y, r, u.nat, b, u.tipe, u.no, redup, true); c.globalAlpha = a; // XXX dan motif memudar, bukan hilang di satu ambang
+  }
   private kapal(x: number, y: number, r: number, a: number, w: string) { const { c } = this; c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha *= .5; c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * 1.2, 0); c.lineTo(-r * 2.8, -r * .7); c.moveTo(-r * 1.2, 0); c.lineTo(-r * 2.8, r * .7); c.stroke(); c.globalAlpha *= 2; c.fillStyle = w; c.strokeStyle = 'rgba(8,14,15,.7)'; c.beginPath(); c.moveTo(r * 1.3, 0); c.quadraticCurveTo(r * .7, -r * .42, -r * .9, -r * .36); c.lineTo(-r * 1.1, 0); c.lineTo(-r * .9, r * .36); c.quadraticCurveTo(r * .7, r * .42, r * 1.3, 0); c.fill(); c.stroke(); c.fillStyle = 'rgba(8,14,15,.6)'; c.fillRect(-r * .45, -r * .16, r * .7, r * .32); c.restore(); }
-  /** korps di bawah jari; radius sentuh lebih besar dari gambarnya */
-  kena(s: Sim, px: number, py: number, hanya: (u: Korps) => boolean, r = 26): Korps | null { let b: Korps | null = null, bd = Math.max(r, this.D * .7); for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0 || !hanya(u)) continue; const [x, y] = this.K.kePx(p.x + p.ox, p.y + p.oy), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; b = u; } } return b; }
+  /** Korps di bawah jari. Papan nomor yang benar-benar tersentuh menang, lalu divisi yang tersentuh, lalu papan terdekat dalam jarak longgar. */
+  kena(s: Sim, px: number, py: number, hanya: (u: Korps) => boolean, r = 26): Korps | null {
+    let b: Korps | null = null, bd = Math.max(r, this.D * .7); const lihat: Korps[] = []; for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0 || !hanya(u)) continue; if (p.kapal < .5) lihat.push(u); const [x, y] = this.K.kePx(p.x + p.mx + p.ox, p.y + p.my + p.oy), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; b = u; } }
+    return b && bd <= Math.max(12, this.D * .58) ? b : this.satuan.kena(this.K, lihat, px, py, hanya) ?? b;
+  }
   kenaOperasi(s: Sim, px: number, py: number): Operasi | null { let b: Operasi | null = null, bd = 24; for (const o of s.O) { if (o.nat !== s.pemain) continue; const v = this.panahT.get(o.id); if (v && !v.laut && v.a < .1) continue; for (let d = v && !v.laut ? Math.max(o.maju, v.m) : o.maju; d <= o.len; d += 12) { const [x, y] = s.titikDi(o, d), [a, e] = this.K.kePx(x, y), q = Math.hypot(a - px, e - py); if (q < bd) { bd = q; b = o; } } } return b; }
 }
 const rgbDari = (h: string) => { const p = parseInt(h.slice(1), 16); return `${p >> 16},${(p >> 8) & 255},${p & 255}`; };
