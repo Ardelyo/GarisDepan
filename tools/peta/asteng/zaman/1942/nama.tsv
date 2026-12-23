@@ -1,0 +1,286 @@
+# Nama laut, selat, pulau, kawasan, gunung, danau, tanjung, dan sungai pada zaman ini.
+# nama|jenis|bujur|lintang|ukuran huruf px|tampak dari zoom px per km|sampai zoom|putaran derajat|tinggi m (gunung; v = gunung api)|nama kini bila berbeda
+# ---------------- laut dan teluk
+Samudra Hindia|laut|101.0|-8.2|20|0|1.4|24||
+Laut Cina Selatan|laut|111.6|10.6|18|0|1.6|-52||
+Laut Jawa|laut|110.8|-4.9|16|.09|1.8|||
+Laut Sulawesi|laut|121.8|3.2|15|.10|1.8|||
+Laut Banda|laut|126.2|-5.6|15|.10|1.8|||
+Laut Sulu|laut|120.2|8.3|14|.12|1.8|||
+Laut Flores|laut|120.4|-7.35|13|.16|2.2|||
+Laut Maluku|laut|126.3|0.1|12.5|.18|2.2|-70||
+Laut Seram|laut|128.9|-2.35|12|.24|2.4|||
+Laut Sawu|laut|122.0|-9.55|12|.22|2.2|||
+Laut Timor|laut|126.4|-10.1|13|.18|2.0|||
+Laut Halmahera|laut|129.0|-0.75|11.5|.3|2.4|||
+Laut Bali|laut|115.6|-7.55|12|.26|2.2|||
+Laut Andaman|laut|96.6|11.2|15|.12|1.8|-80||
+Laut Filipina|laut|127.4|13.4|15|.10|1.8|||
+Laut Visayas|laut|123.7|11.55|11|.40|2.6|||
+Laut Mindanao|laut|124.4|9.05|11|.40|2.6|||
+Laut Sibuyan|laut|122.5|12.75|11|.40|2.6|||
+Teluk Siam|laut|101.6|10.4|14.5|.12|2.0|58||Teluk Thailand
+Teluk Martaban|teluk|96.7|16.2|11.5|.3|2.4|||
+Teluk Tomini|teluk|121.7|-0.35|12.5|.22|2.2|||
+Teluk Bone|teluk|120.95|-3.9|12|.26|2.4|78||
+Teluk Tolo|teluk|122.5|-2.2|11.5|.34|2.6|||
+Teluk Manila|teluk|120.75|14.55|10.5|.9|5|||
+Teluk Lingayen|teluk|120.2|16.3|10.5|.8|4|||
+Teluk Moro|teluk|123.2|7.0|11.5|.34|2.6|||
+Teluk Davao|teluk|125.7|6.55|10.5|.6|3.4|||
+Teluk Leyte|teluk|125.5|10.85|10.5|.6|3.4|||
+Teluk Batavia|teluk|106.85|-5.95|10.5|1.3|5|||Teluk Jakarta
+Teluk Banten|teluk|106.2|-5.95|10|2.0|5|||
+Teluk Lampung|teluk|105.35|-5.68|10|1.0|4|||
+Teluk Semangka|teluk|104.7|-5.72|10|1.0|4|||
+Teluk Bima|teluk|118.7|-8.38|10|2.4|5|||
+Teluk Balikpapan|teluk|116.74|-1.08|10|2.0|5|||
+Teluk Kau|teluk|127.88|1.12|10|.8|3.4|||
+# ---------------- selat
+Selat Malaka|selat|99.9|3.75|14|.13|2.6|45||
+Selat Makassar|selat|118.3|-1.7|14|.13|2.6|72||
+Selat Karimata|selat|108.6|-1.3|13|.18|2.6|62||
+Selat Sunda|selat|105.25|-6.25|12|.42|4|-40||
+Selat Bangka|selat|105.62|-2.47|11|.7|4|42||
+Selat Gaspar|selat|107.05|-2.75|11|.6|4|70||
+Selat Bali|selat|114.62|-8.62|10.5|.8|4|66||
+Selat Lombok|selat|115.83|-8.75|11|.6|4|76||
+Selat Alas|selat|116.72|-8.42|10|1.2|4.5|82||
+Selat Sape|selat|119.32|-8.65|10|1.2|4.5|80||
+Selat Madura|selat|113.45|-7.45|11|.6|4|8||
+Selat Ombai|selat|125.0|-8.62|11|.5|3.4|-14||
+Selat Wetar|selat|126.4|-8.2|11|.5|3.4|||
+Selat Manipa|selat|127.45|-3.25|10.5|.8|4|80||
+Selat Buton|selat|122.68|-4.95|10|1.4|5|74||
+Selat Johor|selat|103.93|1.455|10|3.2|5.2|-8||
+Selat Singapura|selat|103.95|1.21|10.5|1.3|5|8||
+Selat Riau|selat|104.3|0.75|10|1.3|5|66||
+Selat Berhala|selat|104.35|-0.85|10.5|.8|4|-30||
+Selat Mentawai|selat|99.7|-1.35|12|.3|3|52||
+Selat Balabac|selat|117.05|7.62|10.5|.7|4|||
+Selat Mindoro|selat|120.55|12.55|11|.5|3.4|52||
+Selat San Bernardino|selat|124.35|12.62|10.5|.9|4|-30||
+Selat Surigao|selat|125.35|10.15|10.5|.8|4|76||
+Selat Tanon|selat|123.29|9.86|10|1.0|4|-64||
+Selat Basilan|selat|122.1|6.82|10|1.2|5|||
+Selat Verde|selat|120.98|13.60|10|1.2|5|||
+Selat Sibutu|selat|119.6|4.75|10|1.0|4|40||
+# ---------------- pulau dan kepulauan
+Sumatra|pulau|101.7|-0.95|19|0|1.3|46||
+Borneo|pulau|114.3|0.55|20|0|1.2|||Kalimantan
+Jawa|pulau|110.0|-7.22|17|.09|1.0|7||
+Sulawesi|pulau|120.4|-2.4|15|.12|1.3|||
+Luzon|pulau|121.25|16.2|15|.13|1.3|||
+Mindanao|pulau|124.95|7.75|15|.12|1.3|||
+Halmahera|pulau|127.95|0.75|12.5|.24|2.0|||
+Seram|pulau|129.4|-3.02|12.5|.24|2.0|8||
+Buru|pulau|126.65|-3.4|11.5|.34|2.4|||
+Ambon|pulau|128.12|-3.62|10|1.6|5|28||
+Timor|pulau|124.75|-9.35|13|.2|1.8|-28||
+Sumba|pulau|119.95|-9.75|12|.28|2.2|20||
+Flores|pulau|121.3|-8.72|12|.28|2.0|4||
+Sumbawa|pulau|117.6|-8.75|12|.28|2.0|||
+Lombok|pulau|116.32|-8.6|11|.5|2.6|||
+Bali|pulau|115.12|-8.42|11.5|.42|2.4|||
+Madura|pulau|113.35|-7.05|11|.5|2.4|||
+Bangka|pulau|106.05|-2.35|11.5|.4|2.4|36||
+Belitung|pulau|107.95|-2.9|11|.44|2.6|||
+Bintan|pulau|104.5|1.08|10.5|.9|4|||
+Batam|pulau|104.03|1.09|10|1.6|5|||
+Kepulauan Riau|pulau|104.45|0.45|11|.4|1.6|||
+Lingga|pulau|104.68|-0.13|10|.9|4|||
+Singkep|pulau|104.42|-0.47|10|1.2|4.5|||
+Kepulauan Natuna|pulau|108.15|4.35|11.5|.3|2.4|||
+Kepulauan Anambas|pulau|106.0|2.85|10.5|.5|3|||
+Nias|pulau|97.52|1.05|11.5|.36|2.6|48||
+Simeulue|pulau|96.05|2.62|10.5|.5|3|38||
+Siberut|pulau|98.95|-1.42|10.5|.5|3|56||
+Kepulauan Mentawai|pulau|99.35|-2.45|11|.32|1.4|50||
+Enggano|pulau|102.24|-5.55|10|.7|4|||
+Tarakan|pulau|117.62|3.42|10|1.8|5|66||
+Pulau Laut|pulau|116.22|-3.68|10.5|.7|3.4|66||
+Karimunjawa|pulau|110.45|-5.72|10|.7|4|||
+Bawean|pulau|112.66|-5.72|10|.8|4|||
+Kepulauan Kangean|pulau|115.5|-7.1|10.5|.6|3.4|||
+Buton|pulau|122.98|-5.05|11|.5|2.8|70||
+Muna|pulau|122.52|-4.9|10.5|.7|3.2|70||
+Kepulauan Banggai|pulau|123.25|-1.75|10.5|.5|3|||
+Kepulauan Sula|pulau|125.6|-1.68|11|.4|2.8|||
+Kepulauan Sangihe|pulau|125.65|3.35|10.5|.44|3|-78||
+Kepulauan Talaud|pulau|126.95|4.2|10.5|.44|3|70||
+Morotai|pulau|128.45|2.35|11|.44|3|62||
+Bacan|pulau|127.62|-0.72|10|.7|3.4|||
+Obi|pulau|127.75|-1.52|10.5|.5|3|||
+Ternate|pulau|127.30|0.83|10|2.2|5|||
+Wetar|pulau|126.4|-7.72|11|.5|3|||
+Alor|pulau|124.65|-8.32|10.5|.6|3.2|||
+Pantar|pulau|124.12|-8.46|10|1.0|4|||
+Lembata|pulau|123.55|-8.42|10|.9|4|||
+Rote|pulau|123.15|-10.80|10.5|.7|3.4|-38||
+Sawu|pulau|121.85|-10.62|10|.8|4|||
+Komodo|pulau|119.45|-8.72|10|1.4|5|||
+Pulau Christmas|pulau|105.62|-10.62|10|.6|4|||
+Mindoro|pulau|121.05|13.0|11.5|.34|2.4|56||
+Palawan|pulau|118.35|9.5|12|.28|2.2|-46||
+Panay|pulau|122.45|11.15|11.5|.36|2.4|||
+Negros|pulau|122.95|10.05|11.5|.36|2.4|74||
+Cebu|pulau|123.7|10.15|10.5|.5|3|-60||
+Bohol|pulau|124.15|9.85|10.5|.5|3|||
+Leyte|pulau|124.8|10.8|11|.42|2.6|72||
+Samar|pulau|125.15|11.95|11.5|.36|2.4|60||
+Masbate|pulau|123.55|12.2|10.5|.5|3|||
+Marinduque|pulau|121.97|13.38|10|.9|4|||
+Catanduanes|pulau|124.23|13.78|10|.7|3.6|||
+Basilan|pulau|122.0|6.55|10.5|.6|3.4|||
+Kepulauan Sulu|pulau|120.7|5.65|11|.36|2.6|-32||
+Kepulauan Calamian|pulau|119.95|12.15|10|.6|3.4|||
+Corregidor|pulau|120.58|14.37|10|2.0|5|||
+Labuan|pulau|115.2|5.36|10|1.8|5|||
+Pulau Pinang|pulau|100.24|5.38|10|1.8|5|||
+Langkawi|pulau|99.8|6.37|10|1.0|4.5|||
+Phuket|pulau|98.34|7.95|10|1.2|4.5|||
+Phu Quoc|pulau|104.0|10.32|10|.8|4|||
+Poulo Condore|pulau|106.6|8.78|10|.9|4|||Con Dao
+Kepulauan Mergui|pulau|98.05|11.6|10.5|.44|2.8|-80||
+Ko Samui|pulau|100.0|9.5|10|1.0|4.5|||
+# ---------------- kawasan
+Malaya|kawasan|102.4|4.4|15|.12|1.2|60||
+Siam|kawasan|101.4|15.6|16|.09|1.2|||Thailand
+Kochinchina|kawasan|106.2|10.25|11.5|.28|2.0|||
+Kamboja|kawasan|104.8|12.75|13|.18|1.6|||
+Annam|kawasan|108.2|14.2|12.5|.22|1.8|72||
+Laos|kawasan|106.2|15.5|12|.22|1.8|||
+Tenasserim|kawasan|98.7|13.5|12|.24|2.0|78||
+Aceh|kawasan|96.6|4.5|13|.2|1.8|-34||
+Tapanuli|kawasan|99.15|1.75|11|.4|2.4|||
+Sumatra Timur|kawasan|99.7|2.55|11.5|.34|2.4|-45||
+Minangkabau|kawasan|100.65|-0.95|11|.44|2.4|50||
+Riau|kawasan|101.8|0.25|12|.28|2.2|||
+Lampung|kawasan|105.05|-4.75|11.5|.36|2.4|||
+Banten|kawasan|106.05|-6.62|11|.55|2.6|||
+Priangan|kawasan|107.55|-7.32|11.5|.5|2.6|||
+Jawa Tengah|kawasan|109.95|-7.18|11.5|.5|1.8|||
+Jawa Timur|kawasan|112.45|-7.75|11.5|.5|1.8|||
+Kalimantan Barat|kawasan|110.6|0.35|12.5|.22|2.0|||
+Kalimantan Selatan|kawasan|113.4|-2.0|12.5|.22|2.0|||
+Kalimantan Timur|kawasan|116.1|0.9|12.5|.22|2.0|||
+Sarawak|kawasan|112.9|2.45|13|.18|1.8|-28||
+Borneo Utara|kawasan|117.0|5.3|12.5|.22|2.0|||Sabah
+Brunei|kawasan|114.62|4.45|10.5|.7|3|||
+Minahasa|kawasan|124.65|1.1|10.5|.6|3|-40||
+Toraja|kawasan|119.75|-2.85|10.5|.6|3|||
+Bone|kawasan|120.15|-4.75|10.5|.6|3|||
+Maluku|kawasan|127.35|-1.95|14|.10|.9|||
+Nusa Tenggara|kawasan|120.0|-8.35|13|.10|.5|||
+Timor Portugis|kawasan|125.95|-8.85|11|.4|2.8|-24||Timor-Leste
+Visayas|kawasan|123.3|10.9|14|.12|.7|||
+Bicol|kawasan|123.4|13.45|11|.44|2.6|-34||
+Bataan|kawasan|120.42|14.62|10.5|1.2|5|||
+Tanah Genting Kra|kawasan|98.95|10.25|10.5|.5|3|76||
+# ---------------- gunung dan pegunungan
+Bukit Barisan|pegunungan|101.55|-2.45|12.5|.26|2.6|50||
+Pegunungan Schwaner|pegunungan|112.4|-0.75|11.5|.36|2.6|18||
+Pegunungan Muller|pegunungan|113.6|0.75|11.5|.4|2.6|-30||
+Pegunungan Iran|pegunungan|115.1|2.2|11|.44|2.6|-60||
+Pegunungan Meratus|pegunungan|115.7|-2.75|11|.5|2.8|-64||
+Pegunungan Titiwangsa|pegunungan|101.55|4.55|11|.44|2.8|70||
+Pegunungan Annam|pegunungan|107.4|15.1|11|.4|2.6|52||
+Pegunungan Cardamom|pegunungan|103.3|12.0|11|.44|2.8|30||
+Cordillera|pegunungan|120.85|16.95|11|.44|2.8|||
+Sierra Madre|pegunungan|121.45|15.5|11|.5|3|-66||
+Pegunungan Bilauktaung|pegunungan|98.95|13.2|10.5|.6|3|76||
+Pegunungan Quarles|pegunungan|119.3|-2.55|10.5|.6|3|-70||
+Leuser|gunung|97.17|3.76|10|.8|5||3466|
+Kerinci|gunung|101.26|-1.70|10|.6|5||3805v|Gunung Indrapura
+Marapi|gunung|100.47|-0.38|10|1.2|5||2885v|
+Talang|gunung|100.68|-0.98|10|1.8|5||2597v|
+Dempo|gunung|103.12|-4.02|10|1.0|5||3142v|
+Sinabung|gunung|98.39|3.17|10|1.6|5||2451v|
+Krakatau|gunung|105.44|-6.15|10|.9|5||813v|
+Karang|gunung|106.05|-6.27|10|1.8|5||1778v|
+Salak|gunung|106.73|-6.72|10|1.6|5||2211v|
+Gede|gunung|106.98|-6.78|10|1.0|5||2958v|Gede-Pangrango
+Tangkuban Perahu|gunung|107.60|-6.76|10|1.6|5||2084v|
+Papandayan|gunung|107.73|-7.32|10|1.8|5||2665v|
+Ciremai|gunung|108.40|-6.90|10|.9|5||3078v|
+Slamet|gunung|109.21|-7.24|10|.7|5||3432v|
+Dieng|gunung|109.90|-7.20|10|1.8|5||2565v|
+Sumbing|gunung|110.07|-7.38|10|1.2|5||3371v|
+Merapi|gunung|110.45|-7.54|10|.7|5||2930v|
+Lawu|gunung|111.19|-7.63|10|.9|5||3265v|
+Wilis|gunung|111.77|-7.82|10|1.4|5||2563v|
+Kelud|gunung|112.31|-7.93|10|1.4|5||1731v|
+Arjuno|gunung|112.59|-7.76|10|1.0|5||3339v|
+Semeru|gunung|112.92|-8.11|10|.6|5||3676v|
+Bromo|gunung|112.95|-7.94|10|1.8|5||2392v|
+Argopuro|gunung|113.57|-7.97|10|1.4|5||3088v|
+Raung|gunung|114.04|-8.12|10|1.0|5||3332v|
+Batur|gunung|115.37|-8.24|10|2.2|5||1717v|
+Agung|gunung|115.51|-8.34|10|.8|5||3142v|
+Rinjani|gunung|116.47|-8.41|10|.7|5||3726v|
+Tambora|gunung|118.00|-8.25|10|.8|5||2850v|
+Ranaka|gunung|120.52|-8.64|10|1.8|5||2400v|
+Kelimutu|gunung|121.82|-8.77|10|2.0|5||1639v|
+Mutis|gunung|124.22|-9.57|10|1.0|5||2427|
+Ramelau|gunung|125.49|-8.91|10|.9|5||2963|Tatamailau
+Latimojong|gunung|120.03|-3.39|10|.9|5||3478|
+Lompobattang|gunung|119.94|-5.36|10|1.0|5||2874v|
+Klabat|gunung|125.03|1.45|10|1.2|5||1990v|
+Soputan|gunung|124.73|1.11|10|1.8|5||1784v|
+Awu|gunung|125.45|3.69|10|1.6|5||1320v|
+Gamalama|gunung|127.33|0.81|10|2.6|5||1715v|
+Binaiya|gunung|129.47|-3.17|10|.8|5||3027|
+Kinabalu|gunung|116.56|6.08|10|.5|5||4095|
+Murud|gunung|115.50|3.91|10|1.0|5||2423|
+Bukit Raya|gunung|112.69|-0.66|10|1.0|5||2278|
+Tahan|gunung|102.23|4.63|10|1.0|5||2187|
+Korbu|gunung|101.30|4.69|10|1.6|5||2183|
+Apo|gunung|125.27|7.00|10|.7|5||2954v|
+Mayon|gunung|123.69|13.26|10|.9|5||2463v|
+Pinatubo|gunung|120.35|15.13|10|1.4|5||1745v|
+Natib|gunung|120.40|14.71|10|2.0|5||1253v|
+Mariveles|gunung|120.47|14.52|10|2.6|5||1388v|
+Arayat|gunung|120.74|15.20|10|2.0|5||1026v|
+Banahaw|gunung|121.49|14.07|10|1.6|5||2170v|
+Pulog|gunung|120.90|16.60|10|.9|5||2922|
+Halcon|gunung|121.00|13.26|10|1.2|5||2582|
+Kanlaon|gunung|123.13|10.41|10|1.0|5||2435v|
+Malindang|gunung|123.63|8.22|10|1.4|5||2404v|
+# ---------------- danau dan sungai
+Danau Toba|danau|98.85|2.62|10.5|.6|4|-40||
+Tonle Sap|danau|104.05|12.85|11|.4|3|-42||
+Laguna de Bay|danau|121.25|14.35|10|1.2|5|||
+Danau Poso|danau|120.6|-1.93|10|1.2|5|||
+Danau Towuti|danau|121.52|-2.78|10|1.2|5|||
+Danau Lanao|danau|124.27|7.86|10|1.4|5|||
+Danau Singkarak|danau|100.54|-0.62|10|2.2|5|||
+Danau Tempe|danau|119.95|-4.10|10|2.0|5|||
+Kapuas|sungai|110.6|0.10|10.5|.6|4|10||
+Barito|sungai|114.85|-1.35|10.5|.6|4|70||
+Mahakam|sungai|116.65|-0.32|10.5|.7|4|20||
+Kahayan|sungai|113.95|-2.0|10|.9|4|80||
+Kayan|sungai|116.6|2.75|10|.9|4|||
+Rajang|sungai|112.35|2.18|10|.8|4|||
+Musi|sungai|103.9|-2.9|10.5|.8|4|||
+Batanghari|sungai|102.9|-1.52|10.5|.8|4|||
+Indragiri|sungai|102.3|-0.40|10|.9|4|||
+Siak|sungai|101.75|0.70|10|1.0|4|||
+Bengawan Solo|sungai|111.75|-7.05|10|1.1|4.5|||
+Brantas|sungai|112.05|-7.72|10|1.6|4.5|70||
+Citarum|sungai|107.32|-6.35|10|1.6|4.5|70||
+Mekong|sungai|105.95|13.1|11|.44|3.4|78||
+Chao Phraya|sungai|100.25|15.0|10.5|.6|3.6|78||
+Salween|sungai|97.65|17.0|10.5|.6|3.6|78||
+Irrawaddy|sungai|95.35|17.15|10.5|.6|3.6|68||
+Pahang|sungai|102.95|3.48|10|1.0|4|||
+Perak|sungai|100.92|4.4|10|1.2|4|76||
+Cagayan|sungai|121.75|17.2|10|1.0|4|78||
+Rio Grande de Mindanao|sungai|124.6|7.05|10|1.0|4|||
+Slim|sungai|101.42|3.80|10|3|5.2|||
+# ---------------- tanjung
+Tanjung Bulus|tanjung|104.25|1.37|10|2.2|5|||
+Tanjung Puting|tanjung|111.75|-3.55|10|.9|4|||
+Tanjung Mangkalihat|tanjung|118.95|1.02|10|.9|4|||
+Tanjung Selatan|tanjung|114.65|-4.20|10|1.2|4.5|||
+Ujung Kulon|tanjung|105.28|-6.80|10|1.0|4.5|||
+Tanjung Ca Mau|tanjung|104.78|8.56|10|1.0|4.5|||

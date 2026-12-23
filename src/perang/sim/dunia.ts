@@ -29,11 +29,17 @@ export interface Dunia {
   /** lapisan yang berbeda pada tahun tertentu; dipasang duniaTahun() */ tambal?: Record<string, Tambal>;
   /** petak jalur.webp yang diganti menurut tahun */ jalurTahun?: { petak: number; tahun: number[]; s: number[] };
   /** tambang, kilang, dan lumbung untuk ditandai di peta */ sumber?: { jenis: string; n: string; s: number; skala: number; buka?: number }[];
+  /** nama laut, selat, pulau, dan gunung yang dibawa petanya sendiri; peta lama menulisnya di geografi.ts */ nama?: NamaPeta[];
+  /** lapangan terbang: letak, selnya, kota terdekat, dan besarnya 1..3 */ lapangan?: Lapangan[];
+  /** lebar lembar tekstur aslinya bila bukan 4096: jarak pantai dan jalur dihitung dalam piksel itu */ tex?: number;
 }
+/** z0..z1 = rentang zoom dalam piksel per satuan peta, r derajat searah jarum jam, m tinggi gunung dalam meter, v gunung berapi */
+export interface NamaPeta { n: string; j: 'laut' | 'teluk' | 'selat' | 'danau' | 'sungai' | 'pulau' | 'kawasan' | 'pegunungan' | 'gunung' | 'tanjung'; x: number; y: number; u: number; z0: number; z1: number; r?: number; m?: number; v?: number; k?: string }
+export interface Lapangan { n: string; x: number; y: number; s: number; kota?: string; besar: number; /** 0 = letak atau statusnya belum pasti */ yakin?: number; /** pangkalan pesawat laut */ laut?: number; cat?: string }
 type Lapisan = 'rel' | 'jalan' | 'sungai' | 'berat';
 type Tambal = Partial<Record<Lapisan, { s: number[]; v: number[] }>>;
 
-interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[]; muson?: { n: string; basah: number[] }[]; jalurBaru?: Dunia['jalurBaru']; banjir1938?: number[]; tambal?: Dunia['tambal']; jalurTahun?: Dunia['jalurTahun']; sumber?: Dunia['sumber']; /** jembatan peta kota: selnya, dan titiknya */ jembatan?: { s: number }[] }
+interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[]; muson?: { n: string; basah: number[] }[]; jalurBaru?: Dunia['jalurBaru']; banjir1938?: number[]; tambal?: Dunia['tambal']; jalurTahun?: Dunia['jalurTahun']; sumber?: Dunia['sumber']; nama?: NamaPeta[]; lapangan?: Lapangan[]; tex?: [number, number]; /** jembatan peta kota: selnya, dan titiknya */ jembatan?: { s: number }[] }
 
 function hash2(x: number, y: number) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -98,7 +104,7 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
 /** lapisan dan daftar yang hanya dimiliki sebagian peta */
 /** sebutan daerah hujan di berita, bila kata pertamanya kurang mewakili */
 const SEBUTAN: Record<string, string> = { Arakan: 'Burma selatan', Benggala: 'Benggala dan Burma utara', 'India utara': 'India', Thailand: 'Thailand dan Indocina', 'Luzon barat': 'Filipina barat', 'Luzon timur': 'Filipina timur', Kalimantan: 'Borneo' };
-function musimDari(meta: Meta, L: Record<string, Uint8Array>): Partial<Dunia> { const o: Partial<Dunia> = {}; if (L.sawah) o.sawah = L.sawah; if (L.hujan) o.hujan = L.hujan; if (L.muson && meta.muson) { o.muson = L.muson; o.namaMuson = meta.muson.map(m => { const a = m.n.split(/, | dan | \(/)[0]; return SEBUTAN[a] ?? a; }); o.basah = meta.muson.map(m => m.basah); } if (meta.jalurBaru) o.jalurBaru = meta.jalurBaru; if (meta.banjir1938) o.banjir1938 = meta.banjir1938; if (L.berat) o.berat = L.berat; if (meta.tambal) o.tambal = meta.tambal; if (meta.jalurTahun) o.jalurTahun = meta.jalurTahun; if (meta.sumber) o.sumber = meta.sumber; return o; }
+function musimDari(meta: Meta, L: Record<string, Uint8Array>): Partial<Dunia> { const o: Partial<Dunia> = {}; if (L.sawah) o.sawah = L.sawah; if (L.hujan) o.hujan = L.hujan; if (L.muson && meta.muson) { o.muson = L.muson; o.namaMuson = meta.muson.map(m => { const a = m.n.split(/, | dan | \(/)[0]; return SEBUTAN[a] ?? a; }); o.basah = meta.muson.map(m => m.basah); } if (meta.jalurBaru) o.jalurBaru = meta.jalurBaru; if (meta.banjir1938) o.banjir1938 = meta.banjir1938; if (L.berat) o.berat = L.berat; if (meta.tambal) o.tambal = meta.tambal; if (meta.jalurTahun) o.jalurTahun = meta.jalurTahun; if (meta.sumber) o.sumber = meta.sumber; if (meta.nama) o.nama = meta.nama; if (meta.lapangan) o.lapangan = meta.lapangan; if (meta.tex) o.tex = meta.tex[0]; return o; }
 
 const setahun = new WeakMap<Dunia, { tahun: number; D: Dunia }>();
 /**
