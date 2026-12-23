@@ -447,7 +447,7 @@ def sel():
     for q in baca('sumber.tsv', ('n', 'j', 'lon', 'lat', 'sk', 'sejak')): x, y = map(float, proj(float(q['lon']), float(q['lat']))); sb.append(dict(jenis=q['j'], n=q['n'], s=sel_dekat(x, y), skala=float(q['sk'])))
     em = ndi.maximum_filter(np.asarray(muat('elevasi')), 17)
     for q in baca('nama.tsv', ('n', 'j', 'lon', 'lat', 'u', 'z0', 'z1', 'r', 'm', 'k')):
-        x, y = map(float, proj(float(q['lon']), float(q['lat']))); r = dict(n=q['n'], j=q['j'], x=round(x, 1), y=round(y, 1), u=float(q['u']), z0=round(float(q['z0']) * .5, 3), z1=round(float(q['z1']) * .5, 3))
+        x, y = map(float, proj(float(q['lon']), float(q['lat']))); r = dict(n=q['n'], j=q['j'], x=round(x, 1), y=round(y, 1), u=float(q['u']), z0=round(float(q['z0']) * .5, 3), z1=9. if float(q['z1']) >= 4 else round(float(q['z1']) * .5, 3))     # nama yang tampak sampai dekat sekali tidak menghilang di zoom terdekat
         if not (20 < x < KM[0] - 20 and 20 < y < KM[1] - 20): print('  nama di luar peta', q['n']); continue
         if q['r']: r['r'] = float(q['r'])
         if q['m']:
