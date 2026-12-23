@@ -32,7 +32,9 @@ export class Medan {
   readonly d8: number[];
   /** dipanggil tiap sel berpindah */
   padaRebut: (sel: number, dari: number, ke: number) => void = () => undefined;
-  private pulih = new Set<number>();
+  readonly pulih = new Set<number>();
+  /** sel yang sedang diserahkan antar-sekutu: keutuhannya surut dulu, baru berpindah, supaya batas bergeser halus */
+  private alih = new Map<number, { ke: number; tunda: number }>();
 
   constructor(public D: Dunia, tahun: number, public perang: Uint8Array) {
     const n = D.n, a = D.awal[tahun];
@@ -51,7 +53,7 @@ export class Medan {
     this.luas.fill(0); this.nFront = 0; this.diFront.fill(-1);
     const { D, milik } = this;
     for (let i = 0; i < D.n; i++) if (D.walk[i]) this.luas[milik[i]]++;
-    for (let i = 0; i < D.n; i++) if (D.walk[i] && this.apakahFront(i)) this.tambah(i);
+    for (let i = 0; i < D.n; i++) if (D.walk[i] && this.apakahFront(i)) { this.tambah(i); this.pulih.delete(i); } else if (D.walk[i] && this.utuh[i] < 1 && this.direbut[i] > -900) this.pulih.add(i);
   }
   musuh(a: number, b: number) { return this.perang[a * 64 + b] === 1; }
   private apakahFront(i: number) {
@@ -59,11 +61,14 @@ export class Medan {
     for (const d of this.d8) { const j = i + d; if (w[j] && this.perang[m * 64 + this.milik[j]]) return true; }
     return false;
   }
-  private tambah(i: number) { if (this.diFront[i] < 0) { this.diFront[i] = this.nFront; this.front[this.nFront++] = i; } }
+  private tambah(i: number) {
+    if (this.diFront[i] >= 0) return; this.diFront[i] = this.nFront; this.front[this.nFront++] = i;
+    if (this.kontak[i] < .05) { let m = 0; for (const d of this.d8) m = Math.max(m, this.kontak[i + d]); this.kontak[i] = m * .7; } // garis yang maju membawa geriginya
+  }
   private buang(i: number) {
     const k = this.diFront[i]; if (k < 0) return;
     const l = this.front[--this.nFront]; this.front[k] = l; this.diFront[l] = k; this.diFront[i] = -1;
-    this.laju[i] = 0; if (this.utuh[i] < 1) this.pulih.add(i);
+    this.laju[i] = 0; if (this.utuh[i] < 1 || this.kontak[i] > .02 || this.panas[i] > .01) this.pulih.add(i);
   }
   private segarkan(i: number) {
     if (!this.D.walk[i]) return;
@@ -93,10 +98,13 @@ export class Medan {
     this.padaRebut(i, dari, ke);
   }
 
+  serahkan(i: number, ke: number, tunda: number) { if (!this.alih.has(i) && this.milik[i] !== ke) this.alih.set(i, { ke, tunda }); }
+  /** negara yang menyerah tidak lagi menerima tanah */
+  batalSerah(ke: number) { for (const [i, q] of this.alih) if (q.ke === ke) { this.alih.delete(i); if (this.diFront[i] < 0) this.pulih.add(i); } }
   /** Majukan medan sebesar dt hari. */
   langkah(dt: number, hari: number, penerima: (sel: number, a: number) => number) {
     const { D, front, laju, utuh, penyerang, panas } = this, gw = D.gw;
-    const redam = Math.exp(-dt * 2.2);
+    const redam = Math.exp(-dt * 2.2), naik = 1 - Math.exp(-dt * 8);
     for (let k = this.nFront - 1; k >= 0; k--) {
       if (k >= this.nFront) continue;
       const i = front[k], v = laju[i];
@@ -105,11 +113,11 @@ export class Medan {
         // kelengkungan: cekungan menutup cepat, jari tipis sulit menusuk, jadi tidak pernah ada bolong tersisa
         const kf = Math.min(2.6, Math.max(.3, w / 2.4));
         const dI = v * dt / D.sel * kf * (w > 4.6 ? 1.5 : 1);
-        utuh[i] -= dI; panas[i] = Math.max(panas[i] * redam, Math.min(1, v * kf / 34));
+        utuh[i] -= dI; { const p = Math.min(1, v * kf / 34); panas[i] = p > panas[i] ? panas[i] + (p - panas[i]) * naik : Math.max(p, panas[i] * redam); }
         this.tandaiY((i / gw) | 0);
         if (utuh[i] <= 0) {
           this.pindah(i, penerima(i, a), hari, Math.min(.3, -utuh[i] + .02));
-          panas[i] = Math.min(1, v / 30); laju[i] = 0;
+          laju[i] = 0;
         }
       } else {
         if (panas[i] > .01) { panas[i] *= redam; this.tandaiY((i / gw) | 0); } else panas[i] = 0;
@@ -118,8 +126,12 @@ export class Medan {
     }
     // sel yang sudah jauh dari front memulihkan diri
     if (this.pulih.size) for (const i of this.pulih) {
-      utuh[i] = Math.min(1, utuh[i] + dt * 1.6); panas[i] *= redam; this.tandaiY((i / gw) | 0);
-      if (utuh[i] >= 1 && panas[i] < .01) { panas[i] = 0; this.pulih.delete(i); }
+      utuh[i] = Math.min(1, utuh[i] + dt * 1.6); panas[i] *= redam; this.kontak[i] *= redam; this.tandaiY((i / gw) | 0);
+      if (utuh[i] >= 1 && panas[i] < .01 && this.kontak[i] < .02) { panas[i] = this.kontak[i] = 0; this.pulih.delete(i); }
+    }
+    for (const [i, q] of this.alih) {
+      if (this.diFront[i] >= 0) { this.alih.delete(i); continue; } if ((q.tunda -= dt) > 0) continue;
+      this.pulih.delete(i); utuh[i] -= dt * 1.4; this.tandaiY((i / gw) | 0); if (utuh[i] <= 0) { this.alih.delete(i); this.pindah(i, q.ke, this.direbut[i], .02); }
     }
   }
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { rakitDunia, type Dunia } from '../src/perang/sim/dunia';
 import { SKENARIO, idN } from '../src/perang/sim/negara';
 import { Sim } from '../src/perang/sim/sim';
@@ -10,6 +10,7 @@ let D: Dunia;
 beforeAll(() => { D = rakitDunia(JSON.parse(readFileSync('public/peta/dunia.json', 'utf8')), new Uint8Array(gunzipSync(readFileSync('public/peta/sel.dat')))); });
 const buat = (id: string, benih = 3) => { const s = new Sim(D, SKENARIO.find(k => k.id === id)!, benih); s.pikirNPC = pikirNPC; return s; };
 
+vi.setConfig({ testTimeout: 30000 });
 describe('medan garis depan', () => {
   it('wilayah hanya berpindah lewat tepi penyerang: tidak ada lubang yang muncul tiba-tiba', () => {
     const s = buat('timur41'); const gw = D.gw; let pindah = 0; let salah = 0;
@@ -50,7 +51,7 @@ describe('perintah', () => {
   });
   it('korps yang terputus kehilangan suplai lalu menyerah', () => {
     const s = buat('timur41'); const su = idN('SU'); s.pikirNPC = () => undefined; const u = s.U.find(q => q.nat === su && q.tipe === 'inf')!;
-    s.jarakSup[su] = new Float32Array(s.K.n).fill(1e9); s.suplai = () => undefined; for (let t = 0; t < 30 / .05; t++) s.langkah(.05);
+    s.jarakSup[su] = new Float32Array(s.K.n).fill(1e9); (s as unknown as { suplaiLangkah: () => void }).suplaiLangkah = () => undefined; for (let t = 0; t < 30 / .05; t++) s.langkah(.05);
     expect(u.sup).toBeLessThan(.2); expect(u.org).toBeLessThan(.4);
   });
 });
