@@ -34,6 +34,16 @@ describe('siang, malam, dan tonjolan garis', () => {
     const s = buat('sby45', 1, true), Z = s.laga!, u = s.U.find(q => q.nat === ID)!, v = s.U.find(q => q.nat === IN)!; Z.gelap = false; expect(Z.terbuka(u)).toBe(1); u.op = v.op = 99; expect(Z.terbuka(u)).toBe(A.malam!.terbuka); expect(Z.terbuka(v)).toBe(1); expect(Z.kejut(u)).toBe(1);
     Z.gelap = true; expect(Z.terbuka(u)).toBe(1); expect(Z.kejut(u)).toBe(A.malam!.kejut); expect(Z.kejut(v)).toBe(1); u.op = v.op = 0;
   });
+  it('garis pertahanan yang digores bukan serangan, dan dilepas bila sebagian besarnya sudah di tangan lawan', () => {
+    const s = buat('sby45', 1, true), Z = s.laga!, G = A.garis[0], u = s.U.filter(q => q.nat === ID).slice(0, 4), o = s.serang(ID, G.p.map(q => [...q] as [number, number]), u.map(q => q.id), 'tahan')!; expect(o).toBeTruthy(); expect(u[0].op).toBe(o.id); Z.gelap = false; expect(Z.terbuka(u[0])).toBe(1); Z.gelap = true; expect(Z.kejut(u[0])).toBe(1);
+    Z.harian(); expect(s.O).toContain(o); for (const c of Z.selGaris[0]) s.M.milik[c] = IN; Z.harian(); expect(s.O).not.toContain(o); expect(u[0].op).toBeFalsy();
+  });
+  it('goresan di atas garis bernama dikenali, goresan lain tidak', () => {
+    const Z = buat('sby45', 1).laga!; for (const g of A.garis) expect(Z.garisDi(g.p.map(([x, y]) => [x, y + 15]))?.nama).toBe(g.nama); expect(Z.garisDi([[500, 1000], [900, 1000]])).toBeNull();
+  });
+  it('pembuka dan contoh garis pertama ada di tiap mulai, dan contohnya di tanah Republik', () => {
+    for (const k of T.skenario) { expect(k.pembuka!.judul).toBeTruthy(); expect(k.pembuka!.teks.length).toBeLessThan(200); const s = buat(k.id, 1), a = k.ajar!.ID as { garis: [number, number][] }; expect(a.garis.length).toBeGreaterThan(1); for (const [x, y] of a.garis) expect(s.M.milik[s.sel(x, y)], `${k.id} ${x},${y}`).toBe(ID); }
+  });
   it('pangkal tonjolan yang kosong ditahan sampai ujungnya habis, tonjolan yang berisi satuan tetap bisa dikepung', () => {
     const s = buat('sby45', 1), Z = s.laga!, g = D.gw, m = s.M.milik, x0 = 70, y0 = 100; for (const v of s.U) v.x = 1200; for (let y = y0 - 14; y < y0 + 6; y++) for (let x = x0 - 9; x < x0 + 9; x++) m[y * g + x] = y > y0 || (x === x0 && y > y0 - 9) || (Math.abs(x - x0) < 3 && y > y0 - 9 && y < y0 - 4) ? ID : IN;
     const pangkal = (y0 - 2) * g + x0; Z.langkah(.0001); expect(Z.leher(pangkal, ID, true)).toBe(.03); expect(Z.surut((y0 - 7) * g + x0)).toBeGreaterThan(0); expect(Z.leher((y0 + 3) * g + x0, ID, true)).toBe(1);

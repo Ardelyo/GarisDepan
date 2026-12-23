@@ -57,7 +57,7 @@ export class RupaKota {
    * @param rintang lingkaran di layar yang tidak boleh ditimpa: pion dan kompi [x, y, r] berderet
    */
   tulis(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number, dt: number, isi: Kotak[], teduh: Teduh, rintang: number[], lepas: string) {
-    this.rintang = rintang; const z = K.z; this.cek -= dt; const loncat = Math.hypot(K.x - this.cam[0], K.y - this.cam[1]) * z > 60 || Math.abs(z / this.zLalu - 1) > .06; if (this.cek <= 0 || loncat) { this.cek = .3; this.cam = [K.x, K.y, z]; this.zLalu = z; this.pilih(c, K, s, teduh, rintang); }
+    this.rintang = rintang; const z = K.z; this.cek -= dt; const loncat = Math.hypot(K.x - this.cam[0], K.y - this.cam[1]) * z > 60 || Math.abs(z / this.zLalu - 1) > .06; if (this.cek <= 0 || loncat) { this.cek = .3; this.cam = [K.x, K.y, z]; this.zLalu = z; this.pilih(c, K, s, teduh, rintang); c.letterSpacing = '0px'; }
     c.save(); c.lineJoin = 'round'; c.textBaseline = 'middle'; const laju = dt * 4, terang = tema === 1; for (const q of this.T) q.a = Math.max(0, Math.min(1, q.a + (q.tuju > q.a ? laju : -laju))); for (const q of this.J) { q.a = Math.max(0, Math.min(1, q.a + (q.tuju > q.a && q.d === q.dT ? laju : -laju))); if (q.d !== q.dT && q.a <= 0) q.d = q.dT; }
     const samar = 1 - Math.max(this.aR.tahan, this.aR.tembak); // nama kampung mundur selama garis atau jangkauan diperlihatkan
     for (const q of this.J) if (q.a > .02) this.sepanjang(c, K, q, tema, teduh, samar);

@@ -1,10 +1,10 @@
 # GARIS DEPAN
 
-Strategi perang real-time untuk **satu pemain melawan NPC** di peta Eropa (1939 dan 1941) dan Asia (Tiongkok 1937 dan Asia Tenggara 1941). Kamu menggambar panah, korpsmu menembus garis, dan wilayah berpindah tangan sedikit demi sedikit seperti di video peta perang, bukan petak demi petak.
+Strategi perang real-time untuk **satu pemain melawan NPC** di peta Eropa (1939 dan 1941), Asia (Tiongkok 1937 dan Asia Tenggara 1941), dan kota Surabaya (November 1945, sebagai Republik). Kamu menggambar panah, korpsmu menembus garis, dan wilayah berpindah tangan sedikit demi sedikit seperti di video peta perang, bukan petak demi petak.
 
 ## Cara main
 
-1. Pilih benua, perang, negara, dan tingkat kesulitan.
+1. Pilih medan, perang, negara, dan tingkat kesulitan. Di Surabaya kamu langsung memimpin Republik: tahan garis demi garis, balas pada malam hari, dan bawa batalion keluar kota selagi jalannya terbuka.
 2. Gambar panah dari garis depanmu ke arah sasaran. Korps terdekat ikut, dan angka di ujung panah menunjukkan peluangnya.
 3. Dua panah yang bertemu di belakang musuh mengepungnya. Korps yang terputus dari suplai melemah lalu menyerah.
 4. Rebut kota besar dan ibu kota lawan sampai negaranya menyerah.

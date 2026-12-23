@@ -201,7 +201,7 @@ export class Laga {
   terbuka(u: Korps) { return this.A.malam && !this.gelap && u.nat === this.bertahan && this.menyerbu(u) ? this.A.malam.terbuka : 1; }
   /** sedang ikut serangan. Menggores garis pertahanan juga sebuah operasi, tetapi bukan menyerang */ private menyerbu(u: Korps) { return !!u.op && this.s.O.find(o => o.id === u.op)?.jenis !== 'tahan'; }
   /** serangan malam pihak yang mengenal kampungnya */
-  kejut(u: Korps) { return this.gelap && u.nat === this.bertahan ? this.A.malam!.kejut ?? 1 : 1; }
+  kejut(u: Korps) { return this.gelap && u.nat === this.bertahan && this.menyerbu(u) ? this.A.malam!.kejut ?? 1 : 1; }
   batasOrg(u: Korps) { return Math.max(u.org, 1 - this.S.beratLetih * (u.letih ?? 0)); }
 
   // ------------------------------------------------------------ tembakan bantuan
@@ -227,7 +227,9 @@ export class Laga {
     for (const u of s.U) { const l = u.letih ?? 0, v = u.tempur > .06 ? l + dt * S.letihNaik * Math.min(1, u.tempur * 1.5) * (this.menyerbu(u) ? 1.25 : 1) + (u.nat === this.bertahan && this.menyerbu(u) ? dt * S.letihSerang : 0) : l - dt * S.letihTurun * u.sup * (dekat.diFront[s.sel(u.x, u.y)] >= 0 ? .3 : 1); u.letih = Math.max(0, Math.min(1, v)); }
   }
   /** pekerjaan harian; true berarti pertempuran sudah berakhir */
-  harian() { this.cuaca(); this.susunUmum(); this.jadwal(); this.nilaiGaris(false); }
+  harian() { this.cuaca(); this.lepasGoresan(); this.susunUmum(); this.jadwal(); this.nilaiGaris(false); }
+  /** Garis pertahanan yang sebagian besarnya sudah di tangan lawan bukan garis lagi. Satuannya tetap menjaga tempatnya sampai diperintah lain. */
+  private lepasGoresan() { const s = this.s; for (const o of [...s.O]) { if (o.jenis !== 'tahan' || o.nat !== this.bertahan) continue; let n = 0, m = 0; for (const [x, y] of o.p) { const c = s.sel(x, y); if (!s.D.walk[c]) continue; m++; if (s.kawan(o.nat, s.M.milik[c])) n++; } if (n < m * .4) s.batalkan(o.id); } }
   private cuaca() { this.lajuHujan = 1; for (const h of this.A.hujan ?? []) if (this.hari(h.dari) <= this.s.hari && this.hari(h.sampai) > this.s.hari) this.lajuHujan = Math.min(this.lajuHujan, h.laju); }
   private jadwal() {
     const s = this.s, X = this.X; const masuk = (nat: number, l: Letak) => { const k = this.tempat(l.kota, nat); if (!k || !s.kawan(nat, s.M.milik[k.s])) return false; const a = s.U.length; s.susunLetak(nat, [{ ...l, kota: k.n }]); const n = s.U.length - a; if (nat === this.bertahan) X.ikut += n; return n > 0; };
