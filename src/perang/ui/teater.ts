@@ -12,6 +12,7 @@ export const TENTANG: Record<string, string> = {
   pasifik41: 'Jepang merebut jajahan Barat di selatan demi minyak, karet, dan timah.',
   sby45: 'Inggris-India menyerbu Surabaya setelah ultimatumnya ditolak Republik.',
   sby45b: 'Lima hari kemudian, garisnya sudah tiba di tengah kota.',
+  nusantara42: 'Jepang menuju minyak Kalimantan, Singapura, dan Jawa.',
 };
 
 const EROPA: Record<string, string> = {
@@ -20,6 +21,10 @@ const EROPA: Record<string, string> = {
 const KISAH: Record<string, Record<string, string>> = {
   sby45: { ID: 'Kota ini tidak bisa dipegang selamanya. Tahan garis demi garis, balas pada malam hari, dan bawa pasukan keluar selagi jalan ke selatan terbuka.' },
   sby45b: { ID: 'Viaduk sudah lepas. Pertahankan Tunjungan dan Darmo selama mungkin, lalu bawa pasukan keluar lewat Wonokromo.' },
+  nusantara42: {
+    NL: 'Garnisun kecil di banyak pulau dan empat resimen di Jawa. Lewati tanggal sejarahnya, dan selamatkan pasukan lewat Cilacap.', UK: 'Mundur teratur dari Kuala Lumpur ke Johor sambil menunggu konvoi ke Singapura.', JP: 'Pasukan terlatih yang berpindah dari pelabuhan ke pelabuhan. Yang dinilai adalah cepatnya.', US: 'Garis pendek di Bataan, perbekalan terbatas, dan tidak ada bala bantuan.',
+    TH: 'Baru saja bersekutu dengan Jepang. Perang terdekatmu ada di perbatasan Burma.', IC: 'Pemerintah Vichy dibiarkan berdiri, tetapi pangkalannya dipakai Jepang.', PT: 'Timor Portugis, netral, dengan pasukan yang sangat kecil.',
+  },
   timur41: EROPA, eropa39: EROPA,
   tiongkok37: {
     CN: 'Tentara besar dengan sedikit meriam. Tukar ruang dengan waktu, dan jaga jalan ke pedalaman.', JP: 'Tentara paling modern di sini, tetapi negeri ini terlalu luas untuk diduduki. Rel dan pelabuhan menentukan.', CP: 'Basis kecil di tanah los sekitar Yan’an. Perbukitan melindungimu, dan gerilya mengganggu rel lawan.', GX: 'Tentara daerah yang terlatih, jauh dari garis pertama. Kirim ke tempat yang paling genting.',
@@ -37,10 +42,11 @@ export const kisah = (sk: string, kode: string): string | undefined => KISAH[sk]
 const BINGKAI: Record<string, Record<string, [number, number, number]>> = {
   tiongkok37: { JP: [128.5, 37.5, 2700], CN: [115.5, 33, 2100], CP: [109.5, 36.5, 1100], GX: [109, 24, 1200], SU: [131.5, 47, 2000], TH: [101, 14.5, 1500], UK: [90, 22, 3000], US: [122, 13, 1700], NL: [112, -4, 3000], IC: [106, 16.5, 1700], MZ: [125.5, 45, 1700], MJ: [115, 42.5, 1100], MN: [105, 47, 1900], SC: [103.5, 30, 1400], XJ: [87, 42, 2000], TB: [90, 31, 1800], MA: [101.5, 37, 1400] },
   pasifik41: { JP: [116, 22, 3300], CN: [110, 30, 2000], CP: [113, 37, 1300], SU: [131.5, 47, 2000], TH: [101, 14.5, 1500], UK: [98.5, 13, 2900], US: [122, 13, 1700], NL: [110, -4.5, 2700], IC: [106, 16.5, 1700], MZ: [125.5, 45, 1700], MN: [108, 47, 1900], NJ: [119, 32, 1100], XJ: [87, 42, 2000], TB: [90, 31, 1800], MA: [101.5, 37, 1400] },
+  nusantara42: { NL: [115, -3.5, 2600], UK: [102.3, 3, 700], JP: [112, 4, 3000], US: [121.5, 11.5, 1500], TH: [100.5, 13.5, 1300], IC: [106, 15, 1500], PT: [125.7, -8.8, 500] },
 };
 export const bingkaiNegara = (sk: string, kode: string): [number, number, number] | undefined => BINGKAI[sk]?.[kode];
 /** Tempat kamera dibuka saat perang baru dimulai, bila pertempuran pertamanya bukan di tempat pasukan paling rapat. */
-const BUKA: Record<string, Record<string, LL>> = { tiongkok37: { JP: [117, 39.2], CN: [116.4, 38.6] }, pasifik41: { JP: [101.8, 6.6], UK: [102.2, 4.6], US: [121, 15.2], NL: [108.4, -6.6], TH: [100.6, 12.6] } };
+const BUKA: Record<string, Record<string, LL>> = { tiongkok37: { JP: [117, 39.2], CN: [116.4, 38.6] }, pasifik41: { JP: [101.8, 6.6], UK: [102.2, 4.6], US: [121, 15.2], NL: [108.4, -6.6], TH: [100.6, 12.6] }, nusantara42: { JP: [101.6, 3.6], UK: [102.4, 2.7], US: [120.5, 14.7], NL: [108.2, -6.8], TH: [98.8, 16.4] } };
 export const bukaDi = (sk: string, kode: string): LL | undefined => BUKA[sk]?.[kode];
 
 /** Negara yang belum berperang pada layar pilih, tetapi diserang begitu perang dimulai. Kosong bila tidak. */
