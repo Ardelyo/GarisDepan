@@ -1,0 +1,233 @@
+# Rel dan jalan Asia Tenggara, awal 1942. Baris: jenis|nama|sejak (0 = sebelum 1939)|catatan|tempat; tempat; Nama@bujur,lintang; ...
+# jenis: rel, jalan (jalan raya yang bisa dilalui truk), setapak (jalan tanah, gerobak, atau setapak yang dipakai pasukan)
+# Rute di antara dua tempat dicari sendiri di lereng yang landai dan di dekat garis Natural Earth. Yang pasti adalah tempat yang disinggahi, bukan tiap lengkungnya.
+# ================================================================ REL JAWA DAN MADURA (SS, NIS, SCS, SJS)
+rel|Merak-Batavia|0|1067 mm|Merak; Cilegon@106.05,-6.01; Serang; Rangkasbitung; Parung Panjang@106.57,-6.34; Batavia
+rel|Labuhan|0|1906|Rangkasbitung; Pandeglang@106.10,-6.31; Labuhan
+rel|Batavia-Tangerang|0||Batavia; Tangerang
+rel|Tanjung Priok|0||Batavia; Tanjung Priok
+rel|Pantai utara|0|1067 mm, ekspres Batavia-Surabaya|Batavia; Karawang; Cikampek; Haurgeulis@107.94,-6.45; Jatibarang@108.31,-6.47; Cirebon; Tegal; Pekalongan; Weleri@110.07,-6.97; Semarang
+rel|Indramayu|0||Jatibarang@108.31,-6.47; Indramayu
+rel|Priangan|0|1884|Batavia; Buitenzorg; Sukabumi; Cianjur; Padalarang@107.48,-6.84; Cimahi; Bandung
+rel|Cikampek-Bandung|0|jembatan tinggi|Cikampek; Purwakarta; Padalarang@107.48,-6.84
+rel|Lintas selatan|0||Bandung; Cicalengka@107.83,-6.98; Cibatu@107.98,-7.10; Tasikmalaya; Banjar; Kroya; Kebumen; Kutoarjo@109.91,-7.73; Yogyakarta; Klaten; Surakarta; Ngawi; Madiun; Nganjuk; Kertosono; Jombang; Mojokerto; Surabaya
+rel|Garut|0||Cibatu@107.98,-7.10; Garut
+rel|Pangandaran|0|1916|Banjar; Pangandaran
+rel|Cirebon-Kroya|0|1917|Cirebon; Prupuk@109.00,-7.05; Purwokerto; Kroya
+rel|Tegal-Prupuk|0||Tegal; Prupuk@109.00,-7.05
+rel|Cilacap|0||Kroya; Cilacap
+rel|Wonosobo|0||Purwokerto; Banjarnegara@109.69,-7.40; Wonosobo
+rel|Semarang-Yogyakarta|0|sebagian bergigi|Semarang; Kedungjati@110.63,-7.17; Ambarawa; Magelang; Yogyakarta
+rel|Semarang-Surakarta|0|NIS 1435 mm|Semarang; Kedungjati@110.63,-7.17; Gundih@110.90,-7.21; Surakarta
+rel|Gundih-Surabaya|0|NIS|Gundih@110.90,-7.21; Kradenan@111.14,-7.16; Cepu; Bojonegoro; Babat; Lamongan; Surabaya
+rel|Semarang-Rembang|0|SJS, trem uap|Semarang; Demak; Kudus; Pati; Rembang; Blora; Cepu
+rel|Purwodadi|0|SJS|Demak; Purwodadi; Gundih@110.90,-7.21
+rel|Lasem-Bojonegoro|0|SJS|Rembang; Lasem@111.45,-6.69; Jatirogo@111.65,-6.88; Bojonegoro
+rel|Tuban|0||Babat; Tuban
+rel|Babat-Jombang|0||Babat; Jombang
+rel|Wonogiri|0||Surakarta; Wonogiri
+rel|Ponorogo|0||Madiun; Ponorogo
+rel|Kediri-Blitar-Malang|0||Kertosono; Kediri; Tulungagung; Blitar; Kepanjen@112.57,-8.13; Malang; Bangil; Sidoarjo; Surabaya
+rel|Ujung timur|0||Bangil; Pasuruan; Probolinggo; Lumajang; Jember; Kalibaru@113.99,-8.29; Banyuwangi
+rel|Panarukan|0||Jember; Bondowoso; Panarukan
+rel|Madura|0|trem uap|Bangkalan; Sampang; Pamekasan; Sumenep
+# ================================================================ REL SUMATRA: tiga jaringan yang tidak bersambung
+rel|Trem Aceh|0|750 mm|Kutaraja; Sigli; Bireuen; Lhokseumawe; Idi; Langsa; Pangkalan Brandan
+rel|Deli|0|DSM 1067 mm|Pangkalan Brandan; Binjai; Medan; Tebing Tinggi; Kisaran; Rantauprapat
+rel|Belawan|0|DSM|Medan; Belawan
+rel|Siantar|0|DSM|Tebing Tinggi; Pematangsiantar
+rel|Tanjungbalai|0|DSM|Kisaran; Tanjungbalai
+rel|Sumatra Barat|0|SSS, sebagian bergigi, batu bara Ombilin|Padang; Padang Panjang; Solok@100.65,-0.80; Sawahlunto
+rel|Payakumbuh|0|SSS, bergigi|Padang Panjang; Fort de Kock; Payakumbuh
+rel|Pariaman|0|SSS|Padang; Pariaman@100.13,-0.62
+rel|Sumatra Selatan|0|ZSS 1067 mm|Oosthaven; Tanjungkarang; Kotabumi; Martapura (Sumatra); Baturaja; Prabumulih; Palembang
+rel|Lubuklinggau|0|ZSS, 1933|Prabumulih; Muara Enim; Lahat; Lubuklinggau
+# ================================================================ REL MALAYA DAN BORNEO
+rel|Malaya barat|0|FMSR 1000 mm|Singapura; Johor Bahru; Kluang; Segamat; Gemas; Seremban; Kuala Lumpur; Kuala Kubu; Tanjung Malim@101.52,3.68; Slim River; Kampar; Ipoh; Kuala Kangsar; Padang Rengas@100.85,4.78; Taiping; Butterworth; Sungai Petani; Gurun; Alor Setar; Jitra; Padang Besar@100.32,6.66; Hat Yai
+rel|Malaya timur|0|selesai 1931|Gemas; Mentakab; Jerantut; Kuala Lipis; Gua Musang; Kuala Krai; Pasir Mas@102.14,6.04; Sungai Golok@101.97,6.03; Yala; Hat Yai
+rel|Kota Bharu|0|Palekbang di seberang Sungai Kelantan|Pasir Mas@102.14,6.04; Kota Bharu
+rel|Port Swettenham|0||Kuala Lumpur; Port Swettenham
+rel|Port Dickson|0||Seremban; Port Dickson
+rel|Malaka|0|Tampin-Malaka|Tampin@102.23,2.47; Malaka
+rel|Teluk Anson|0||Tapah Road@101.19,4.18; Teluk Anson
+rel|Kuala Selangor|0||Kuala Lumpur; Kuala Selangor
+rel|Borneo Utara|0||Jesselton; Beaufort; Tenom
+# ================================================================ REL SIAM, INDOCINA, BURMA
+rel|Siam selatan|0|1000 mm|Bangkok; Ratchaburi; Phetchaburi; Hua Hin; Prachuap Khiri Khan; Chumphon; Ban Don; Thung Song; Phatthalung; Hat Yai; Singgora
+rel|Siam Nakhon|0||Thung Song; Nakhon Si Thammarat
+rel|Siam Trang|0||Thung Song; Trang
+rel|Siam utara|0||Bangkok; Ayutthaya; Lop Buri; Takhli; Nakhon Sawan; Phitsanulok; Utara@100.20,17.90
+rel|Siam timur laut|0||Ayutthaya; Saraburi@100.91,14.53; Khorat; Surin; Ubon
+rel|Siam Udon|1941|sampai Udon 1941|Khorat; Khon Kaen; Udon Thani@102.79,17.40
+rel|Siam timur|0|1926|Bangkok; Chachoengsao; Prachin Buri; Aranyaprathet
+rel|Kamboja|0||Phnom Penh; Kompong Chhnang; Pursat; Battambang; Sisophon
+rel|Kamboja-Siam|1941|sambungan perang 1941-42|Sisophon; Aranyaprathet
+rel|Transindochinois|0|tersambung 1936|Dong Hoi@106.60,17.47; Dong Ha; Hue; Tourane; Quang Ngai; Qui Nhon; Tuy Hoa; Nha Trang; Phan Rang; Muong Man@107.98,11.00; Bien Hoa; Saigon
+rel|Da Lat|0|bergigi|Phan Rang; Da Lat
+rel|Phan Thiet|0||Muong Man@107.98,11.00; Phan Thiet
+rel|My Tho|0||Saigon; My Tho
+rel|Loc Ninh|0||Saigon; Loc Ninh
+rel|Burma Pegu|0|1000 mm|Rangoon; Pegu@96.48,17.33; Utara@96.55,18.10
+rel|Burma Prome|0||Rangoon; Taikkyi@95.96,17.22
+rel|Burma Martaban|0|Moulmein dengan feri|Pegu@96.48,17.33; Sittang@96.88,17.45; Bilin@97.23,17.22; Thaton@97.37,16.92; Martaban@97.59,16.55
+rel|Burma Ye|0||Moulmein; Ye
+# ================================================================ REL FILIPINA
+rel|Luzon utara|0|MRR 1067 mm|Manila; Malolos@120.81,14.85; San Fernando; Clark Field; Tarlac; Dagupan; San Fernando (La Union)
+rel|Cabanatuan|0|MRR|Plaridel@120.86,14.89; Cabanatuan
+rel|Luzon selatan|0|MRR, tersambung 1938|Manila; Calamba@121.17,14.20; Lucena; Atimonan; Daet; Naga; Legazpi
+rel|Batangas|0|MRR|Calamba@121.17,14.20; Lipa@121.16,13.94; Batangas
+rel|Panay|0||Iloilo; Capiz
+rel|Cebu|0||Cebu; Danao@124.03,10.52
+# ================================================================ JALAN JAWA, MADURA, BALI, NUSA TENGGARA
+jalan|Jalan Raya Pos|0|Anyer-Panarukan 1808-1811, dibangun dengan kerja paksa|Anyer@105.92,-6.05; Serang; Balaraja@106.45,-6.20; Tangerang; Batavia; Buitenzorg; Cianjur; Cimahi; Bandung; Sumedang; Cirebon; Tegal; Pekalongan; Semarang; Demak; Kudus; Pati; Rembang; Kragan; Tuban; Gresik; Surabaya; Sidoarjo; Bangil; Pasuruan; Probolinggo; Panarukan; Banyuwangi
+jalan|Merak|0||Merak; Cilegon@106.05,-6.01; Serang
+jalan|Banten selatan|0||Serang; Pandeglang@106.10,-6.31; Labuhan
+jalan|Rangkasbitung-Buitenzorg|0|jalan Leuwiliang, Maret 1942|Serang; Rangkasbitung; Jasinga@106.46,-6.48; Leuwiliang; Buitenzorg
+jalan|Batavia-Krawang|0||Batavia; Karawang; Cikampek; Pamanukan; Eretan Wetan; Indramayu; Cirebon
+jalan|Ciater|0|Kalijati-Lembang, Maret 1942|Eretan Wetan; Pamanukan; Subang; Ciater; Lembang; Bandung
+jalan|Kalijati|0||Subang; Kalijati; Purwakarta
+jalan|Cikampek-Bandung|0||Cikampek; Purwakarta; Cimahi
+jalan|Sukabumi|0||Buitenzorg; Sukabumi; Cianjur
+jalan|Pelabuhanratu|0||Sukabumi; Pelabuhanratu
+jalan|Lintas tengah|0||Bandung; Garut; Tasikmalaya; Banjar; Purwokerto; Kebumen; Purworejo; Yogyakarta; Klaten; Surakarta; Ngawi; Madiun; Nganjuk; Kertosono; Jombang; Mojokerto; Surabaya
+jalan|Cirebon-Banjar|0||Cirebon; Kuningan; Banjar
+jalan|Tegal-Purwokerto|0||Tegal; Prupuk@109.00,-7.05; Purwokerto; Cilacap
+jalan|Semarang-Magelang|0||Semarang; Ambarawa; Magelang; Yogyakarta
+jalan|Wonosobo|0||Purwokerto; Wonosobo; Magelang
+jalan|Semarang-Surakarta|0||Ambarawa; Salatiga; Surakarta
+jalan|Purwodadi-Cepu|0||Semarang; Purwodadi; Blora; Cepu; Bojonegoro; Babat; Lamongan; Surabaya
+jalan|Rembang-Blora|0|jalan Detasemen Sakaguchi|Rembang; Blora; Cepu; Ngawi
+jalan|Purwodadi-Surakarta|0||Purwodadi; Surakarta; Wonogiri; Pacitan
+jalan|Jepara|0||Kudus; Jepara
+jalan|Tuban-Babat|0||Tuban; Babat; Jombang; Kediri
+jalan|Madiun-Kediri|0||Madiun; Ponorogo; Tulungagung; Kediri; Kertosono
+jalan|Blitar-Malang|0||Tulungagung; Blitar; Malang; Bangil
+jalan|Malang-Lumajang|0||Malang; Lumajang; Probolinggo
+jalan|Jember|0||Lumajang; Jember; Banyuwangi
+jalan|Bondowoso|0||Jember; Bondowoso; Panarukan
+jalan|Madura|0||Bangkalan; Sampang; Pamekasan; Sumenep
+jalan|Bali|0||Gilimanuk@114.45,-8.17; Singaraja; Denpasar; Tabanan@115.12,-8.54; Gilimanuk@114.45,-8.17
+jalan|Bali timur|0||Denpasar; Klungkung
+jalan|Lombok|0||Ampenan; Selong; Labuhan Lombok@116.66,-8.50
+jalan|Sumbawa|0||Sumbawa Besar; Dompu; Bima
+jalan|Flores|0|1925|Reo; Ruteng; Ende; Maumere; Larantuka
+jalan|Timor|0||Kupang; Soe; Kefamenanu; Atambua; Dili; Baucau
+setapak|Timor Portugis|0||Dili; Same
+setapak|Sumba|0||Waikabubak; Waingapu
+# ================================================================ JALAN SUMATRA
+jalan|Aceh timur|0||Kutaraja; Sigli; Bireuen; Lhokseumawe; Idi; Langsa; Pangkalan Brandan; Binjai; Medan
+jalan|Aceh barat|0||Kutaraja; Lamno@95.32,5.06; Meulaboh; Tapaktuan
+jalan|Gayo|0||Bireuen; Takengon
+setapak|Gayo-Alas|0||Takengon; Blangkejeren; Kutacane
+jalan|Alas|0||Medan; Kabanjahe; Kutacane
+jalan|Karo|0||Kabanjahe; Pematangsiantar
+jalan|Sumatra Timur|0||Medan; Tebing Tinggi; Pematangsiantar; Balige; Tarutung; Sibolga; Padang Sidempuan; Lubuk Sikaping; Fort de Kock
+jalan|Asahan|0||Tebing Tinggi; Labuhanruku; Kisaran; Rantauprapat
+setapak|Rantauprapat-Sidempuan|0||Rantauprapat; Kota Pinang@100.09,1.89; Padang Sidempuan
+jalan|Fort de Kock-Padang|0||Fort de Kock; Padang Panjang; Padang
+jalan|Lintas tengah Sumatra|0||Padang Panjang; Solok@100.65,-0.80; Sawahlunto; Muara Bungo; Bangko; Sarolangun; Lubuklinggau; Lahat; Muara Enim; Baturaja; Martapura (Sumatra); Kotabumi; Tanjungkarang; Oosthaven
+jalan|Payakumbuh-Pekanbaru|0||Fort de Kock; Payakumbuh; Bangkinang; Pekanbaru
+jalan|Rengat|0||Sawahlunto; Taluk; Rengat
+jalan|Jambi|0||Muara Bungo; Muara Tebo; Jambi; Palembang
+jalan|Palembang-Prabumulih|0||Palembang; Prabumulih; Muara Enim
+jalan|Palembang selatan|0||Palembang; Kayu Agung; Menggala; Kotabumi
+jalan|Pantai barat|0||Padang; Painan; Mukomuko; Bengkulu; Manna; Krui; Kota Agung; Tanjungkarang
+jalan|Bengkulu-Lubuklinggau|0||Bengkulu; Curup; Lubuklinggau
+jalan|Pagar Alam|0||Lahat; Pagar Alam; Manna
+jalan|Kerinci|0||Mukomuko; Sungai Penuh; Bangko
+jalan|Bangka|0||Muntok; Pangkalpinang; Toboali
+jalan|Bangka utara|0||Pangkalpinang; Sungailiat
+jalan|Belitung|0||Tanjungpandan; Manggar
+# ================================================================ JALAN KALIMANTAN DAN BORNEO BRITANIA
+jalan|Pontianak-Sambas|0||Pontianak; Mempawah; Singkawang; Pemangkat; Sambas
+jalan|Sanggau Ledo|0|ke lapangan Singkawang II|Singkawang; Sanggau Ledo
+jalan|Kapuas|0||Mempawah; Ngabang; Sanggau; Sintang; Nanga Pinoh
+setapak|Kuching-Sanggau|0|mundurnya 2/15 Punjab, Desember 1941|Serian; Tebedu@110.36,1.02; Sanggau
+jalan|Hulu Sungai|0||Banjarmasin; Martapura; Kandangan; Barabai; Tanjung (Borneo)
+setapak|Tanjung-Balikpapan|0|dipakai Detasemen Sakaguchi, Februari 1942|Tanjung (Borneo); Tanah Grogot; Balikpapan
+jalan|Pelaihari|0||Banjarmasin; Pelaihari; Batulicin
+setapak|Balikpapan-Samarinda|0||Balikpapan; Sangasanga; Samarinda; Tenggarong
+setapak|Barito|0||Tanjung (Borneo); Buntok; Muara Teweh; Puruk Cahu
+setapak|Kotawaringin|0||Kotawaringin; Pangkalan Bun; Sampit
+jalan|Sarawak|0||Kuching; Serian
+setapak|Sarawak pedalaman|0||Serian; Simanggang; Sibu
+jalan|Miri-Seria|0||Miri; Seria; Brunei
+setapak|Borneo Utara barat|0||Beaufort; Jesselton; Kudat
+# ================================================================ JALAN SULAWESI DAN MALUKU
+jalan|Makassar-Palopo|0||Makassar; Maros; Parepare; Enrekang; Makale; Palopo
+jalan|Bone|0||Maros; Watampone; Sengkang; Pangkajene Sidenreng@119.80,-3.93; Parepare
+jalan|Bulukumba|0||Makassar; Bulukumba; Watampone
+jalan|Mandar|0||Parepare; Majene; Mamuju
+setapak|Malili-Kolonodale|0||Palopo; Malili; Kolonodale
+jalan|Poso|0||Malili; Tentena@120.64,-1.77; Poso
+jalan|Kendari-Kolaka|0||Kendari; Kolaka
+jalan|Palu|0||Donggala; Palu; Parigi; Poso
+jalan|Minahasa|0||Manado; Tondano; Langoan; Kotamobagu; Gorontalo
+jalan|Kema|0||Manado; Kema
+setapak|Gorontalo-Buol|0||Gorontalo; Buol; Toli-Toli
+setapak|Seram|0||Piru; Amahai
+# ================================================================ JALAN MALAYA
+jalan|Jalan raya barat|0|beraspal, dilalui pasukan sepeda Jepang|Singgora; Hat Yai; Sadao@100.42,6.64; Jitra; Alor Setar; Gurun; Sungai Petani; Butterworth; Taiping; Kuala Kangsar; Ipoh; Kampar; Slim River; Kuala Kubu; Kuala Lumpur; Seremban; Gemas; Segamat; Yong Peng; Johor Bahru; Singapura
+jalan|Jalan pesisir|0||Teluk Anson; Kuala Selangor; Port Swettenham; Port Dickson; Malaka; Muar; Batu Pahat; Yong Peng
+jalan|Port Swettenham-Kuala Lumpur|0||Port Swettenham; Kuala Lumpur
+jalan|Muar-Yong Peng|0|Bakri, Januari 1942|Muar; Bakri; Yong Peng; Kluang; Mersing
+jalan|Pontian|0||Batu Pahat; Pontian@103.39,1.48; Johor Bahru
+jalan|Jalan Patani-Kroh|0|Betong dan Ledge, Desember 1941|Patani; Yala; Betong; Kroh; Sungai Petani
+jalan|Grik|0||Kroh; Grik; Kuala Kangsar
+jalan|Kuantan|0||Kuantan; Jerantut; Raub; Kuala Kubu
+jalan|Temerloh|0||Jerantut; Mentakab; Bentong@101.91,3.52; Kuala Lumpur
+jalan|Kuala Lipis|0||Kuala Lipis; Raub
+jalan|Mersing|0||Endau; Mersing; Kota Tinggi; Johor Bahru
+jalan|Kelantan|0||Kota Bharu; Machang; Kuala Krai
+jalan|Pantai timur|0||Machang; Kuala Terengganu; Dungun; Kuantan; Pekan
+jalan|Patani-Kota Bharu|0||Singgora; Patani; Narathiwat@101.82,6.43; Kota Bharu
+# ================================================================ JALAN SIAM, BURMA, INDOCINA
+jalan|Mae Sot|0|jalan tanah, Januari 1942|Rahaeng; Mae Sot; Kawkareik; Moulmein
+jalan|Rahaeng|0||Phitsanulok; Rahaeng
+jalan|Kanchanaburi|0||Bangkok; Ratchaburi; Kanchanaburi
+setapak|Three Pagodas|0||Kanchanaburi; Three Pagodas; Moulmein
+jalan|Tenasserim|0||Rangoon; Pegu@96.48,17.33; Sittang@96.88,17.45; Bilin@97.23,17.22; Moulmein; Ye; Tavoy; Mergui
+setapak|Kanchanaburi-Tavoy|0|jalan Detasemen Oki, Januari 1942|Kanchanaburi; Tavoy
+jalan|Kra|0||Chumphon; Ranong
+jalan|Bassein|0||Rangoon; Henzada@95.46,17.65; Bassein
+jalan|Siam timur|0||Bangkok; Chachoengsao; Prachin Buri; Aranyaprathet; Sisophon
+jalan|Chanthaburi|0||Chachoengsao; Sattahip; Chanthaburi; Trat
+jalan|Siam timur laut|0||Bangkok; Ayutthaya; Lop Buri; Khorat; Khon Kaen; Udon Thani@102.79,17.40
+jalan|Isan|0||Khorat; Surin; Ubon; Pakse
+jalan|Roi Et|0||Khon Kaen; Roi Et; Savannakhet
+jalan|Siam selatan|0||Nakhon Si Thammarat; Phatthalung; Hat Yai
+jalan|RC1|0||Dong Hoi@106.60,17.47; Dong Ha; Hue; Tourane; Quang Ngai; Qui Nhon; Tuy Hoa; Nha Trang; Phan Rang; Phan Thiet; Bien Hoa; Saigon; Tay Ninh; Phnom Penh; Kompong Chhnang; Pursat; Battambang; Sisophon; Siem Reap; Kompong Thom; Phnom Penh
+jalan|RC9|0||Dong Ha; Lao Bao@106.59,16.62; Savannakhet
+jalan|RC13|0||Saigon; Loc Ninh; Kratie; Stung Treng; Pakse; Savannakhet; Thakhek@104.83,17.41
+jalan|RC14|0||Loc Ninh; Ban Me Thuot; Pleiku; Kon Tum; Tourane
+jalan|RC19|0||Qui Nhon; Pleiku; Stung Treng
+jalan|RC20|0||Saigon; Da Lat; Phan Rang
+jalan|RC21|0||Nha Trang; Ban Me Thuot
+jalan|Mekong|0||Saigon; My Tho; Can Tho; Soc Trang; Ca Mau
+jalan|Kampot|0||Phnom Penh; Kampot; Ha Tien; Rach Gia; Can Tho
+jalan|Cap Saint-Jacques|0||Bien Hoa; Cap Saint-Jacques
+jalan|Kompong Cham|0||Phnom Penh; Kompong Cham; Kratie
+# ================================================================ JALAN FILIPINA
+jalan|Jalan 3|0||Manila; San Fernando; Clark Field; Tarlac; Lingayen; Dagupan; San Fernando (La Union); Utara@120.42,17.40
+jalan|Jalan 5|0||Manila; Cabanatuan; Bayombong@121.15,16.48; Utara@121.70,17.40
+jalan|Bataan|0||San Fernando; Dinalupihan; Balanga; Mariveles
+jalan|Bataan barat|0||Mariveles; Moron
+jalan|Olongapo|0||Dinalupihan; Olongapo; Iba; Lingayen
+jalan|Baguio|0||Dagupan; Baguio; San Fernando (La Union)
+jalan|Tarlac-Cabanatuan|0||Tarlac; Cabanatuan; Baler
+jalan|Cavite|0||Manila; Cavite; Batangas; Lucena
+jalan|Jalan 1|0||Manila; Lucena; Atimonan; Daet; Naga; Legazpi; Sorsogon
+jalan|Panay|0||Iloilo; Capiz; Kalibo; San Jose (Antique); Iloilo
+jalan|Negros|0||Bacolod; Kabankalan@122.82,9.99; Dumaguete
+jalan|Cebu|0||Bogo@124.00,11.05; Cebu; Santander@123.33,9.45
+jalan|Bohol|0||Tagbilaran; Tubigon@123.96,9.95
+jalan|Leyte|0||Tacloban; Ormoc; Maasin
+jalan|Samar|0||Catbalogan; Basey@125.05,11.30
+jalan|Sayre|0||Cagayan de Misamis; Del Monte; Malaybalay; Kabacan@124.82,7.11; Digos; Davao
+jalan|Cotabato|0||Cotabato; Kabacan@124.82,7.11
+jalan|Koronadal|0||Kabacan@124.82,7.11; General Santos
+jalan|Lanao|0||Cagayan de Misamis; Iligan; Dansalan; Malabang@124.07,7.59; Cotabato
+jalan|Surigao|0||Cagayan de Misamis; Butuan; Surigao
+setapak|Agusan|0||Butuan; Prosperidad@125.90,8.60; Davao
+jalan|Zamboanga|0||Dapitan; Pagadian@123.44,7.83; Dansalan
+setapak|Zamboanga barat|0||Zamboanga; Ipil@122.59,7.78; Pagadian@123.44,7.83

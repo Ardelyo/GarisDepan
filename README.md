@@ -51,6 +51,8 @@ Batas negara, pantai, sungai, rel, jalan, dan kota dari Natural Earth; ketinggia
 
 Peta Surabaya 1945 digambar ulang dari lembar Army Map Service, *Soerabaja 54/XL-D & 55/XL-C*, 1:50.000, edisi AMS 4, 1945 (Perry-Castañeda Library Map Collection, University of Texas at Austin). Pindaiannya tidak ikut di repo; alatnya di `tools/peta/surabaya/`. Letak sebagian bangunan dicocokkan dengan OpenStreetMap (© kontributor OpenStreetMap, ODbL). Garis kuasa 10 dan 15 November mengikuti uraian S. Woodburn Kirby, *The War Against Japan* jilid V, hlm. 334-335; sisi barat laut dan timur laut garis 15 November adalah dugaan. Rumah di dalam blok dan galengan di dalam sawah adalah pola, bukan data.
 
+Peta Asia Tenggara dibuat oleh `tools/peta/asteng/` (bahan mentahnya diunduh `ambil.sh`, tidak ikut di repo). Garis pantai, danau, dan dasar tutupan lahan dari ESA WorldCover 10 m 2021 v200 (© ESA WorldCover project, memuat data Copernicus Sentinel (2021) yang diolah konsorsium ESA WorldCover, CC BY 4.0). Ketinggian dari Terrain Tiles (Mapzen, AWS Open Data; di wilayah ini terutama SRTM, NASA/USGS). Sungai dari HydroRIVERS v1.0 (HydroSHEDS, World Wildlife Fund; Lehner dan Grill, 2013). Hujan bulanan dari CHPclim v2 (Climate Hazards Center, UC Santa Barbara). Batas provinsi serta lintasan sebagian rel dan jalan dari Natural Earth. Jalan, rel, kota, lapangan terbang, tambang, hutan yang kini sudah dibuka, dan garis kuasa 8 Desember 1941 serta 10 Januari 1942 disusun sendiri di `tools/peta/asteng/zaman/1942/`; penduduk, luas perkebunan, dan garis di pedalaman Sarawak dan Malaya adalah perkiraan.
+
 ## Versi desktop Windows (offline)
 
 Game bisa dimainkan tanpa internet sebagai aplikasi Windows (Electron, semua aset termasuk font dibundel lokal).
