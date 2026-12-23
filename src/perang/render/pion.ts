@@ -1,8 +1,9 @@
 /** Pion korps: lingkaran / belah ketupat / kotak, roda gigi untuk lapis baja, motif cabang, tanda XXX, nomor. */
-import { NEGARA } from '../sim/negara';
+import { NEGARA, T } from '../sim/negara';
 import type { Tipe } from '../sim/sim';
 export type Bentuk = 'bulat' | 'belah' | 'kotak';
-const KHUSUS: Record<string, [string, string]> = { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] };
+/** warna pion yang dipilih tangan, menurut teater: kode negara yang sama bisa berwarna lain di peta lain */
+const KHUSUS: Record<string, Record<string, [string, string]>> = { eropa: { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] }, asia: { JP: ['#5a1a26', '#a9505c'], CN: ['#0c3450', '#3f7fae'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], SU: ['#33264a', '#7b62a4'] } };
 function campur(a: string, b: string, t: number) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16); const f = (s: number) => Math.round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t); return `rgb(${f(16)},${f(8)},${f(0)})`; }
 type RGB = [number, number, number];
 const urai = (h: string): RGB => { const p = parseInt(h.slice(1), 16); return [p >> 16, (p >> 8) & 255, p & 255]; };
@@ -15,10 +16,10 @@ export interface WarnaDivisi { /** badan kotak, garis silang, dan tepi luarnya *
  */
 export function warnaDivisi(nat: number, tema: number): WarnaDivisi {
   const n = NEGARA[nat], geser = (w: RGB, ke: RGB, sah: (t: number) => boolean): RGB => { let q = w; for (let t = 0; t <= 1 && !sah(terang(q)); t += .04) q = w.map((v, i) => Math.round(v + (ke[i] - v) * t)) as RGB; return q; };
-  if (tema === 1) return { isi: geser(urai(KHUSUS[n.kode]?.[0] ?? n.w[0]), [8, 14, 15], t => t <= .026), tinta: '#f3efe2', tepi: '#f6f3e8' };
+  if (tema === 1) return { isi: geser(urai(KHUSUS[T.id]?.[n.kode]?.[0] ?? n.w[0]), [8, 14, 15], t => t <= .026), tinta: '#f3efe2', tepi: '#f6f3e8' };
   return { isi: geser(urai(n.aksen), [246, 242, 228], t => t >= (tema === 2 ? .5 : .42)), tinta: '#10191a', tepi: '#0a1112' };
 }
-export function warnaPion(nat: number): [string, string] { const n = NEGARA[nat]; return KHUSUS[n.kode] ?? [campur(n.w[0], '#0c1213', .28), campur(n.w[0], n.aksen, .42)]; }
+export function warnaPion(nat: number): [string, string] { const n = NEGARA[nat]; return KHUSUS[T.id]?.[n.kode] ?? [campur(n.w[0], '#0c1213', .28), campur(n.w[0], n.aksen, .42)]; }
 
 function bentukJalur(c: CanvasRenderingContext2D, b: Bentuk, r: number) {
   c.beginPath(); if (b === 'bulat') c.arc(0, 0, r, 0, 7); else if (b === 'kotak') { const s = r * .87; c.rect(-s, -s, s * 2, s * 2); } else { const s = r * 1.12; c.moveTo(0, -s); c.lineTo(s, 0); c.lineTo(0, s); c.lineTo(-s, 0); c.closePath(); }

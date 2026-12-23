@@ -36,6 +36,7 @@ export class Satuan {
   /** korps terpilih: divisinya ditandai */ pilih: number[] = []; tema = 0; /** perangkat kewalahan: meriam dan gigi parit dilepas dulu */ hemat = false; private aHemat = 0;
   constructor(private atlas = new AtlasPion()) {}
   bersih() { this.m.clear(); }
+  /** teater berganti: nomor negara yang sama kini berwarna lain */ gantiPeta() { this.m.clear(); this.warna.clear(); this.atlas.bersih(); }
   /** seberapa terurai pada zoom z (px per km): 0 = hanya pion, 1 = divisi penuh dan pion menjadi papan nomor */
   static urai(z: number) { return S3((z - 1.08) / .44); }
   /** lebar kotak divisi, piksel */
