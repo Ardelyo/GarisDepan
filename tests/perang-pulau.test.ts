@@ -20,7 +20,7 @@ const maju = (s: Sim, hari: number, npc = false) => { if (npc) s.pikirNPC = piki
 const duduki = (s: Sim, x0: number, y0: number, x1: number, y1: number, ke: number, lalu = 40) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const i = y * GW + x; if (s.D.walk[i]) s.M.pindah(i, ke, s.hari - lalu, 1); } };
 /** letakkan satuan di satu titik sebelum perang berjalan */
 const taruh = (u: Korps, x: number, y: number) => { u.x = u.tx = x; u.y = u.ty = y; u.rumah = undefined; };
-const jejak = (s: Sim) => s.U.map(u => [u.id, u.x.toFixed(3), u.y.toFixed(3), u.men.toFixed(1), u.org.toFixed(4), !!u.wakil, u.op].join()).join('|') + s.N.map(n => n.orang.toFixed(1)).join();
+const jejak = (s: Sim) => s.U.map(u => [u.id, u.x.toFixed(3), u.y.toFixed(3), u.men.toFixed(1), u.org.toFixed(4), !!u.jenderal, u.op].join()).join('|') + s.N.map(n => n.orang.toFixed(1)).join();
 const ada = <T extends Kejadian['t']>(s: Sim, t: T) => s.kej.filter(e => e.t === t) as Extract<Kejadian, { t: T }>[];
 beforeEach(() => { delete TEATER.asia; });
 
@@ -34,21 +34,21 @@ const SELATAN = [{ id: 'selatan', nama: 'Selatan', wilayah: [kotak(0, 460, 500, 
 const perang = (benih = 3) => { const s = buat({}, { letak: { AA: [{ kota: 'Ibu A', inf: 3 }, { kota: 'A tiga', inf: 2 }, { kota: 'A dua', inf: 3 }], BB: [{ kota: 'Ibu B', inf: 4 }, { kota: 'B dua', inf: 4 }] } } as Partial<Skenario>, { komando: { AA: SELATAN }, agresif: { AA: 1.3, BB: 1 }, operasi: { AA: 4, BB: 4 } }, AA, benih); s.U.filter(u => u.nat === AA).slice(-3).forEach((u, i) => taruh(u, 260 + i * 60, 600)); return s; };
 describe('komando', () => {
   it('satuan di wilayahnya dipegang pemain, sisanya dipegang jenderal', () => {
-    const s = perang(), K = pimpin(s, 'selatan')!; expect(K.satuan().length).toBe(3); expect(s.U.filter(u => u.nat === AA && u.wakil).length).toBe(5); expect(K.satuan().every(u => K.di(u.x, u.y))).toBe(true); expect(s.U.filter(u => u.nat === BB).every(u => !u.wakil)).toBe(true);
+    const s = perang(), K = pimpin(s, 'selatan')!; expect(K.satuan().length).toBe(3); expect(s.U.filter(u => u.nat === AA && u.jenderal).length).toBe(5); expect(K.satuan().every(u => K.di(u.x, u.y))).toBe(true); expect(s.U.filter(u => u.nat === BB).every(u => !u.jenderal)).toBe(true);
   });
   it('jenderal menyerang di luar komando, tidak pernah memakai satuan pemain atau menyeberangi wilayahnya', () => {
     let op = 0; for (const b of [1, 2, 3]) { const s = perang(b), K = pimpin(s, 'selatan')!; s.pikirNPC = pikirNPC; const punya = new Set(K.satuan().map(u => u.id));
-      while (s.usai === null && s.hari < 40) { s.langkah(.05); for (const o of s.O) if (o.nat === AA) { op++; expect(o.wakil).toBe(true); expect(o.unit.some(i => punya.has(i))).toBe(false); expect(K.bentrok(o.p)).toBe(false); } for (const u of s.U) if (punya.has(u.id)) { expect(u.wakil).toBeUndefined(); expect(u.op).toBe(0); } } expect(K.rancangan().length).toBeLessThanOrEqual(5); }
+      while (s.usai === null && s.hari < 40) { s.langkah(.05); for (const o of s.O) if (o.nat === AA) { op++; expect(o.wakil).toBe(true); expect(o.unit.some(i => punya.has(i))).toBe(false); expect(K.bentrok(o.p)).toBe(false); } for (const u of s.U) if (punya.has(u.id)) { expect(u.jenderal).toBeUndefined(); expect(u.op).toBe(0); } } expect(K.rancangan().length).toBeLessThanOrEqual(5); }
     expect(op).toBeGreaterThan(0);
   });
   it('satuan bisa diambil dan diserahkan kapan saja, juga di tengah operasi jenderal', () => {
     const s = perang(1), K = pimpin(s, 'selatan')!; s.pikirNPC = pikirNPC; while (s.usai === null && s.hari < 40 && !s.O.some(o => o.nat === AA && o.unit.length > 1)) s.langkah(.05); const o = s.O.find(q => q.nat === AA)!, u = s.uMap.get(o.unit[0])!;
-    K.ambil([u.id]); expect(u.wakil).toBeUndefined(); expect(u.op).toBe(0); expect(o.unit).not.toContain(u.id); expect(s.dipegang(u)).toBe(true); maju(s, 6); expect(u.wakil).toBeUndefined(); K.serahkan([u.id]); expect(u.wakil).toBe(true); K.serahkan([s.U.find(q => q.nat === BB)!.id]); expect(s.U.find(q => q.nat === BB)!.wakil).toBeUndefined();
+    K.ambil([u.id]); expect(u.jenderal).toBeUndefined(); expect(u.op).toBe(0); expect(o.unit).not.toContain(u.id); expect(s.dipegang(u)).toBe(true); maju(s, 6); expect(u.jenderal).toBeUndefined(); K.serahkan([u.id]); expect(u.jenderal).toBe(true); K.serahkan([s.U.find(q => q.nat === BB)!.id]); expect(s.U.find(q => q.nat === BB)!.jenderal).toBeUndefined();
   });
   it('tersimpan, dan perang yang dipulihkan berjalan sama', () => {
     const s = perang(2); pimpin(s, 'selatan'); maju(s, 15, true); const b = bungkus(s), t = pulihkan(s.D, 'uji', b.json, b.medan); t.pikirNPC = pikirNPC; expect(t.komando!.X).toEqual(s.komando!.X); expect(jejak(t)).toBe(jejak(s)); const b2 = bungkus(s), t2 = pulihkan(s.D, 'uji', b2.json, b2.medan); t2.pikirNPC = pikirNPC; maju(t, 8, true); maju(t2, 8, true); expect(jejak(t2)).toBe(jejak(t));
   });
-  it('melepas komando mengembalikan semua satuan dan kasnya', () => { const s = perang(), n = s.N[AA], a = n.orang; pimpin(s, 'selatan'); expect(n.orang).toBeLessThan(a); pimpin(s, null); expect(n.orang).toBeCloseTo(a, 3); expect(s.U.some(u => u.wakil)).toBe(false); expect(s.komando).toBeNull(); });
+  it('melepas komando mengembalikan semua satuan dan kasnya', () => { const s = perang(), n = s.N[AA], a = n.orang; pimpin(s, 'selatan'); expect(n.orang).toBeLessThan(a); pimpin(s, null); expect(n.orang).toBeCloseTo(a, 3); expect(s.U.some(u => u.jenderal)).toBe(false); expect(s.komando).toBeNull(); });
 });
 
 const P = (p: AturanPulau, sk: Partial<Skenario> = {}, pemain = -1, t: Partial<Teater> = {}, k: Partial<Khusus> = {}) => buat({ pulau: p, ...k }, sk, t, pemain);

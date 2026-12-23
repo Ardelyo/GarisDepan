@@ -6,7 +6,8 @@ export class Kamera {
   /** ruang yang tertutup UI (atas, kanan, bawah, kiri) supaya fokus tidak jatuh di bawah panel */
   tepi: [number, number, number, number] = [0, 0, 0, 0];
   constructor(public KW: number, public KH: number) {}
-  get zMin() { return Math.max(this.W / this.KW, this.H / this.KH); }
+  /** zoom terkecil saat peta lebih sempit daripada layarnya; 0 = peta selalu memenuhi layar */ longgar = 0;
+  get zMin() { const p = Math.max(this.W / this.KW, this.H / this.KH); return this.longgar ? Math.min(p, Math.max(this.longgar, this.H / this.KH)) : p; }
   zMaks = 2.6;
   ukur(W: number, H: number, dpr: number) { this.W = W; this.H = H; this.dpr = dpr; this.z = Math.max(this.z, this.zMin); this.tz = Math.max(this.tz, this.zMin); this.jepit(); }
   kePx(x: number, y: number): [number, number] { return [(x - this.x) * this.z + this.W / 2, (y - this.y) * this.z + this.H / 2]; }

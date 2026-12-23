@@ -33,7 +33,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   if (!n.ikut) { diplomasi(s, n); return; }
   const Q = n.pemain ? s.komando : null; // jenderal di luar komando pemain: hanya satuannya sendiri, dan tidak masuk ke wilayah komando
   // produksi: campuran sesuai sifat, cadangan dulu bila garis tipis
-  const punya = s.U.filter(u => u.nat === id && (!Q || !!u.wakil)); const arm = punya.filter(u => u.tipe === 'arm').length;
+  const punya = s.U.filter(u => u.nat === id && (!Q || !!u.jenderal)); const arm = punya.filter(u => u.tipe === 'arm').length;
   const batasK = s.siasat?.batasKorps(id); if (n.antre.length < s.slot(n) + 1 && (batasK === undefined || punya.reduce((a, u) => a + u.men0, 0) / 45000 + n.antre.length < batasK)) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
   if (!punya.length) return;
   garisunPantai(s, n, punya); if (s.siasat) { garisunKota(s, n, punya); garisunJalur(s, n, punya); }
@@ -67,7 +67,7 @@ export function pikirNPC(s: Sim, n: Negara) {
     }
   }
   // kantong: garis sendiri yang hampir terputus ditarik keluar
-  for (const u of punya) if (s.apakahTerkepung(u) && !u.op && u.org > .3 && s.R.f() < .4) { const t = s.terdekat(id, u.x, u.y, 260).find(q => !s.apakahTerkepung(q) && (!Q || !!q.wakil)); if (t) { const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 40 && !lewatAir(s, [[u.x, u.y], [t.x, t.y]])) s.serang(id, [[u.x, u.y], [t.x, t.y]], s.terdekat(id, u.x, u.y, 110).filter(q => s.apakahTerkepung(q) && !q.op && (!Q || !!q.wakil)).map(q => q.id)); break; } }
+  for (const u of punya) if (s.apakahTerkepung(u) && !u.op && u.org > .3 && s.R.f() < .4) { const t = s.terdekat(id, u.x, u.y, 260).find(q => !s.apakahTerkepung(q) && (!Q || !!q.jenderal)); if (t) { const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 40 && !lewatAir(s, [[u.x, u.y], [t.x, t.y]])) s.serang(id, [[u.x, u.y], [t.x, t.y]], s.terdekat(id, u.x, u.y, 110).filter(q => s.apakahTerkepung(q) && !q.op && (!Q || !!q.jenderal)).map(q => q.id)); break; } }
   if (s.R.f() < .12) invasi(s, n, punya); if (s.R.f() < .25) diplomasi(s, n);
 }
 

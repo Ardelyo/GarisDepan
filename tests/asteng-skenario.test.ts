@@ -48,6 +48,6 @@ describe('Nusantara 1942: jalannya', () => {
   it('bala bantuan yang disebut rencana komandonya langsung dipegang pemain', () => { const s = perang(1, 'JP', 'hindia'); maju(s, 35); expect(s.komando!.satuan().map(u => u.nama)).toEqual(expect.arrayContaining(['Divisi ke-38, Resimen ke-229', 'Divisi ke-2, Resimen ke-4'])); }, 40000);
   it('simpanan di tengah perang dilanjutkan sama persis', () => {
     const s = perang(2, 'NL', 'jawa'); maju(s, 8); const z = bungkus(s), a = pulihkan(D, SK.id, z.json, z.medan), b = pulihkan(D, SK.id, z.json, z.medan); a.pikirNPC = b.pikirNPC = pikirNPC; maju(a, 11); maju(b, 11);
-    const sidik = (q: Sim) => q.U.map(u => [u.nama, u.x, u.y, u.org, u.men, !!u.wakil]); expect(sidik(a)).toEqual(sidik(b)); expect(a.komando!.X.id).toBe('jawa'); expect(hasilUmum(a)!.satuanIkut).toBeGreaterThan(10);
+    const sidik = (q: Sim) => q.U.map(u => [u.nama, u.x, u.y, u.org, u.men, !!u.jenderal]); expect(sidik(a)).toEqual(sidik(b)); expect(a.komando!.X.id).toBe('jawa'); expect(hasilUmum(a)!.satuanIkut).toBeGreaterThan(10);
   }, 40000);
 });

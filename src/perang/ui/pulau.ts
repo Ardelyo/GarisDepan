@@ -35,7 +35,7 @@ export function isiPeran(s: Sim, h: HasilUmum): IsiPeran {
   const garis = h.garis.map((g): BarisGaris => {
     const t = g.jatuh ? Date.parse(g.jatuh) : null, sj = g.sejarah ? saat(g.sejarah) : null, awal = t !== null && t <= a, d = sj === null ? 0 : harike(t ?? kini) - harike(sj), n = Math.abs(d);
     const banding = awal || sj === null ? '' : t === null ? S ? `dalam sejarah ${hari(sj)}` : d > 0 ? `${n} hari melewati sejarah` : `dalam sejarah jatuh ${hari(sj)}` : !d ? 'sama dengan sejarah' : S ? `${n} hari ${d < 0 ? 'lebih cepat' : 'lebih lambat'}` : `${n} hari ${d > 0 ? 'lebih lama' : 'lebih cepat'}`;
-    return { nama: g.nama, kapan: awal ? S ? 'sudah direbut' : 'sudah lepas' : t !== null ? hari(t) : S ? 'belum direbut' : 'masih dipegang', banding, isi: di(t ?? kini), sejarah: sj !== null && !awal ? di(sj) : null };
+    return { nama: g.nama, kapan: awal ? S ? 'sudah direbut' : 'sudah lepas' : t !== null ? hari(t) : S ? 'belum direbut' : 'masih dipegang', banding, isi: di(t ?? kini), sejarah: sj !== null && !awal ? di(sj) : null, kira: false };
   });
   const lewat = h.garis.filter(g => g.sejarah && g.selisih >= 1).length, ada = h.garis.filter(g => g.sejarah).length, bagian = h.satuanSelamat / Math.max(1, h.satuanIkut), n = satuan();
   const waktu = !ada ? '' : S ? lewat === ada ? 'Semua sasaran direbut lebih cepat daripada sejarahnya.' : lewat ? `${lewat} dari ${ada} sasaran direbut lebih cepat daripada sejarahnya.` : 'Tidak ada sasaran yang direbut lebih cepat daripada sejarahnya.' : lewat === ada ? 'Semua tempat dipegang lebih lama daripada sejarahnya.' : lewat ? `${lewat} dari ${ada} tempat dipegang lebih lama daripada sejarahnya.` : 'Tidak ada tempat yang dipegang lebih lama daripada sejarahnya.';

@@ -83,7 +83,7 @@ export function nilai(s: Sim, u: Korps) {
   if (u.beban > 0 && (Math.abs(z.buka) >= 2 || z.niat === 'sayap' && umur < 2 && !(ki && ka))) { ubah(s, u, 'sayap'); return; }
   ubah(s, u, 'tahan');
 }
-function ubah(s: Sim, u: Korps, n: Niat) { const z = u.sadar!; if (z.niat === n) return; z.niat = n; z.sejak = s.hari; if (n !== 'istirahat' && n !== 'bantu') z.untuk = 0; if (u.nat === s.pemain && !u.wakil && (n === 'lolos' || n === 'terobos')) s.kej.push({ t: 'niat', u: u.id, niat: n, x: u.x, y: u.y, nat: u.nat }); }
+function ubah(s: Sim, u: Korps, n: Niat) { const z = u.sadar!; if (z.niat === n) return; z.niat = n; z.sejak = s.hari; if (n !== 'istirahat' && n !== 'bantu') z.untuk = 0; if (u.nat === s.pemain && !u.jenderal && (n === 'lolos' || n === 'terobos')) s.kej.push({ t: 'niat', u: u.id, niat: n, x: u.x, y: u.y, nat: u.nat }); }
 const dekatSerangan = (s: Sim, u: Korps) => s.O.some(o => o.jenis === 'serang' && s.kawan(o.nat, u.nat) && o.sudahMaju && Math.hypot(o.ux - u.x, o.uy - u.y) < 170);
 
 /** Perintah baru menghapus niat lama saat itu juga, juga ketika permainan dijeda. */

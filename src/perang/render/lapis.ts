@@ -64,7 +64,7 @@ export class Lapis {
     const D = this.D, B = this.skala; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
     this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { if (!this.tanpaNama) this.namaNegara(s, dt); if (this.pulau.aktif) this.kotaPulau(s, dt); else this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
     if (this.pulau.aktif) this.pulau.bawah(c, K, s, this.tema); this.operasiSemua(s, dt, B);
-    this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); this.angkaFront(s, dt, B);
+    this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); if (s.laga) this.rupa.kepung(c, K, s, this.tema, D / 2, u => this.posisi(u)); else this.angkaFront(s, dt, B); // jumlah orang di kota hanya taksiran
     if (this.hantu) this.contoh(s, this.hantu, B);
     this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B); if (this.rupa.aktif) this.rupa.medan.gambarAtas(c, K, this.tema);
     if (this.sketsa) this.lukisSketsa(this.sketsa, B); if (this.bidik) this.reticle(this.bidik);
@@ -381,7 +381,7 @@ export class Lapis {
     for (const h of this.hilang) { h.t += dt; const [x, y] = K.kePx(h.x, h.y); c.globalAlpha = Math.max(0, 1 - h.t / .5); this.stempel(s, h.u, x, y, r * (1 + h.t * .5), e); } this.hilang = this.hilang.filter(h => h.t < .5);
     const posisi = (u: Korps) => this.posisi(u), S = this.satuan; S.pilih = this.pilih; S.tema = this.tema; S.langkah(s, dt, this.dasar); S.gambar(c, s, K, urut, this.dasar, posisi, D, dt, u => { const p = this.pos.get(u.id); return p ? p.a * p.v * (1 - p.kapal) : 0; }, dpr); const papan: Papan[] = [];
     for (const u of urut) {
-      const p = this.pos.get(u.id)!; if (p.v <= 0) continue; const [x, y] = K.kePx(p.x + p.mx + p.ox, p.y + p.my + p.oy); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const a = p.a * p.v * (u.keadaan === 'mundur' ? .62 : 1) * (u.wakil ? .74 : 1);
+      const p = this.pos.get(u.id)!; if (p.v <= 0) continue; const [x, y] = K.kePx(p.x + p.mx + p.ox, p.y + p.my + p.oy); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const a = p.a * p.v * (u.keadaan === 'mundur' ? .62 : 1) * (u.jenderal ? .74 : 1);
       if (p.kapal > 0 && this.pulau.aktif) { const [X, Y] = this.pulau.konvoi(c, K, u, p.x, p.y, p.a * p.v * p.kapal, this.tema), q = Math.max(6.5, r * .62); c.globalAlpha = a * p.kapal; const kx = X, ky = Y - q - Math.max(9, r * .8); if (this.pilih.includes(u.id)) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = -this.t * 14; c.beginPath(); c.arc(kx, ky, q + 5, 0, 7); c.stroke(); c.setLineDash([]); } this.stempel(s, u, kx, ky, q, 0); this.pusatPion.push(kx, ky); if (p.kapal >= 1) continue; } else if (p.kapal > 0) { c.globalAlpha = p.a * p.v * p.kapal; this.kapal(x, y, Math.max(7, Math.min(15, r)), Math.atan2(u.hy, u.hx), NEGARA[u.nat].aksen); if (p.kapal >= 1) continue; } this.pusatPion.push(x, y);
       const al = a * (1 - p.kapal), pl = this.pilih.includes(u.id), bentuk = bentukNegara(s, u.nat); c.globalAlpha = al; if (pl) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = -this.t * 14; c.beginPath(); c.arc(x, y, r * 1.42 + 4, 0, 7); c.stroke(); c.setLineDash([]); }
       // hentakan kecil saat bertempur, searah hadap

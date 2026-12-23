@@ -1,5 +1,5 @@
 /** Data dunia hasil panggang tools/peta/bake.py. Satu sel = 10 km. */
-export interface Kota { n: string; x: number; y: number; /** ribu jiwa */ p: number; c: number; /** indeks sel */ s: number }
+export interface Kota { n: string; x: number; y: number; /** ribu jiwa */ p: number; c: number; /** indeks sel */ s: number; /** jenis tempat di peta kota: stasiun, rumahsakit, ... */ jenis?: string }
 
 export interface Dunia {
   gw: number; gh: number; n: number;

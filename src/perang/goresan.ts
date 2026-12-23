@@ -56,18 +56,26 @@ function garisTahan(s: Sim, p: P2[], n: number): P2[] | null {
   return padatkan(h);
 }
 
+/** Pertempuran kota: yang menyerang diambil dari garis di dekat pangkal panah, paling banyak separuh tiap garis supaya garisnya tidak kosong. Yang tanpa perintah ikut bila cukup dekat. */
+function dariGaris(s: Sim, n: number, a: P2, b: P2): Korps[] {
+  const L2 = Math.max(1, (b[0] - a[0]) ** 2 + (b[1] - a[1]) ** 2), jarak = (u: Korps) => { const t = Math.max(0, Math.min(1, ((u.x - a[0]) * (b[0] - a[0]) + (u.y - a[1]) * (b[1] - a[1])) / L2)); return Math.hypot(u.x - a[0] - (b[0] - a[0]) * t, u.y - a[1] - (b[1] - a[1]) * t); }, ambil = new Map<number, number>();
+  return s.U.filter(u => u.nat === n && !u.keluar && u.org > .35 && u.keadaan !== 'mundur' && u.keadaan !== 'laut').map(u => ({ u, d: jarak(u) })).sort((p, q) => p.d - q.d).filter(({ u, d }) => {
+    if (!u.op) return d < 130; const o = s.O.find(q => q.id === u.op); if (o?.jenis !== 'tahan' || d > 95) return false; const k = ambil.get(o.id) ?? 0; if (k + 1 > Math.max(1, o.unit.length >> 1)) return false; ambil.set(o.id, k + 1); return true;
+  }).map(q => q.u);
+}
+
 export function artikan(s: Sim, g: P2[], cara: Cara): Arti {
   const n = s.pemain, { kelompok } = cara; let p = rapikan(g, cara.halus); const e = p[p.length - 1], oe = s.milikDi(e[0], e[1]), kota = kotaDekat(s, e[0], e[1]);
   const hasil = (x: Partial<Arti>): Arti => ({ p, unit: [], jenis: 'serang', kota, rasio: 0, sebab: '', laut: false, netral: 0, ...x });
   if (cara.tahan) {
     const t = garisTahan(s, p, n); if (!t) return hasil({ jenis: 'tahan', sebab: 'Gores di wilayahmu sendiri' });
-    const L = panjang(t), m = t[t.length >> 1], unit = kelompok ?? s.terdekat(n, m[0], m[1], Math.max(230, L * .7)).filter(q => !q.op && !q.wakil).slice(0, Math.max(2, Math.min(9, Math.round(L / 55))));
+    const L = panjang(t), m = t[t.length >> 1], unit = kelompok ?? s.terdekat(n, m[0], m[1], Math.max(230, L * .7)).filter(q => !q.op && !q.jenderal).slice(0, Math.max(2, Math.min(9, Math.round(L / 55))));
     return hasil({ p: t, jenis: 'tahan', unit, sebab: unit.length ? '' : `Tidak ada ${satuan()} bebas di dekat sini` });
   }
   // gerbang keluar: ujung jari di dekatnya cukup, juga bila sedikit lewat dari tepi peta
-  const gb = s.laga?.gerbangDi(g[g.length - 1][0], g[g.length - 1][1], n); if (gb) { const unit = kelompok ?? s.terdekat(n, p[0][0], p[0][1], 260).filter(q => !q.wakil).slice(0, 3); return hasil({ p: padatkan([...p.filter(q => darat(s, q)), [gb.x, gb.y]]), jenis: 'gerak', kota: gb.nama, keluar: gb.nama, unit, sebab: unit.length ? '' : `Tidak ada ${satuan()} di dekat sini` }); }
+  const gb = s.laga?.gerbangDi(g[g.length - 1][0], g[g.length - 1][1], n); if (gb) { const unit = kelompok ?? s.terdekat(n, p[0][0], p[0][1], 260).filter(q => !q.jenderal).slice(0, 3); return hasil({ p: padatkan([...p.filter(q => darat(s, q)), [gb.x, gb.y]]), jenis: 'gerak', kota: gb.nama, keluar: gb.nama, unit, sebab: unit.length ? '' : `Tidak ada ${satuan()} di dekat sini` }); }
   if (!darat(s, e)) return hasil({ kota: '', sebab: 'Akhiri panah di daratan', laut: true });
-  if (s.kawan(oe, n)) { const unit = kelompok ?? s.terdekat(n, p[0][0], p[0][1], 260).filter(q => !q.wakil).slice(0, 3); return hasil({ jenis: 'gerak', unit, sebab: unit.length ? '' : `Tidak ada ${satuan()} di dekat sini` }); }
+  if (s.kawan(oe, n)) { const unit = kelompok ?? s.terdekat(n, p[0][0], p[0][1], 260).filter(q => !q.jenderal).slice(0, 3); return hasil({ jenis: 'gerak', unit, sebab: unit.length ? '' : `Tidak ada ${satuan()} di dekat sini` }); }
   if (!s.musuh(oe, n)) return hasil({ sebab: `${NEGARA[oe].nama} masih netral`, netral: oe });
   p = susurTepi(s, p);
   const lawanDi = (q: P2) => darat(s, q) && s.musuh(s.milikDi(q[0], q[1]), n);
@@ -82,8 +90,8 @@ export function artikan(s: Sim, g: P2[], cara: Cara): Arti {
   const i1 = Math.min(p.length - 1, i0 + 6), masuk = p.slice(i0, i1 + 1); let lawan = 0, th = 0;
   for (const q of s.U) if (s.musuh(q.nat, n)) { let d = 1e18; for (const z of masuk) d = Math.min(d, (q.x - z[0]) ** 2 + (q.y - z[1]) ** 2); const w = 1 - d / (120 * 120); if (w > 0) lawan += s.daya(q) * (1 + .4 * q.parit) * w; }
   for (const z of masuk) th += s.D.tahan[s.sel(z[0], z[1])] || 1; lawan = (lawan + .13) * Math.sqrt(th / masuk.length);
-  const a = laut ? p[0] : p[i0], calon = kelompok ?? s.terdekat(n, a[0], a[1], laut ? 420 : 390).filter(q => !q.op && !q.wakil && q.org > .35); let unit = calon;
-  if (!kelompok) { unit = []; let d = 0; const maks = laut ? 6 : 10; for (const q of calon) { if (unit.length >= maks || (unit.length >= 3 && d > lawan * 2.1)) break; unit.push(q); d += s.daya(q) * (q.tipe === 'arm' ? 1.15 : 1); } }
+  const a = laut ? p[0] : p[i0], calon = kelompok ?? (s.laga ? dariGaris(s, n, p[0], a) : null) ?? s.terdekat(n, a[0], a[1], laut ? 420 : 390).filter(q => !q.op && !q.jenderal && q.org > .35); let unit = calon;
+  if (!kelompok) { unit = []; let d = 0; const maks = laut ? 6 : s.laga ? 5 : 10, min = s.laga ? 2 : 3; for (const q of calon) { if (unit.length >= maks || (unit.length >= min && d > lawan * 2.1)) break; unit.push(q); d += s.daya(q) * (q.tipe === 'arm' ? 1.15 : 1); } }
   const kuat = unit.reduce((x, q) => x + s.daya(q), 0) * (laut ? .7 : .95);
   return hasil({ p, unit, rasio: kuat / lawan, sebab: unit.length ? '' : `Tidak ada ${satuan()} yang siap di dekat sini`, laut });
 }

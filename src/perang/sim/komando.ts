@@ -1,6 +1,6 @@
 /**
  * Komando: pemain memegang satu bagian bernama dari negaranya, jenderal NPC menjalankan selebihnya dengan perintah yang sama.
- * Yang menentukan siapa memegang satu satuan hanyalah `u.wakil` (true = jenderal). Wilayah komando tetap: tidak pernah bergeser sendiri.
+ * Yang menentukan siapa memegang satu satuan hanyalah `u.jenderal` (true = jenderal). Wilayah komando tetap: tidak pernah bergeser sendiri.
  * Tanpa komando yang dipilih, tidak ada satu baris pun di berkas ini yang berjalan.
  */
 import { dalamPoligon } from './cuaca';
@@ -33,10 +33,10 @@ export class Komando {
   diSel(sel: number) { return this.peta[sel] === 1; }
   /** titik ini di dalam komando pemain */ di(x: number, y: number) { return this.peta[this.s.sel(x, y)] === 1; }
   /** pengiriman otomatis tidak menyeberangi batas komando: satuan pemain tidak ditarik keluar, satuan jenderal tidak masuk */
-  boleh(u: Korps, x: number, y: number) { return u.nat !== this.s.pemain || this.di(x, y) !== !!u.wakil; }
+  boleh(u: Korps, x: number, y: number) { return u.nat !== this.s.pemain || this.di(x, y) !== !!u.jenderal; }
   /** garis depan di seberang batas hanya memanggil satuan yang memang sudah berada di dekatnya */
   dipanggil(u: Korps, x: number, y: number) { return u.nat !== this.s.pemain || this.boleh(u, x, y) || (u.x - x) ** 2 + (u.y - y) ** 2 < 150 * 150; }
-  satuan() { const o: Korps[] = []; for (const u of this.s.U) if (u.nat === this.s.pemain && !u.wakil) o.push(u); return o; }
+  satuan() { const o: Korps[] = []; for (const u of this.s.U) if (u.nat === this.s.pemain && !u.jenderal) o.push(u); return o; }
   /** kota di dalam komando yang masih dipegang kubu sendiri, dan jumlah seluruhnya saat perang mulai */
   kota() { const { s } = this, p = s.pemain; let ada = 0, awal = 0; for (const k of s.D.kota) if (this.di(k.x, k.y)) { if (s.kawan(p, s.M.milik[k.s])) ada++; if (s.kawan(p, s.milikAwal[k.s])) awal++; } return { ada, awal }; }
 
@@ -46,20 +46,20 @@ export class Komando {
   private milikPemain(u: Korps) { const r = this.s.siasat?.daftarRencana(u.nat).find(q => !q.usai && q.r.satuan?.split('|').some(n => u.nama.startsWith(n))); return r ? !this.luar(r.r) : this.di(u.x, u.y); }
   /** pembagian awal; satuan baru yang lahir belakangan dibagi menurut tempat lahirnya (lihat Sim.buat) */
   bagi() { for (const u of this.s.U) if (u.nat === this.s.pemain) this.setel(u, !this.milikPemain(u)); this.rapikanOp(); }
-  /** bala bantuan yang baru tersusun: yang namanya disebut rencana komando ini ikut dipegang pemain di mana pun ia turun */ sambut(uu: Korps[]) { for (const u of uu) if (u.nat === this.s.pemain && u.wakil && this.milikPemain(u)) this.setel(u, false); }
-  private setel(u: Korps, wakil: boolean) { if (wakil) u.wakil = true; else u.wakil = undefined; }
+  /** bala bantuan yang baru tersusun: yang namanya disebut rencana komando ini ikut dipegang pemain di mana pun ia turun */ sambut(uu: Korps[]) { for (const u of uu) if (u.nat === this.s.pemain && u.jenderal && this.milikPemain(u)) this.setel(u, false); }
+  private setel(u: Korps, wakil: boolean) { if (wakil) u.jenderal = true; else u.jenderal = undefined; }
 
   /** Pemain mengambil alih satuan jenderal. Satuannya berhenti dari operasi jenderal dan menunggu perintah di tempat. */
   ambil(ids: number[]) { this.alih(ids, false); }
   /** Pemain menyerahkan satuan ke jenderal. */
   serahkan(ids: number[]) { this.alih(ids, true); }
   private alih(ids: number[], wakil: boolean) {
-    const s = this.s; for (const i of ids) { const u = s.uMap.get(i); if (!u || u.nat !== s.pemain || !!u.wakil === wakil) continue; this.setel(u, wakil); if (!wakil && u.tugas) u.tugas = undefined; }
+    const s = this.s; for (const i of ids) { const u = s.uMap.get(i); if (!u || u.nat !== s.pemain || !!u.jenderal === wakil) continue; this.setel(u, wakil); if (!wakil && u.tugas) u.tugas = undefined; }
     this.rapikanOp();
   }
   /** satu operasi dipegang satu pihak saja: yang seluruh satuannya berpindah ikut berpindah, selebihnya dilepas dari operasinya */
   private rapikanOp() {
-    const s = this.s; for (const o of [...s.O]) if (o.nat === s.pemain) { const uu = o.unit.map(i => s.uMap.get(i)).filter((u): u is Korps => !!u), w = uu.filter(u => u.wakil).length; if (!uu.length) continue; if (w === uu.length) { o.wakil = true; continue; } if (!w) { o.wakil = undefined; continue; } for (const u of uu) if (!!u.wakil !== !!o.wakil) s.lepasOp(u); }
+    const s = this.s; for (const o of [...s.O]) if (o.nat === s.pemain) { const uu = o.unit.map(i => s.uMap.get(i)).filter((u): u is Korps => !!u), w = uu.filter(u => u.jenderal).length; if (!uu.length) continue; if (w === uu.length) { o.wakil = true; continue; } if (!w) { o.wakil = undefined; continue; } for (const u of uu) if (!!u.jenderal !== !!o.wakil) s.lepasOp(u); }
   }
 
   // ------------------------------------------------------------ jenderal
@@ -69,7 +69,7 @@ export class Komando {
   /** jalur ini melewati komando pemain */ bentrok(p: [number, number][]) { return p.some(q => this.di(q[0], q[1])); }
   /** pemasukan hari ini dibagi menurut jumlah orang, dan latihan jenderal maju sehari */
   harian(n: Negara, orang0: number, industri0: number) {
-    let a = 0, b = 0; for (const u of this.s.U) if (u.nat === n.id) { b += u.men; if (u.wakil) a += u.men; } const r = b ? a / b : 0, k = this.X.kas, dO = Math.max(0, n.orang - orang0) * r, dI = Math.max(0, n.industri - industri0) * r; n.orang -= dO; n.industri -= dI; k.orang = Math.min(1.6e6, k.orang + dO); k.industri = Math.min(600, k.industri + dI);
+    let a = 0, b = 0; for (const u of this.s.U) if (u.nat === n.id) { b += u.men; if (u.jenderal) a += u.men; } const r = b ? a / b : 0, k = this.X.kas, dO = Math.max(0, n.orang - orang0) * r, dI = Math.max(0, n.industri - industri0) * r; n.orang -= dO; n.industri -= dI; k.orang = Math.min(1.6e6, k.orang + dO); k.industri = Math.min(600, k.industri + dI);
     const q = k.antre[0]; if (q && --q.sisa <= 0) { k.antre.shift(); this.s.lahirkan(n, q.tipe, s => !this.peta[s]); }
   }
   /** Yang sedang dan segera dikerjakan jenderal di luar komando, untuk panah tenang di peta: yang berjalan dulu, lalu yang mulai dalam `dekat` hari. */
@@ -87,7 +87,7 @@ function sisaJalur(o: Operasi): [number, number][] { let d = o.maju, i = 1; for 
 /** Pemain memilih komando, atau null untuk memegang semuanya. Aman dipanggil kapan saja di tengah perang. */
 export function pimpin(s: Sim, id: string | null): Komando | null {
   const n = s.N[s.pemain]; if (!n) return null;
-  if (id === null || !daftarKomando(NEGARA[n.id].kode).some(k => k.id === id)) { const k = s.komando; if (k) { n.orang += k.X.kas.orang; n.industri += k.X.kas.industri; n.antre.push(...k.X.kas.antre); s.komando = null; for (const u of s.U) if (u.wakil) u.wakil = undefined; for (const o of s.O) if (o.wakil) o.wakil = undefined; } return null; }
+  if (id === null || !daftarKomando(NEGARA[n.id].kode).some(k => k.id === id)) { const k = s.komando; if (k) { n.orang += k.X.kas.orang; n.industri += k.X.kas.industri; n.antre.push(...k.X.kas.antre); s.komando = null; for (const u of s.U) if (u.jenderal) u.jenderal = undefined; for (const o of s.O) if (o.wakil) o.wakil = undefined; } return null; }
   const kas = s.komando?.X.kas ?? { orang: 0, industri: 0, udara: 0, antre: [], ulang: null }; const k = s.komando = new Komando(s, { id, kas }); k.bagi();
-  if (!kas.orang && !kas.industri) { let a = 0, b = 0; for (const u of s.U) if (u.nat === n.id) { b += u.men; if (u.wakil) a += u.men; } const r = b ? a / b : 0; kas.orang = n.orang * r; kas.industri = n.industri * r; n.orang -= kas.orang; n.industri -= kas.industri; } return k;
+  if (!kas.orang && !kas.industri) { let a = 0, b = 0; for (const u of s.U) if (u.nat === n.id) { b += u.men; if (u.jenderal) a += u.men; } const r = b ? a / b : 0; kas.orang = n.orang * r; kas.industri = n.industri * r; n.orang -= kas.orang; n.industri -= kas.industri; } return k;
 }
