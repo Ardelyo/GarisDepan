@@ -16,7 +16,7 @@ export interface Cara { tahan: boolean; kelompok: Korps[] | null; /** toleransi 
 
 /** Jarak antar-titik paling jauh satu sel (10 km): keputusan "di mana garis ditembus" dan "lewat laut" dibaca per titik. */
 export const LANGKAH = 10;
-/** laut yang lebih sempit dari ini cukup disusuri tepinya */
+/** laut yang lebih sempit dari ini disusuri tepinya bila kedua sisinya tersambung lewat darat; bila tidak, itu selat dan butuh kapal */
 const SELAT = 4;
 
 export function padatkan(p: P2[], maks = LANGKAH): P2[] {
@@ -34,15 +34,15 @@ export const kotaDekat = (s: Sim, x: number, y: number, r = 110) => { let n = ''
 
 /** Goresan yang hanya memotong teluk kecil disusurkan ke tepi: operasi darat akan macet di satu sel air, sedangkan armada tidak dipanggil untuk selebar itu. */
 function susurTepi(s: Sim, p: P2[]): P2[] {
-  const o = p.map(q => [q[0], q[1]] as P2);
+  const o: P2[] = [];
   for (let i = 0; i < p.length; i++) {
-    if (darat(s, p[i])) continue; let e = i; while (e + 1 < p.length && !darat(s, p[e + 1])) e++;
-    if (i > 0 && e < p.length - 1 && e - i + 1 < SELAT) for (let k = i; k <= e; k++) { const c = daratDekat(s, p[k], 4); if (c >= 0) o[k] = tengah(s, c); }
-    i = e;
+    if (darat(s, p[i])) { o.push(p[i]); continue; } let e = i; while (e + 1 < p.length && !darat(s, p[e + 1])) e++;
+    if (i === 0 && e < p.length - 1 && e + 1 < SELAT) { i = e; continue; } // jari menyentuh air sedikit di awal: mulai dari pantainya
+    const jalan = i > 0 && e < p.length - 1 && e - i + 1 < SELAT ? s.susurDarat(s.sel(p[i - 1][0], p[i - 1][1]), s.sel(p[e + 1][0], p[e + 1][1])) : null;
+    if (jalan) for (const c of jalan) o.push(tengah(s, c)); else for (let k = i; k <= e; k++) o.push(p[k]); i = e;
   }
   return padatkan(o);
 }
-function daratDekat(s: Sim, q: P2, r: number) { const g = s.D.gw, c = s.sel(q[0], q[1]); let b = -1, bd = 1e9; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const j = c + y * g + x, d = x * x + y * y; if (d < bd && s.D.walk[j]) { bd = d; b = j; } } return b; }
 
 /** Garis bertahan harus berada di wilayah kawan. Tepi yang sedikit lewat ditarik pulang; yang digores di tanah lawan ditolak. */
 function garisTahan(s: Sim, p: P2[], n: number): P2[] | null {
@@ -72,7 +72,8 @@ export function artikan(s: Sim, g: P2[], cara: Cara): Arti {
   if (i0 === 0) { const c = s.selKawan(p[0][0], p[0][1], n, 24); if (c < 0) return hasil({ sebab: 'Mulai panah dari garismu' }); const sambung = padatkan([tengah(s, c), p[0]]); p = [...sambung.slice(0, -1), ...p]; i0 = Math.max(1, p.findIndex(lawanDi)); }
   // negara netral yang benar-benar dilintasi (bukan terserempet) akan menghentikan operasi tanpa penjelasan, jadi tolak di sini
   let beruntun = 0; for (const q of p) { const o = s.milikDi(q[0], q[1]); beruntun = darat(s, q) && o > 0 && !s.kawan(o, n) && !s.musuh(o, n) ? beruntun + 1 : 0; if (beruntun >= 3) return hasil({ p, sebab: `Jalurnya melintasi ${NEGARA[o].nama} yang netral` }); }
-  let air = 0, laut = false; for (let i = 0; i < i0; i++) { air = darat(s, p[i]) ? 0 : air + 1; if (air >= SELAT) laut = true; }
+  // air yang tersisa setelah susurTepi memang harus diseberangi, selebar apa pun
+  const laut = p.slice(0, i0).some(q => !darat(s, q));
   // kekuatan lawan di sekitar 60 km pertama setelah garis, dengan bobot yang memudar halus: tidak berubah banyak bila goresan bergeser sedikit
   const i1 = Math.min(p.length - 1, i0 + 6), masuk = p.slice(i0, i1 + 1); let lawan = 0, th = 0;
   for (const q of s.U) if (s.musuh(q.nat, n)) { let d = 1e18; for (const z of masuk) d = Math.min(d, (q.x - z[0]) ** 2 + (q.y - z[1]) ** 2); const w = 1 - d / (120 * 120); if (w > 0) lawan += s.daya(q) * (1 + .4 * q.parit) * w; }

@@ -38,11 +38,11 @@ export class Kisi {
   cari(ax: number, ay: number, bx: number, by: number, boleh: (sel: number) => boolean, bolehLaut: boolean, maks = 60000): { p: [number, number][]; laut: boolean } | null {
     const s = this.idx(ax, ay), t = this.idx(bx, by), w = this.w, st = ++this.stempel, { g, dari, cap, T } = this;
     T.n = 0; g[s] = 0; dari[s] = -1; cap[s] = st; T.push(s, 0);
-    const tx = t % w, ty = (t / w) | 0; let n = 0;
+    const tx = t % w, ty = (t / w) | 0, H = bolehLaut ? .5 : .3; let n = 0; // sel laut berongkos .55, jadi arah boleh lebih dipercaya
     while (T.n) {
       const c = T.pop(); if (c === t) break; if (++n > maks) return null;
       const cx = c % w, cy = (c / w) | 0;
-      if (T.kunci > g[c] + .3 * Math.hypot(cx - tx, cy - ty) + 1e-3) continue;
+      if (T.kunci > g[c] + H * Math.hypot(cx - tx, cy - ty) + 1e-3) continue;
       const cl = this.darat[c];
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dy) continue; const X = cx + dx, Y = cy + dy; if (X < 1 || Y < 1 || X >= w - 1 || Y >= this.h - 1) continue;
@@ -51,7 +51,7 @@ export class Kisi {
         else if (bolehLaut && this.laut[j]) b = .55 + (cl && c !== s ? 9 : 0);
         else continue;
         const ng = g[c] + b * (dx && dy ? 1.414 : 1);
-        if (cap[j] !== st || ng < g[j] - 1e-6) { cap[j] = st; g[j] = ng; dari[j] = c; T.push(j, ng + .3 * Math.hypot(X - tx, Y - ty)); }
+        if (cap[j] !== st || ng < g[j] - 1e-6) { cap[j] = st; g[j] = ng; dari[j] = c; T.push(j, ng + H * Math.hypot(X - tx, Y - ty)); }
       }
     }
     if (cap[t] !== st) return null;

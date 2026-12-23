@@ -51,6 +51,9 @@ export class Gelombang {
         if (z === this.k) this.k++;
       } else if (D.walk[i]) { M.utuh[i] = Math.min(M.utuh[i], Math.max(.03, (j - kini) / L)); M.tandaiY((i / D.gw) | 0); }
     }
-    return this.k >= urut.length;
+    if (this.k < urut.length) return false;
+    // jaring pengaman: sel yang sempat jatuh ke negara ini sesudah jarak dihitung ikut disapu, bukan tertinggal sebagai bolong
+    let ada = false; for (let i = 0; i < D.n; i++) if (M.milik[i] === nat && D.walk[i]) { let a = this.cadangan; for (const d of M.d8) { const j = i + d; if (D.walk[j] && M.milik[j] !== nat) { a = M.milik[j]; break; } } this.akar[i] = a; jarak[i] = Math.ceil(kini + L); urut.push(i); ada = true; }
+    return !ada;
   }
 }

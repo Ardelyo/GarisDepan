@@ -56,7 +56,8 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
     laju[i] = Math.max(.1, v);
     tahan[i] = 1 + .95 * Math.min(1, g * 1.2) + .28 * h + .42 * Math.min(1, s * 1.3) + (kotaDi[i] ? .8 : 0) + (L.jenis[i] === 2 ? 1 : 0);
     const a = noise(x / 5.2, y / 5.2), b = noise(x / 2.1 + 40, y / 2.1), c = noise(x / 13 + 9, y / 13 + 70);
-    riak[i] = Math.max(.35, .42 + (a * .5 + b * .28 + c * .42) * .98);
+    // rata-ratanya tetap 1; kontrasnya dibuat tinggi supaya garis tidak maju serempak lurus mengikuti baris petak
+    riak[i] = Math.max(.3, 1 + (a * .5 + b * .28 + c * .42 - .6) * 1.6);
   }
   // bayangan pantai
   const by: number[] = [], bs: number[] = [];
