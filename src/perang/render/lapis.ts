@@ -9,37 +9,77 @@ import type { Tema } from './peta';
 
 type P2 = [number, number];
 export interface Sketsa { p: P2[]; jenis: 'serang' | 'tahan' | 'gerak'; warna: string; teks: string; nada: string }
-interface Angka { x: number; y: number; kx: number; ky: number; pts: Float32Array; n: number; kiri: number; kanan: number; vl: number; vr: number; hidup: number; ada: boolean; kA: number; kB: number; aNat: number; bNat: number; L: number }
+/** Tempat satu label di sepanjang garis: s = pecahan panjang, m = pengali jarak dari garis, sisi = +1/-1. Tujuan (T) dinilai sesekali, nilai tampil menyusul tiap bingkai. */
+interface Tempat { s: number; m: number; a: number; sisi: number; sT: number; mT: number; aT: number; sisiT: number; cek: number; balik: boolean; baru: boolean }
+interface Angka { kx: number; ky: number; /** garis yang tampil, dan garis terbaru yang sedang dikejar */ pts: Float32Array; tuju: Float32Array; n: number; kiri: number; kanan: number; vl: number; vr: number; hidup: number; ada: boolean; pergi: boolean; kA: number; kB: number; aNat: number; bNat: number; ta: Tempat; tb: Tempat }
+/** Busur landai (parabola) yang menampung satu teks: titik = M + u*a + n*(c0 + c1*a + c2*a^2 + geser) */
+interface Busur { mx: number; my: number; ux: number; uy: number; nx: number; ny: number; c0: number; c1: number; c2: number; geser: number; lipat: number }
+interface PanahTampil { id: number; nat: number; sumber: P2[]; p: Float32Array; kum: Float32Array; n: number; LK: number; len: number; m: number; lahir: number; a: number; jml: number; mandek: boolean; laut: boolean; milik: boolean; w: number; ada: boolean; t: Tempat }
+interface Pos { x: number; y: number; a: number; hidup: boolean; /** seberapa tampak (0 = sembunyi) */ v: number; /** geseran hiasan supaya pion tidak bertumpuk, km: tujuan dan yang tampil */ tx: number; ty: number; ox: number; oy: number }
+const tempatBaru = (sisi: number, s = .5): Tempat => ({ s, m: 1, a: 0, sisi, sT: s, mT: 1, aT: 1, sisiT: sisi, cek: 0, balik: false, baru: true });
+/** Warna panah operasi: milik sendiri, sekutu, musuh. Sengaja lepas dari aksen negara, karena aksen Jerman sama dengan warna garis depan. */
+export const WARNA_OPERASI = { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf3757' };
 export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].blok; if (NEGARA[n].kode === 'SU') return 'kotak'; return b === 'poros' ? 'belah' : 'bulat'; };
 const rapi = (n: number) => Math.round(n).toLocaleString('id-ID');
 
 export class Lapis {
   c: CanvasRenderingContext2D; atlas = new AtlasPion(); efek = new Efek();
-  private pos = new Map<number, { x: number; y: number; a: number; hidup: boolean }>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
-  private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: { n: number; x: number; y: number; r: number }[] = []; private aNama = 9;
-  private lahirPanah = new Map<number, number>(); private dekatFront = new Map<number, number>();
+  private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
+  private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: { n: number; x: number; y: number; r: number; tx: number; ty: number; tr: number }[] = []; private aNama = 9;
+  private panahT = new Map<number, PanahTampil>(); private dekatFront = new Map<number, number>();
   pilih: number[] = []; operasi = 0; sketsa: Sketsa | null = null; semuaPion = false; hantu: P2[] | null = null; bidik: { x: number; y: number; r: number } | null = null; tema: Tema = 0; t = 0;
-  private kotakNama: [number, number, number, number][] = [];
+  private kotakNama: [number, number, number, number][] = []; /** pusat pion di layar pada bingkai ini, dan lingkaran-lingkaran label yang sudah ditempatkan */ private pusatPion: number[] = []; private terisi: { q: Tempat; p: number[]; r: number; t: number }[] = [];
+  private kepala = new Int32Array(1024); private urutan = new Int32Array(0);
   constructor(public cv: HTMLCanvasElement, private K: Kamera) { this.c = cv.getContext('2d')!; }
   /** diameter pion dalam piksel CSS pada zoom sekarang */
   get D() { return Math.max(7, Math.min(44, this.K.z * 26 + 2)); }
-  posisi(u: Korps): P2 { const p = this.pos.get(u.id); return p ? [p.x, p.y] : [u.x, u.y]; }
-  reset() { this.pos.clear(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.lahirPanah.clear(); this.efek = new Efek(); }
+  posisi(u: Korps): P2 { const p = this.pos.get(u.id); return p ? [p.x + p.ox, p.y + p.oy] : [u.x, u.y]; }
+  reset() { this.pos.clear(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); }
 
   gambar(s: Sim | null, dt: number, dpr: number) {
     const { c, K, cv } = this, W = K.W, H = K.H; this.t += dt; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (!s) return;
-    this.halusPosisi(s, dt); this.efek.langkah(dt); const D = this.D;
+    const D = this.D; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
     this.kotakNama = []; this.namaNegara(s, dt); this.kota(s, W, H);
-    this.operasiSemua(s, D);
+    this.operasiSemua(s, dt, D);
     if (this.hantu) this.panah(this.hantu, D * .4, '#ffffff', 1, .5 + .25 * Math.sin(this.t * 4), (this.t * .55) % 1.25);
-    this.pion(s, W, H, D, dpr, dt); this.angkaFront(s, dt, D);
+    this.pion(s, W, H, D, dt); this.labelPanah(dt, D); this.angkaFront(s, dt, D);
     this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, D);
     if (this.sketsa) this.lukisSketsa(this.sketsa, D); if (this.bidik) this.reticle(this.bidik);
   }
-  private halusPosisi(s: Sim, dt: number) {
+  private halusPosisi(s: Sim, dt: number, D: number) {
     const k = 1 - Math.exp(-dt * 7); for (const p of this.pos.values()) p.hidup = false;
-    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); }
-    for (const [i, p] of this.pos) if (!p.hidup) this.pos.delete(i);
+    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true, v: 0, tx: 0, ty: 0, ox: 0, oy: 0 }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); p.v = this.tampak(s, u, D); }
+    for (const [i, p] of this.pos) if (!p.hidup) this.pos.delete(i); this.renggang(s, dt, D);
+  }
+  /**
+   * Pion yang berdesakan saling menggeser di layar sampai berjarak ~.95D. Murni tampilan: posisi simulasi tidak berubah.
+   * Tujuan geseran diteruskan dari bingkai ke bingkai lalu diredam, jadi pion mengalir, tidak bergetar. Tetangga dicari lewat tabel hash.
+   */
+  private renggang(s: Sim, dt: number, D: number) {
+    const { K, kepala } = this, J = .95 * D / K.z, maks = .8 * D / K.z, L: Pos[] = [], id: Korps[] = [], bw = K.W / 2 / K.z + J * 2, bh = K.H / 2 / K.z + J * 2;
+    for (const u of s.U) { const p = this.pos.get(u.id)!; if (p.v > 0 && u.keadaan !== 'laut' && Math.abs(p.x - K.x) < bw && Math.abs(p.y - K.y) < bh) { L.push(p); id.push(u); } else { p.tx *= .9; p.ty *= .9; } }
+    const n = L.length; if (this.urutan.length < n) this.urutan = new Int32Array(n + 64); const urut = this.urutan, X = new Float32Array(n), Y = new Float32Array(n); for (let i = 0; i < n; i++) { X[i] = L[i].x + L[i].tx * .97; Y[i] = L[i].y + L[i].ty * .97; }
+    const kc = (cx: number, cy: number) => (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663)) & 1023;
+    for (let it = 0; it < 3; it++) {
+      kepala.fill(-1); for (let i = 0; i < n; i++) { const h = kc(Math.floor(X[i] / J), Math.floor(Y[i] / J)); urut[i] = kepala[h]; kepala[h] = i; }
+      for (let i = 0; i < n; i++) {
+        const cx = Math.floor(X[i] / J), cy = Math.floor(Y[i] / J);
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let j = kepala[kc(cx + a, cy + b)]; j >= 0; j = urut[j]) {
+          if (j <= i) continue; let dx = X[j] - X[i], dy = Y[j] - Y[i], d = Math.hypot(dx, dy); if (d >= J) continue;
+          if (d < J * .02) { const g = (id[i].id * 7 + id[j].id * 13) % 6.283; dx = Math.cos(g); dy = Math.sin(g); d = 1; const q = J * .22; X[i] -= dx * q; Y[i] -= dy * q; X[j] += dx * q; Y[j] += dy * q; continue; } // tepat bertumpuk: arah tetap per pasangan
+          const q = (J - d) * .42 / d; X[i] -= dx * q; Y[i] -= dy * q; X[j] += dx * q; Y[j] += dy * q;
+        }
+      }
+      for (let i = 0; i < n; i++) { const dx = X[i] - L[i].x, dy = Y[i] - L[i].y, d = Math.hypot(dx, dy); if (d > maks) { X[i] = L[i].x + dx * maks / d; Y[i] = L[i].y + dy * maks / d; } }
+    }
+    const k = 1 - Math.exp(-dt * 6);
+    for (let i = 0; i < n; i++) {
+      const p = L[i], u = id[i]; let tx = X[i] - p.x, ty = Y[i] - p.y; const sah = (a: number, b: number) => { const c = s.sel(p.x + a, p.y + b); return s.D.walk[c] === 1 && s.kawan(u.nat, s.M.milik[c]); };
+      // hiasan tidak boleh memindahkan pion ke tanah lawan atau ke laut
+      if (tx * tx + ty * ty > 1 && !sah(tx, ty) && sah(0, 0)) { if (sah(p.tx, p.ty)) { tx = p.tx; ty = p.ty; } else { let q = 3; while (q-- && !sah(tx, ty)) { tx *= .5; ty *= .5; } if (!sah(tx, ty)) tx = ty = 0; } }
+      p.tx = tx; p.ty = ty;
+    }
+    for (const p of this.pos.values()) { p.ox += (p.tx - p.ox) * k; p.oy += (p.ty - p.oy) * k; }
   }
   catatHilang(u: Korps) { const p = this.pos.get(u.id); this.hilang.push({ x: p?.x ?? u.x, y: p?.y ?? u.y, t: 0, u: { ...u } }); }
 
@@ -60,7 +100,8 @@ export class Lapis {
   private namaNegara(s: Sim, dt: number) {
     const { c, K } = this; this.aNama += dt; if (this.aNama > 3.5) { this.aNama = 0; this.hitungNama(s); } const a = Math.max(0, Math.min(1, (.62 - K.z) / .16)); if (a <= 0) return;
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (const q of this.nama) {
+    const kn = 1 - Math.exp(-dt * 1.4); for (const q of this.nama) {
+      q.x += (q.tx - q.x) * kn; q.y += (q.ty - q.y) * kn; q.r += (q.tr - q.r) * kn;
       const r = q.r * K.z; const t = NEGARA[q.n].nama; const fs = Math.min(38, r * 2.1 / Math.max(4, t.length) * 1.9); if (fs < 9.5) continue; const [x, y] = K.kePx(q.x, q.y); c.globalAlpha = a * .8; c.font = `800 ${fs}px Rokkitt`; const w = c.measureText(t).width * 1.1; if (a > .3) this.kotakNama.push([x - w / 2, y - fs * .5, x + w / 2, y + fs * .5]); c.letterSpacing = `${fs * .06}px`; c.lineWidth = fs * .16; c.lineJoin = 'round'; c.strokeStyle = this.tema === 1 ? 'rgba(250,247,238,.5)' : 'rgba(8,14,15,.45)'; c.strokeText(t, x, y); c.fillStyle = this.tema === 1 ? 'rgba(38,34,28,.82)' : 'rgba(236,240,236,.86)'; c.fillText(t, x, y);
     }
     c.letterSpacing = '0px'; c.globalAlpha = 1;
@@ -71,89 +112,139 @@ export class Lapis {
     const o = (j: number) => L[j] ? m[W[j]] : 0;
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const j = y * w + x, q = o(j); if (!q) continue; d[j] = 1 + Math.min(o(j - 1) === q ? d[j - 1] : 0, o(j - w) === q ? d[j - w] : 0, o(j - w - 1) === q ? d[j - w - 1] + .4 : 0, o(j - w + 1) === q ? d[j - w + 1] + .4 : 0); }
     for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) { const j = y * w + x, q = o(j); if (!q) continue; d[j] = Math.min(d[j], 1 + Math.min(o(j + 1) === q ? d[j + 1] : 0, o(j + w) === q ? d[j + w] : 0, o(j + w + 1) === q ? d[j + w + 1] + .4 : 0, o(j + w - 1) === q ? d[j + w - 1] + .4 : 0)); const v = Math.min(d[j], 20) - (s.N[q].ibu >= 0 ? Math.hypot(x * 20 - s.D.kota[s.N[q].ibu].x, y * 20 - s.D.kota[s.N[q].ibu].y) / 140 : 0); if (bi[q] < 0 || v > b[q]) { b[q] = v; bi[q] = j; } }
-    this.nama = s.N.filter(n => n.hidup && bi[n.id] >= 0).map(n => { const j = bi[n.id], l = this.nama.find(q => q.n === n.id), x = (j % w + .5) * 20, y = (((j / w) | 0) + .5) * 20; const jauh = l && Math.hypot(l.x - x, l.y - y) < 160; return { n: n.id, x: jauh ? l.x : x, y: jauh ? l.y : y, r: Math.min(20, d[j]) * 20 * 1.5 }; });
+    this.nama = s.N.filter(n => n.hidup && bi[n.id] >= 0).map(n => { const j = bi[n.id], l = this.nama.find(q => q.n === n.id), x = (j % w + .5) * 20, y = (((j / w) | 0) + .5) * 20; const jauh = l && Math.hypot(l.tx - x, l.ty - y) < 160; const r = Math.min(20, d[j]) * 20 * 1.5; return l ? { ...l, tx: jauh ? l.tx : x, ty: jauh ? l.ty : y, tr: r } : { n: n.id, x, y, r, tx: x, ty: y, tr: r }; });
   }
 
   // ------------------------------------------------------------ panah
-  private operasiSemua(s: Sim, D: number) {
+  /** jalur operasi dihaluskan sekali (Chaikin) dan disimpan, jadi bentuk panah tetap; hanya pangkalnya yang menyusut */
+  private rakitPanah(o: Operasi, v: PanahTampil) {
+    let q: P2[] = o.p; for (let k = 0; k < 3 && q.length > 2; k++) { const b: P2[] = [q[0]]; for (let i = 0; i < q.length - 1; i++) { const [x0, y0] = q[i], [x1, y1] = q[i + 1]; if (i) b.push([x0 * .75 + x1 * .25, y0 * .75 + y1 * .25]); if (i < q.length - 2) b.push([x0 * .25 + x1 * .75, y0 * .25 + y1 * .75]); } b.push(q[q.length - 1]); q = b; }
+    const n = q.length, p = new Float32Array(n * 2), kum = new Float32Array(n); for (let i = 0; i < n; i++) { p[i * 2] = q[i][0]; p[i * 2 + 1] = q[i][1]; if (i) kum[i] = kum[i - 1] + Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); }
+    v.sumber = o.p; v.p = p; v.kum = kum; v.n = n; v.LK = kum[n - 1]; v.len = o.len; v.m = o.maju;
+  }
+  private operasiSemua(s: Sim, dt: number, D: number) {
+    for (const v of this.panahT.values()) v.ada = false; const k = 1 - Math.exp(-dt * 4);
     for (const o of s.O) {
-      if (o.nat === s.pemain ? false : !s.kawan(o.nat, s.pemain)) continue; const milik = o.nat === s.pemain; if (o.jenis === 'tahan') { if (milik) this.garisTahan(o.p, D); continue; }
-      let l = this.lahirPanah.get(o.id); if (l === undefined) this.lahirPanah.set(o.id, l = this.t); const muncul = Math.min(1, (this.t - l) / .38);
-      const p: P2[] = [[o.ux, o.uy]]; let d = 0; const mulai = o.maju; for (let i = 0; i < o.p.length; i++) { if (i) d += Math.hypot(o.p[i][0] - o.p[i - 1][0], o.p[i][1] - o.p[i - 1][1]); if (d > mulai + 18) p.push(o.p[i]); } if (p.length < 2) p.push(o.p[o.p.length - 1]);
-      const dipilih = this.operasi === o.id; const w = Math.max(5, Math.min(19, D * (.16 + .035 * Math.min(12, o.unit.length)))) * (milik ? 1 : .55);
-      if (o.status === 'laut' || o.jenis === 'darat') { this.busurLaut(o, s); continue; }
-      this.panah(p, w, NEGARA[o.nat].aksen, muncul, (milik ? .9 : .4) * (o.status === 'mandek' ? .45 : 1), -1, dipilih);
-      if (milik && D > 11) this.teksJalur(p, `${o.unit.length} korps`, w, NEGARA[o.nat].aksen, muncul);
+      const milik = o.nat === s.pemain; if (!milik && !s.kawan(o.nat, s.pemain)) continue; if (o.jenis === 'tahan') { if (milik) this.garisTahan(o.p, D); continue; }
+      let v = this.panahT.get(o.id); if (!v) { v = { id: o.id, nat: o.nat, lahir: this.t, a: 1, ada: true, t: tempatBaru(1, .45), w: 0 } as PanahTampil; this.rakitPanah(o, v); this.panahT.set(o.id, v); } else if (v.sumber !== o.p) this.rakitPanah(o, v);
+      v.ada = true; v.milik = milik; v.jml = o.unit.length; v.mandek = o.status === 'mandek'; v.laut = o.status === 'laut' || o.jenis === 'darat';
+      v.m += (o.maju - v.m) * k; // simulasi maju per 6 km; pangkal panah meluncur menyusulnya
+      if (v.laut) this.busurLaut(o, milik);
     }
-    for (const i of this.lahirPanah.keys()) if (!s.O.some(o => o.id === i)) this.lahirPanah.delete(i);
+    for (const [i, v] of this.panahT) {
+      const tuju = v.ada ? (v.mandek ? .45 : 1) : 0; v.a += Math.max(-dt * 2.5, Math.min(dt * 2.5, tuju - v.a)); if (!v.ada && v.a <= .01) { this.panahT.delete(i); continue; } if (v.laut) continue;
+      const w = Math.max(5, Math.min(19, D * (.16 + .035 * Math.min(12, v.jml)))) * (v.milik ? 1 : .55); v.w = v.w ? v.w + (w - v.w) * k : w;
+      this.panah(this.sisaPanah(v, D * .22 / this.K.z), v.w, v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, Math.min(1, (this.t - v.lahir) / .38), v.a * (v.milik ? .95 : .55), -1, this.operasi === v.id);
+    }
+  }
+  /** sisa jalur di depan pangkal; mulai sedikit di depan garis supaya tidak menempel padanya */
+  private sisaPanah(v: PanahTampil, sela: number): P2[] {
+    const d = Math.min(v.LK - 1, v.m / Math.max(1, v.len) * v.LK + sela), { p, kum, n } = v; let i = 1; while (i < n - 1 && kum[i] < d) i++; const t = Math.max(0, Math.min(1, (d - kum[i - 1]) / Math.max(1e-6, kum[i] - kum[i - 1])));
+    const q: P2[] = [[p[i * 2 - 2] + (p[i * 2] - p[i * 2 - 2]) * t, p[i * 2 - 1] + (p[i * 2 + 1] - p[i * 2 - 1]) * t]]; for (; i < n; i++) q.push([p[i * 2], p[i * 2 + 1]]); return q;
   }
   /** pita meruncing dengan kepala, seperti panah tentara di video B */
   panah(km: P2[], w: number, warna: string, maju: number, alfa: number, jalan = -1, tebal = false) {
-    const { c, K } = this; const q = km.map(p => K.kePx(p[0], p[1])); let L = 0; const s = [0]; for (let i = 1; i < q.length; i++) { L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); s.push(L); } if (L < 6) return; const E = L * Math.min(1, maju), kep = Math.min(w * 2.5, E * .62), n = Math.max(6, Math.min(40, Math.round(E / 9)));
+    const { c, K } = this; const q = km.map(p => K.kePx(p[0], p[1])); let L = 0; const s = [0]; for (let i = 1; i < q.length; i++) { L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); s.push(L); } if (L < 6) return; const E = L * Math.min(1, maju), kep = Math.min(w * 2.5, E * .62), n = Math.max(6, Math.min(72, Math.round(E / 9)));
     const at = (d: number): [number, number, number, number] => { let i = 1; while (i < s.length - 1 && s[i] < d) i++; const t = (d - s[i - 1]) / Math.max(1e-6, s[i] - s[i - 1]), dx = q[i][0] - q[i - 1][0], dy = q[i][1] - q[i - 1][1], g = Math.hypot(dx, dy) || 1; return [q[i - 1][0] + dx * t, q[i - 1][1] + dy * t, dx / g, dy / g]; };
     const kr: P2[] = [], kn: P2[] = []; const B = E - kep; for (let i = 0; i <= n; i++) { const d = B * i / n, [x, y] = at(d); const [x0, y0] = at(Math.max(0, d - 14)), [x1, y1] = at(Math.min(E, d + 14)); const g = Math.hypot(x1 - x0, y1 - y0) || 1, dx = (x1 - x0) / g, dy = (y1 - y0) / g, h = w * (.72 - .27 * i / n) ; kr.push([x + dy * h, y - dx * h]); kn.push([x - dy * h, y + dx * h]); }
     const [hx, hy] = at(B), [tx, ty] = at(E); const g = Math.hypot(tx - hx, ty - hy) || 1, ux = (tx - hx) / g, uy = (ty - hy) / g, hw = w * 1.28;
-    const jejak = () => { c.beginPath(); kr.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineTo(hx + uy * hw - ux * w * .3, hy - ux * hw - uy * w * .3); c.lineTo(tx, ty); c.lineTo(hx - uy * hw - ux * w * .3, hy + ux * hw - uy * w * .3); for (let i = kn.length - 1; i >= 0; i--) c.lineTo(kn[i][0], kn[i][1]); c.closePath(); };
-    c.save(); c.globalAlpha = alfa; c.lineJoin = 'round'; jejak(); c.lineWidth = tebal ? 5 : 3; c.strokeStyle = tebal ? 'rgba(255,255,255,.9)' : 'rgba(8,14,15,.5)'; c.stroke(); const gr = c.createLinearGradient(q[0][0], q[0][1], tx, ty); gr.addColorStop(0, warna + (jalan >= 0 ? '00' : '30')); gr.addColorStop(.3, warna + 'd0'); gr.addColorStop(1, warna); c.fillStyle = gr; c.fill();
+    const jejak = () => { c.beginPath(); kr.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.lineTo(hx + uy * hw - ux * w * .3, hy - ux * hw - uy * w * .3); c.lineTo(tx, ty); c.lineTo(hx - uy * hw - ux * w * .3, hy + ux * hw - uy * w * .3); for (let i = kn.length - 1; i >= 0; i--) c.lineTo(kn[i][0], kn[i][1]); };
+    // pangkal larut ke tanah: isi dan tepi memakai pudar radial yang sama dan ujung belakangnya tidak ditutup garis
+    const pd = Math.min(E * .45, 22 + w * 2.2), pudar = (rgb: string, a: number, b0 = 0) => { const gr = c.createRadialGradient(q[0][0], q[0][1], w * .3, q[0][0], q[0][1], pd); gr.addColorStop(0, `rgba(${rgb},${b0})`); gr.addColorStop(.45, `rgba(${rgb},${a * .62})`); gr.addColorStop(1, `rgba(${rgb},${a})`); return gr; };
+    c.save(); c.globalAlpha = alfa; c.lineJoin = 'round'; jejak(); c.lineWidth = tebal ? 5 : 2.6; c.strokeStyle = tebal ? pudar('255,255,255', .92) : pudar('7,13,14', this.tema === 1 ? .38 : .6); c.stroke(); c.fillStyle = pudar(rgbDari(warna), 1); c.fill();
     if (jalan >= 0) { const [x, y] = at(E * Math.min(1, jalan)); c.globalAlpha = Math.min(1, (1.25 - jalan) * 4); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); c.strokeStyle = 'rgba(8,14,15,.5)'; c.stroke(); }
     c.restore();
   }
-  private teksJalur(km: P2[], t: string, w: number, warna: string, a: number) {
-    const { c, K } = this, q = km.map(p => K.kePx(p[0], p[1])); let L = 0; for (let i = 1; i < q.length; i++) L += Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]); if (L < 74) return; const pts = new Float32Array(q.length * 2); const balik = q[q.length - 1][0] < q[0][0]; q.forEach((p, i) => { const j = balik ? q.length - 1 - i : i; pts[j * 2] = p[0]; pts[j * 2 + 1] = p[1]; }); c.globalAlpha = a; this.tulisLengkung(pts, q.length, t, 15, w * .75 + 8, warna, 'rgba(8,14,15,.75)', .5); c.globalAlpha = 1;
+  private labelPanah(dt: number, D: number) {
+    this.terisi = this.terisi.filter(q => q.t >= this.t - .12); // label yang tidak lagi digambar melepaskan tempatnya
+    for (const v of this.panahT.values()) if (!v.laut && v.a > .1) { const p: number[] = [], km = this.sisaPanah(v, 0); let sisa = 0; for (let i = 1; i < km.length; i++) { const [x0, y0] = this.K.kePx(km[i - 1][0], km[i - 1][1]), [x1, y1] = this.K.kePx(km[i][0], km[i][1]), L = Math.hypot(x1 - x0, y1 - y0); let d = sisa; for (; d < L && p.length < 240; d += 14) p.push(x0 + (x1 - x0) * d / L, y0 + (y1 - y0) * d / L); sisa = d - L; } this.terisi.push({ q: v.t, p, r: v.w * .7, t: -1 }); } // badan panah ikut menghalangi label
+    if (D <= 11) return;
+    for (const v of this.panahT.values()) {
+      if (!v.milik || v.laut || !v.jml) continue; const km = this.sisaPanah(v, 0), n = km.length, pts = new Float32Array(n * 2); let L = 0; for (let i = 0; i < n; i++) { const [x, y] = this.K.kePx(km[i][0], km[i][1]); pts[i * 2] = x; pts[i * 2 + 1] = y; if (i) L += Math.hypot(x - pts[i * 2 - 2], y - pts[i * 2 - 1]); } if (L < 84) continue;
+      this.label(pts, n, v.t, `${v.jml} korps`, 15, v.w * .72 + 12, campurPutih(v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, .35), 'rgba(7,13,14,.78)', v.a * Math.min(1, (this.t - v.lahir) / .5), 600, dt, true);
+    }
   }
   private garisTahan(p: P2[], D: number) {
     const { c, K } = this, q = p.map(a => K.kePx(a[0], a[1])); c.save(); c.strokeStyle = '#49c2bb'; c.lineWidth = Math.max(2, D * .09); c.globalAlpha = .85; c.lineJoin = c.lineCap = 'round'; c.beginPath(); q.forEach((a, i) => i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1])); c.stroke(); c.lineWidth *= .8; c.beginPath(); let sisa = 0; for (let i = 1; i < q.length; i++) { const dx = q[i][0] - q[i - 1][0], dy = q[i][1] - q[i - 1][1], L = Math.hypot(dx, dy); for (let d = sisa; d < L; d += 11) { const x = q[i - 1][0] + dx / L * d, y = q[i - 1][1] + dy / L * d; c.moveTo(x, y); c.lineTo(x + dy / L * 7, y - dx / L * 7); } sisa = (11 - (L - sisa) % 11) % 11; } c.stroke(); c.restore();
   }
-  private busurLaut(o: Operasi, s: Sim) {
-    const { c, K } = this, q = o.p.map(a => K.kePx(a[0], a[1])); c.save(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.setLineDash([6, 4]); c.lineDashOffset = -this.t * 12; c.beginPath(); q.forEach((a, i) => i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1])); c.stroke(); c.setLineDash([]); const e = q[q.length - 1]; for (let k = 0; k < 2; k++) { const t = (this.t * .5 + k * .5) % 1; c.globalAlpha = (1 - t) * .7; c.beginPath(); c.arc(e[0], e[1], 8 + 46 * t * t, 0, 7); c.stroke(); } c.globalAlpha = 1; c.fillStyle = NEGARA[o.nat].aksen; c.beginPath(); c.arc(e[0], e[1], 4, 0, 7); c.fill(); c.restore(); void s;
+  private busurLaut(o: Operasi, milik: boolean) {
+    const { c, K } = this, q = o.p.map(a => K.kePx(a[0], a[1])); c.save(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.6; c.setLineDash([6, 4]); c.lineDashOffset = -this.t * 12; c.beginPath(); q.forEach((a, i) => i ? c.lineTo(a[0], a[1]) : c.moveTo(a[0], a[1])); c.stroke(); c.setLineDash([]); const e = q[q.length - 1]; for (let k = 0; k < 2; k++) { const t = (this.t * .5 + k * .5) % 1; c.globalAlpha = (1 - t) * .7; c.beginPath(); c.arc(e[0], e[1], 8 + 46 * t * t, 0, 7); c.stroke(); } c.globalAlpha = 1; c.fillStyle = milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan; c.beginPath(); c.arc(e[0], e[1], 4, 0, 7); c.fill(); c.restore();
   }
   private lukisSketsa(k: Sketsa, D: number) {
-    if (k.p.length < 2) return; if (k.jenis === 'tahan') this.garisTahan(k.p, D); else this.panah(k.p, Math.max(6, Math.min(16, D * .36)), k.warna, 1, .95);
+    if (k.p.length < 2) return; if (k.jenis === 'tahan') this.garisTahan(k.p, D); else this.panah(k.p, Math.max(6, Math.min(16, D * .36)), k.warna === '#8f9896' ? k.warna : WARNA_OPERASI.milik, 1, .95); // abu-abu = perintah tidak sah
     const e = this.K.kePx(...k.p[k.p.length - 1]); const { c } = this; c.save(); c.font = '700 17px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = k.teks.split('\n'), w = Math.max(...l.map(t => c.measureText(t).width)) + 20, h = 10 + l.length * 19; let x = Math.min(this.K.W - w / 2 - 8, Math.max(w / 2 + 8, e[0])), y = e[1] - 64 - h / 2; if (y - h / 2 < 60) y = e[1] + 70; c.fillStyle = '#dfe4db'; c.fillRect(x - w / 2, y - h / 2, w, h); c.fillStyle = k.nada; c.fillRect(x - w / 2, y - h / 2, 5, h); l.forEach((t, i) => { c.fillStyle = i ? '#3c4a47' : '#121b1a'; c.font = i ? '500 14px Barlow' : '700 17px "Barlow Condensed"'; c.fillText(t, x + 2, y - h / 2 + 15 + i * 19); }); c.restore();
   }
   private reticle(b: { x: number; y: number; r: number }) { const { c, K } = this, [x, y] = K.kePx(b.x, b.y), r = b.r * K.z; c.save(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([10, 6]); c.lineDashOffset = -this.t * 20; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.setLineDash([]); c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(x + Math.cos(a) * (r - 8), y + Math.sin(a) * (r - 8)); c.lineTo(x + Math.cos(a) * (r + 8), y + Math.sin(a) * (r + 8)); } c.stroke(); c.restore(); }
 
+  // ------------------------------------------------------------ teks melengkung
+  /** Cocokkan parabola landai pada potongan garis selebar teks. Hasilnya tidak pernah melipat, seberapa pun garisnya berliku. */
+  private busur(pts: Float32Array, n: number, S: Float32Array, s: number, tw: number, jarak: number, sisi: number): Busur {
+    const L = S[n - 1], hl = Math.min(L / 2, tw * .62 + 8), pusat = Math.max(hl, Math.min(L - hl, L * s)), N = 11, X = new Float64Array(N), Y = new Float64Array(N); let j = 1, mx = 0, my = 0;
+    for (let i = 0; i < N; i++) { const d = pusat - hl + 2 * hl * i / (N - 1); while (j < n - 1 && S[j] < d) j++; const t = Math.max(0, Math.min(1, (d - S[j - 1]) / Math.max(1e-6, S[j] - S[j - 1]))); X[i] = pts[j * 2 - 2] + (pts[j * 2] - pts[j * 2 - 2]) * t; Y[i] = pts[j * 2 - 1] + (pts[j * 2 + 1] - pts[j * 2 - 1]) * t; mx += X[i] / N; my += Y[i] / N; }
+    // arah: tengah paruh akhir dikurangi tengah paruh awal, lebih tenang daripada dua titik ujung
+    let ux = 0, uy = 0; for (let i = 0; i < 5; i++) { ux += X[N - 1 - i] - X[i]; uy += Y[N - 1 - i] - Y[i]; } const g = Math.hypot(ux, uy) || 1, lipat = Math.max(0, 1 - g / 5 / (hl * 1.2) / .82); ux /= g; uy /= g; const nx = -uy, ny = ux;
+    let s2 = 0, s4 = 0, s1b = 0, s0b = 0, s2b = 0, s3 = 0; const A = new Float64Array(N), B = new Float64Array(N); for (let i = 0; i < N; i++) { const a = (X[i] - mx) * ux + (Y[i] - my) * uy, b = (X[i] - mx) * nx + (Y[i] - my) * ny; A[i] = a; B[i] = b; s2 += a * a; s3 += a * a * a; s4 += a ** 4; s0b += b; s1b += a * b; s2b += a * a * b; }
+    const m2 = s2 / N, den = s4 - N * m2 * m2; let c2 = den > 1e-3 ? (s2b - m2 * s0b - (s2 ? s3 * s1b / s2 : 0)) / den : 0; const mk = .38 / Math.max(20, tw); c2 = mk * Math.tanh(c2 / mk); const c1 = .35 * Math.tanh((s2 ? s1b / s2 : 0) / .35), c0 = s0b / N - c2 * m2;
+    let d = -1e9; const tepi = tw / 2 + 6; for (let i = 0; i < N; i++) if (Math.abs(A[i]) <= tepi) d = Math.max(d, sisi * (B[i] - c0 - c1 * A[i] - c2 * A[i] * A[i])); return { mx, my, ux, uy, nx, ny, c0, c1, c2, geser: sisi * (Math.max(0, d) + jarak), lipat };
+  }
+  /** Seberapa parah teks di busur ini menimpa pion, nama kota, dan label lain. */
+  private tabrak(b: Busur, tw: number, fs: number, D: number, pemilik: Tempat): number {
+    const P = this.pusatPion, r = D * .52 + fs * .42; let v = 0; const n = Math.max(3, Math.min(9, Math.round(tw / fs / .8))), T: number[] = [];
+    for (let i = 0; i < n; i++) { const a = tw * (i / (n - 1) - .5) * .94, h = b.c0 + b.c1 * a + b.c2 * a * a + b.geser; T.push(b.mx + b.ux * a + b.nx * h, b.my + b.uy * a + b.ny * h); }
+    for (let k = 0; k < P.length; k += 2) { if (Math.abs(P[k] - T[0]) > tw + r || Math.abs(P[k + 1] - T[1]) > tw + r) continue; let m = 1e9; for (let i = 0; i < T.length; i += 2) m = Math.min(m, Math.hypot(P[k] - T[i], P[k + 1] - T[i + 1])); if (m < r) v += Math.min(1, (r - m) / r * 2.2); }
+    for (const q of this.kotakNama) { let m = 0; for (let i = 0; i < T.length; i += 2) if (T[i] > q[0] - fs * .4 && T[i] < q[2] + fs * .4 && T[i + 1] > q[1] - fs * .4 && T[i + 1] < q[3] + fs * .4) m++; v += Math.min(1.4, m * .6); }
+    for (const o of this.terisi) { if (o.q === pemilik) continue; let m = 0; for (let i = 0; i < T.length; i += 2) for (let k = 0; k < o.p.length; k += 2) if (Math.hypot(T[i] - o.p[k], T[i + 1] - o.p[k + 1]) < o.r + fs * .5) { m++; break; } v += Math.min(2.4, m); }
+    return v;
+  }
+  /** Pilih tempat yang lapang sesekali, meluncur ke sana, lalu tulis. `bebasSisi`: boleh pindah ke seberang garis (label panah). */
+  private label(pts: Float32Array, n: number, t: Tempat, teks: string, fs: number, jarak: number, warna: string, halo: string, alfa: number, berat: number, dt: number, bebasSisi = false) {
+    const { c, K } = this, S = new Float32Array(n); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < n; i++) { if (i) S[i] = S[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]); x0 = Math.min(x0, pts[i * 2]); x1 = Math.max(x1, pts[i * 2]); y0 = Math.min(y0, pts[i * 2 + 1]); y1 = Math.max(y1, pts[i * 2 + 1]); } if (x1 < -90 || y1 < -90 || x0 > K.W + 90 || y0 > K.H + 90) return;
+    c.font = `${berat} ${fs}px "Barlow Condensed"`; const lebar = [...teks].map(k => c.measureText(k).width + fs * .05), tw = lebar.reduce((a, b) => a + b, 0), D = this.D;
+    if ((t.cek -= dt) <= 0) {
+      t.cek = .35 + Math.random() * .2; const nilai = (s: number, m: number, sisi: number) => { const b = this.busur(pts, n, S, s, tw, jarak * m, sisi), T = this.tabrak(b, tw, fs, D, t); return [T, T + Math.abs(s - .5) * 1.6 + Math.abs(m - 1) * .7 + b.lipat * 5 + Math.max(0, Math.abs(b.geser) - jarak * m) / 30]; };
+      const kini = nilai(t.sT, t.mT, t.sisiT); let bv = kini[1] - (t.baru ? 0 : .7), bT = kini[0]; for (const sisi of bebasSisi ? [t.sisiT, -t.sisiT] : [t.sisiT]) for (const m of bebasSisi ? [1, 1.5] : [1, 1.45, 1.95, .62]) for (const s of [.5, .38, .62, .24, .76]) { const [T, v] = nilai(s, m, sisi); if (v < bv - (sisi !== t.sisiT ? .5 : 0)) { bv = v; bT = T; t.sT = s; t.mT = m; t.sisiT = sisi; } }
+      t.aT = bT < 1.3 ? 1 : bT < 2.6 ? .8 : bT < 3.6 ? .4 : 0; if (t.baru) { t.baru = false; t.s = t.sT; t.m = t.mT; t.sisi = t.sisiT; }
+    }
+    const k = 1 - Math.exp(-dt * 2.2); t.s += (t.sT - t.s) * k; t.m += (t.mT - t.m) * k;
+    // pindah sisi tidak boleh menyapu melintasi panah: pudar dulu, baru muncul di seberang
+    const mau = t.sisi !== t.sisiT ? 0 : t.aT; t.a += Math.max(-dt * 3.2, Math.min(dt * 3.2, mau - t.a)); if (t.sisi !== t.sisiT && t.a <= .02) t.sisi = t.sisiT; if (alfa * t.a < .02) return;
+    const b = this.busur(pts, n, S, t.s, tw, jarak * t.m, t.sisi); const arah = b.ux + b.uy * .35; if (t.balik ? arah > .12 : arah < -.12) t.balik = !t.balik; const e = t.balik ? -1 : 1, isi: number[] = [];
+    const huruf: [string, number, number, number][] = []; let a = -tw / 2, i = 0; for (const h of teks) { const q = (a + lebar[i] / 2) * e, y = b.c0 + b.c1 * q + b.c2 * q * q + b.geser, m = b.c1 + 2 * b.c2 * q, x = b.mx + b.ux * q + b.nx * y, Y = b.my + b.uy * q + b.ny * y; huruf.push([h, x, Y, Math.atan2((b.uy + b.ny * m) * e, (b.ux + b.nx * m) * e)]); isi.push(x, Y); a += lebar[i++]; }
+    const l = this.terisi.find(q => q.q === t && q.t >= 0); if (l) { l.p = isi; l.r = fs * .5; l.t = this.t; } else this.terisi.push({ q: t, p: isi, r: fs * .5, t: this.t });
+    c.globalAlpha = alfa * t.a; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = fs * .2; c.strokeStyle = halo; c.fillStyle = warna;
+    for (const f of [0, 1]) for (const [h, x, y, g] of huruf) { c.save(); c.translate(x, y); c.rotate(g); f ? c.fillText(h, 0, 0) : c.strokeText(h, 0, 0); c.restore(); } c.globalAlpha = 1;
+  }
+
   // ------------------------------------------------------------ angka di sepanjang garis depan (video C)
   private angkaFront(s: Sim, dt: number, D: number) {
-    const { K, c } = this; this.aAngka -= dt; if (s.rantai !== this.rLama && this.aAngka <= 0) { this.aAngka = .3; this.rLama = s.rantai; this.susunAngka(s); }
-    const a = Math.max(0, Math.min(1, (.74 - K.z) / .16)); const h = this.angka.filter(q => q.hidup > .01 || q.ada);
-    for (const q of h) { q.hidup = Math.max(0, Math.min(1, q.hidup + (q.ada ? dt * 2 : -dt * 2))); q.vl += (q.kiri - q.vl) * (1 - Math.exp(-dt * 2.2)); q.vr += (q.kanan - q.vr) * (1 - Math.exp(-dt * 2.2)); }
-    this.angka = h.filter(q => q.hidup > 0 || q.ada); if (a <= 0) return;
+    const { K } = this; this.aAngka -= dt; if (s.rantai !== this.rLama && this.aAngka <= 0) { this.aAngka = .3; this.rLama = s.rantai; this.susunAngka(s); }
+    const a = Math.max(0, Math.min(1, (.74 - K.z) / .16)), kp = 1 - Math.exp(-dt * 2.5), kn = 1 - Math.exp(-dt * 2.2);
+    for (const q of this.angka) { q.hidup = Math.max(0, Math.min(1, q.hidup + (q.ada && !q.pergi ? dt * 2 : -dt * 2))); q.vl += (q.kiri - q.vl) * kn; q.vr += (q.kanan - q.vr) * kn; for (let i = 0; i < q.n * 2; i++) q.pts[i] += (q.tuju[i] - q.pts[i]) * kp; } // tiap bingkai, seirama dengan garisnya
+    this.angka = this.angka.filter(q => q.hidup > 0 || (q.ada && !q.pergi)); if (a <= 0) return;
     for (const q of this.angka) {
-      const pj = q.L * K.z; if (pj < 58) continue; const n = q.n, pts = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const p = K.kePx(q.pts[i * 2], q.pts[i * 2 + 1]); pts[i * 2] = p[0]; pts[i * 2 + 1] = p[1]; }
-      // baca dari atas ke bawah / kiri ke kanan
-      const balik = pts[n * 2 - 2] - pts[0] + (pts[n * 2 - 1] - pts[1]) * .35 < 0; if (balik) { for (let i = 0, j = n - 1; i < j; i++, j--) { const x = pts[i * 2], y = pts[i * 2 + 1]; pts[i * 2] = pts[j * 2]; pts[i * 2 + 1] = pts[j * 2 + 1]; pts[j * 2] = x; pts[j * 2 + 1] = y; } }
-      const fs = Math.max(12.5, Math.min(27, 11 + pj * .028)); const jr = Math.max(fs * .9 + 10, 78 * K.z + fs * .75 + D * .3); c.globalAlpha = a * q.hidup; const sA = balik ? -1 : 1; const tint = (nt: number) => campurPutih(NEGARA[nt].aksen); const gl = this.tema === 1 ? 'rgba(50,36,28,.62)' : 'rgba(6,12,13,.72)';
-      // A di kanan arah rantai = offset positif
-      this.tulisLengkung(pts, n, rapi(q.vl), fs, sA * jr, tint(q.aNat), gl, .5, true); this.tulisLengkung(pts, n, rapi(q.vr), fs, -sA * jr, tint(q.bNat), gl, .5, true); c.globalAlpha = 1;
+      const n = q.n, pts = new Float32Array(n * 2); let pj = 0; for (let i = 0; i < n; i++) { const p = K.kePx(q.pts[i * 2], q.pts[i * 2 + 1]); pts[i * 2] = p[0]; pts[i * 2 + 1] = p[1]; if (i) pj += Math.hypot(p[0] - pts[i * 2 - 2], p[1] - pts[i * 2 - 1]); } const mun = Math.max(0, Math.min(1, (pj - 58) / 24)); if (mun <= 0) continue;
+      const fs = Math.max(12.5, Math.min(27, 11 + pj * .028)), jr = Math.max(fs * .9 + 10, 78 * K.z + fs * .75 + D * .3), gl = this.tema === 1 ? 'rgba(50,36,28,.62)' : 'rgba(6,12,13,.72)';
+      // A di kanan arah rantai = sisi positif
+      this.label(pts, n, q.ta, rapi(q.vl), fs, jr, campurPutih(NEGARA[q.aNat].aksen), gl, a * q.hidup * mun, 700, dt); this.label(pts, n, q.tb, rapi(q.vr), fs, jr, campurPutih(NEGARA[q.bNat].aksen), gl, a * q.hidup * mun, 700, dt);
     }
   }
   private susunAngka(s: Sim) {
-    for (const q of this.angka) q.ada = false; const kl = koalisi(s);
+    const lama = new Map<string, number>(); for (const q of this.angka) { if (q.ada && !q.pergi) { const k = q.kA + '|' + q.kB; lama.set(k, (lama.get(k) ?? 0) + 1); } q.ada = false; } const kl = koalisi(s);
     for (const r of s.rantai) {
-      if (r.panjang < 240) break; const m = Math.max(1, Math.round(r.panjang / 1500)), per = Math.floor((r.n - 1) / m);
+      if (r.panjang < 240) break; const mf = r.panjang / 1500; let m = Math.max(1, Math.round(mf)); { const t = r.n >> 1, q = lama.get(kl[r.a[t]] + '|' + kl[r.b[t]]); if (q && Math.abs(q - mf) < .68) m = q; } const per = Math.floor((r.n - 1) / m); // jumlah label tidak bolak-balik di ambang panjang
+      const h = halus(r.p, r.n, 16, 3);
       for (let k = 0; k < m; k++) {
         const i0 = k * per, i1 = k === m - 1 ? r.n - 1 : i0 + per; const ce = (i0 + i1) >> 1, hw = Math.min(42, (i1 - i0) >> 1); const a = Math.max(0, ce - hw), b = Math.min(r.n - 1, ce + hw); const kA = kl[r.a[ce]], kB = kl[r.b[ce]];
-        const h = halus(r.p, r.n, 16, 3); const N = 17, pts = new Float32Array(N * 2); let L = 0; for (let i = 0; i < N; i++) { const j = Math.round(a + (b - a) * i / (N - 1)); pts[i * 2] = h[j * 2]; pts[i * 2 + 1] = h[j * 2 + 1]; if (i) L += Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]); }
-        const cx = pts[16], cy = pts[17]; let ki = 0, ka = 0; const wA = new Map<number, number>(), wB = new Map<number, number>();
+        const N = 25, pts = new Float32Array(N * 2); for (let i = 0; i < N; i++) { const f = a + (b - a) * i / (N - 1), j = Math.min(r.n - 2, Math.floor(f)), t = f - j; pts[i * 2] = h[j * 2] + (h[j * 2 + 2] - h[j * 2]) * t; pts[i * 2 + 1] = h[j * 2 + 1] + (h[j * 2 + 3] - h[j * 2 + 1]) * t; }
+        const cx = pts[N - 1], cy = pts[N]; let ki = 0, ka = 0; const wA = new Map<number, number>(), wB = new Map<number, number>();
         for (const u of s.U) { let d = 1e9; for (let i = 0; i < N; i += 2) { const j = Math.round(i0 + (i1 - i0) * i / (N - 1)); d = Math.min(d, (u.x - h[j * 2]) ** 2 + (u.y - h[j * 2 + 1]) ** 2); } if (d > 230 * 230) continue; if (kl[u.nat] === kA) { ki += u.men; wA.set(u.nat, (wA.get(u.nat) ?? 0) + u.men); } else if (kl[u.nat] === kB) { ka += u.men; wB.set(u.nat, (wB.get(u.nat) ?? 0) + u.men); } }
         const top = (m: Map<number, number>, d: number) => [...m].sort((x, y) => y[1] - x[1])[0]?.[0] ?? d;
-        let q = this.angka.filter(z => !z.ada && z.kA === kA && z.kB === kB).sort((x, y) => Math.hypot(x.kx - cx, x.ky - cy) - Math.hypot(y.kx - cx, y.ky - cy))[0]; if (q && Math.hypot(q.kx - cx, q.ky - cy) > 480) q = undefined!;
-        if (!q) { q = { x: cx, y: cy, kx: cx, ky: cy, pts, n: N, kiri: ki, kanan: ka, vl: ki, vr: ka, hidup: 0, ada: true, kA, kB, aNat: 0, bNat: 0, L }; this.angka.push(q); }
-        // meluncur, tidak melompat mengikuti gerigi garis
-        for (let i = 0; i < N * 2; i++) q.pts[i] += (pts[i] - q.pts[i]) * .16; q.kx = cx; q.ky = cy; q.kiri = ki; q.kanan = ka; q.ada = true; q.L += (L - q.L) * .2; q.aNat = top(wA, r.a[ce]); q.bNat = top(wB, r.b[ce]);
+        let q = this.angka.filter(z => !z.ada && !z.pergi && z.kA === kA && z.kB === kB).sort((x, y) => Math.hypot(x.kx - cx, x.ky - cy) - Math.hypot(y.kx - cx, y.ky - cy))[0] as Angka | undefined;
+        if (q) { let g = 0; for (let i = 0; i < N; i++) g += Math.hypot(pts[i * 2] - q.pts[i * 2], pts[i * 2 + 1] - q.pts[i * 2 + 1]) / N; if (g > 130) { q.pergi = true; q = undefined; } } // rantai terpecah atau tersambung: yang lama memudar, yang baru muncul; tidak ada yang melesat menyeberangi peta
+        if (!q) { q = { kx: cx, ky: cy, pts: pts.slice(), tuju: pts, n: N, kiri: ki, kanan: ka, vl: ki, vr: ka, hidup: 0, ada: true, pergi: false, kA, kB, aNat: 0, bNat: 0, ta: tempatBaru(1), tb: tempatBaru(-1) }; this.angka.push(q); }
+        q.tuju = pts; q.kx = cx; q.ky = cy; q.kiri = ki; q.kanan = ka; q.ada = true; q.aNat = top(wA, r.a[ce]); q.bNat = top(wB, r.b[ce]);
       }
     }
-  }
-  /** teks per huruf di sepanjang polyline; geser tegak lurus `off` px (negatif = sisi kiri arah baca) */
-  tulisLengkung(pts: Float32Array, n: number, t: string, fs: number, off: number, warna: string, garis: string, pusat: number, tebal = false) {
-    const { c } = this;
-    // geser dulu kurvanya, baru tempatkan huruf menurut panjang busur kurva geseran: di sisi cekung huruf tidak bertumpuk
-    if (off) { const q = new Float32Array(n * 2), w = Math.max(2, n >> 2); for (let i = 0; i < n; i++) { const a = Math.max(0, i - w), b = Math.min(n - 1, i + w), dx = pts[b * 2] - pts[a * 2], dy = pts[b * 2 + 1] - pts[a * 2 + 1], g = Math.hypot(dx, dy) || 1; q[i * 2] = pts[i * 2] - dy / g * off; q[i * 2 + 1] = pts[i * 2 + 1] + dx / g * off; } pts = halus(q, n, Math.max(1, n >> 3), 2); off = 0; }
-    const s = [0]; for (let i = 1; i < n; i++) s.push(s[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1])); const L = s[n - 1]; c.font = `${tebal ? 700 : 600} ${fs}px "Barlow Condensed"`; c.textAlign = 'center'; c.textBaseline = 'middle'; const ws = [...t].map(k => c.measureText(k).width + fs * .05), tot = ws.reduce((a, b) => a + b, 0); let d = L * pusat - tot / 2; c.lineJoin = 'round'; c.lineWidth = fs * .2; c.strokeStyle = garis; c.fillStyle = warna;
-    const at = (q: number): [number, number] => { if (q <= 0 || q >= L) { const i = q <= 0 ? 0 : n - 2, dx = pts[i * 2 + 2] - pts[i * 2], dy = pts[i * 2 + 3] - pts[i * 2 + 1], g = Math.hypot(dx, dy) || 1, e = q <= 0 ? q : q - L, b = q <= 0 ? 0 : n - 1; return [pts[b * 2] + dx / g * e, pts[b * 2 + 1] + dy / g * e]; } let i = 1; while (s[i] < q) i++; const f = (q - s[i - 1]) / (s[i] - s[i - 1] || 1); return [pts[i * 2 - 2] + (pts[i * 2] - pts[i * 2 - 2]) * f, pts[i * 2 - 1] + (pts[i * 2 + 1] - pts[i * 2 - 1]) * f]; };
-    const g: [string, number, number, number][] = []; [...t].forEach((k, i) => { const m = d + ws[i] / 2; const [x, y] = at(m), [x0, y0] = at(m - 26), [x1, y1] = at(m + 26); const a = Math.atan2(y1 - y0, x1 - x0); g.push([k, x - Math.sin(a) * off, y + Math.cos(a) * off, a]); d += ws[i]; });
-    for (const f of [0, 1]) for (const [k, x, y, a] of g) { c.save(); c.translate(x, y); c.rotate(a); f ? c.fillText(k, 0, 0) : c.strokeText(k, 0, 0); c.restore(); }
   }
 
   // ------------------------------------------------------------ pion korps
@@ -162,24 +253,25 @@ export class Lapis {
     let d = this.dekatFront.get(u.id); if (d === undefined || Math.random() < .03) { d = 1e9; for (const v of s.U) if (s.kawan(v.nat, p)) d = Math.min(d, Math.hypot(v.x - u.x, v.y - u.y)); this.dekatFront.set(u.id, d); }
     return s.musuh(u.nat, p) ? (d < 330 ? 1 : 0) : (D > 20 ? .5 : 0);
   }
-  private pion(s: Sim, W: number, H: number, D: number, dpr: number, dt: number) {
-    const { c, K } = this, r = D / 2; const urut = [...s.U].sort((a, b) => (a.nat === s.pemain ? 1 : 0) - (b.nat === s.pemain ? 1 : 0) || a.y - b.y);
-    for (const h of this.hilang) { h.t += dt; const [x, y] = K.kePx(h.x, h.y); c.globalAlpha = Math.max(0, 1 - h.t / .5); this.stempel(s, h.u, x, y, r * (1 + h.t * .5), dpr); } this.hilang = this.hilang.filter(h => h.t < .5);
+  private pion(s: Sim, W: number, H: number, D: number, dt: number) {
+    this.pusatPion.length = 0; const { c, K } = this, r = D / 2; const yt = (u: Korps) => { const p = this.pos.get(u.id); return p ? p.y + p.oy : u.y; }; const urut = s.U.filter(u => this.pos.get(u.id)!.v > 0).sort((a, b) => (a.nat === s.pemain ? 1 : 0) - (b.nat === s.pemain ? 1 : 0) || yt(a) - yt(b)); // yang lebih ke bawah menutupi palang yang di atasnya
+    for (const h of this.hilang) { h.t += dt; const [x, y] = K.kePx(h.x, h.y); c.globalAlpha = Math.max(0, 1 - h.t / .5); this.stempel(s, h.u, x, y, r * (1 + h.t * .5)); } this.hilang = this.hilang.filter(h => h.t < .5);
     for (const u of urut) {
-      const p = this.pos.get(u.id)!; const [x, y] = K.kePx(p.x, p.y); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const v = this.tampak(s, u, D); if (v <= 0) continue; c.globalAlpha = p.a * v * (u.keadaan === 'mundur' ? .62 : 1);
+      const p = this.pos.get(u.id)!; if (p.v <= 0) continue; const [x, y] = K.kePx(p.x + p.ox, p.y + p.oy); if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue; const v = p.v; this.pusatPion.push(x, y); c.globalAlpha = p.a * v * (u.keadaan === 'mundur' ? .62 : 1);
       if (u.keadaan === 'laut') { this.kapal(x, y, Math.max(7, r), Math.atan2(u.hy, u.hx), NEGARA[u.nat].aksen); continue; }
       const pl = this.pilih.includes(u.id); if (pl) { c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([5, 4]); c.lineDashOffset = -this.t * 14; c.beginPath(); c.arc(x, y, r * 1.62 + 3, 0, 7); c.stroke(); c.setLineDash([]); }
       // hentakan kecil saat bertempur, searah hadap
-      const g = u.tempur > .18 && u.keadaan === 'serang' ? Math.max(0, Math.sin(this.t * 7 + u.id)) * r * .09 * Math.min(1, u.tempur) : 0; const X = x + u.hx * g, Y = y + u.hy * g; this.stempel(s, u, X, Y, r, dpr);
+      const g = u.tempur > .18 && u.keadaan === 'serang' ? Math.max(0, Math.sin(this.t * 7 + u.id)) * r * .09 * Math.min(1, u.tempur) : 0; const X = x + u.hx * g, Y = y + u.hy * g; this.stempel(s, u, X, Y, r);
       if (D > 25 && (u.nat === s.pemain || pl || s.musuh(u.nat, s.pemain))) { const w = r * 1.35, by = Y + r * (u.tipe === 'arm' ? 1.42 : 1.22), bh = Math.max(2.2, r * .13); c.fillStyle = 'rgba(6,12,13,.8)'; c.fillRect(X - w / 2 - 1, by - 1, w + 2, bh * 2 + 3); c.fillStyle = '#e8ece6'; c.fillRect(X - w / 2, by, w * u.men / u.men0, bh); c.fillStyle = u.org < .3 ? '#ee5a4c' : u.org < .55 ? '#e9b44a' : '#66cf86'; c.fillRect(X - w / 2, by + bh + 1, w * u.org, bh); }
       if (D > 17 && s.apakahTerkepung(u)) { c.fillStyle = '#ee5a4c'; c.beginPath(); c.arc(X + r * .95, Y - r * .95, r * .34, 0, 7); c.fill(); c.fillStyle = '#fff'; c.font = `700 ${r * .55}px "Barlow Condensed"`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('!', X + r * .95, Y - r * .93); }
     }
     c.globalAlpha = 1;
   }
-  private stempel(s: Sim, u: Korps, x: number, y: number, r: number, dpr: number) { const k = this.atlas.ambil(r, dpr, u.nat, bentukNegara(s, u.nat), u.tipe, String(u.no), u.keadaan === 'mundur'), w = k.width / dpr; this.c.drawImage(k, x - w / 2, y - w / 2, w, w); }
+  private stempel(s: Sim, u: Korps, x: number, y: number, r: number) { this.atlas.gambar(this.c, x, y, r, u.nat, bentukNegara(s, u.nat), u.tipe, u.no, u.keadaan === 'mundur'); }
   private kapal(x: number, y: number, r: number, a: number, w: string) { const { c } = this; c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha *= .5; c.strokeStyle = '#fff'; c.lineWidth = 1; c.beginPath(); c.moveTo(-r * 1.2, 0); c.lineTo(-r * 2.8, -r * .7); c.moveTo(-r * 1.2, 0); c.lineTo(-r * 2.8, r * .7); c.stroke(); c.globalAlpha *= 2; c.fillStyle = w; c.strokeStyle = 'rgba(8,14,15,.7)'; c.beginPath(); c.moveTo(r * 1.3, 0); c.quadraticCurveTo(r * .7, -r * .42, -r * .9, -r * .36); c.lineTo(-r * 1.1, 0); c.lineTo(-r * .9, r * .36); c.quadraticCurveTo(r * .7, r * .42, r * 1.3, 0); c.fill(); c.stroke(); c.fillStyle = 'rgba(8,14,15,.6)'; c.fillRect(-r * .45, -r * .16, r * .7, r * .32); c.restore(); }
   /** korps di bawah jari; radius sentuh lebih besar dari gambarnya */
-  kena(s: Sim, px: number, py: number, hanya: (u: Korps) => boolean, r = 26): Korps | null { let b: Korps | null = null, bd = Math.max(r, this.D * .7); for (const u of s.U) { if (!hanya(u) || this.tampak(s, u, this.D) <= 0) continue; const p = this.pos.get(u.id); if (!p) continue; const [x, y] = this.K.kePx(p.x, p.y), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; b = u; } } return b; }
+  kena(s: Sim, px: number, py: number, hanya: (u: Korps) => boolean, r = 26): Korps | null { let b: Korps | null = null, bd = Math.max(r, this.D * .7); for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0 || !hanya(u)) continue; const [x, y] = this.K.kePx(p.x + p.ox, p.y + p.oy), d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; b = u; } } return b; }
   kenaOperasi(s: Sim, px: number, py: number): Operasi | null { let b: Operasi | null = null, bd = 24; for (const o of s.O) { if (o.nat !== s.pemain) continue; for (let d = o.maju; d <= o.len; d += 12) { const [x, y] = s.titikDi(o, d), [a, e] = this.K.kePx(x, y), q = Math.hypot(a - px, e - py); if (q < bd) { bd = q; b = o; } } } return b; }
 }
-function campurPutih(h: string) { const p = parseInt(h.slice(1), 16), f = (s: number) => Math.round(((p >> s) & 255) * .22 + 255 * .78); return `rgb(${f(16)},${f(8)},${f(0)})`; }
+const rgbDari = (h: string) => { const p = parseInt(h.slice(1), 16); return `${p >> 16},${(p >> 8) & 255},${p & 255}`; };
+function campurPutih(h: string, t = .22) { const p = parseInt(h.slice(1), 16), f = (s: number) => Math.round(((p >> s) & 255) * t + 255 * (1 - t)); return `rgb(${f(16)},${f(8)},${f(0)})`; }
