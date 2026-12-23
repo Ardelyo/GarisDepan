@@ -122,7 +122,10 @@ def lahan():
     """Tutupan lahan zaman itu di resolusi tekstur. Dasarnya citra 2021; untuk 1942 rimba yang kini kebun atau semak diisi kembali di daerah basah, sawah dan perkebunan mengikuti daerah di medan.py."""
     m = np.asarray(muat('darat')); m1 = separuh(m.astype('f4')); wc = {n: separuh(np.asarray(muat('wc-' + n)).astype('f4') / 255) for n in ('pohon', 'semak', 'kebun', 'kota', 'bakau', 'rawa', 'air')}
     e = separuh(np.maximum(np.asarray(muat('elevasi')), 0).astype('f4')); lereng = ndi.maximum_filter(e, 5) - ndi.minimum_filter(e, 5); datar = 1 - halus(lereng, 40, 230); hujan = muat('hujan'); thn = besarkan(np.asarray(hujan).sum(0)); kering = besarkan(np.sort(np.asarray(hujan), 0)[:4].mean(0))
-    kabur = lambda q, s=8: besarkan(ndi.gaussian_filter(isi(q, W // 4, H // 4).astype('f4'), s / 4))
+    # poligon di medan.py kasar: tepinya dikaburkan lalu digerigi derau supaya di peta tidak tampak garis lurus
+    rn = np.random.RandomState(1942); derau = sum(a * ndi.zoom(rn.rand(H // 4 // k + 2, W // 4 // k + 2).astype('f4'), k, order=1)[:H // 4, :W // 4] for a, k in ((.45, 24), (.33, 10), (.22, 4))) - .5
+    def kabur(q, s=8):
+        b = isi(q, W // 4, H // 4).astype('f4'); s = max(s, min(44., math.sqrt(b.sum()) / 3.2)); b = ndi.gaussian_filter(b, s / 4); return besarkan(halus(b + derau * 7 * b * (1 - b), .12, .88))
     garap = np.clip(wc['kebun'] * 1.15 + wc['rawa'] * .8 + wc['kota'] * .8, 0, 1); g3 = ndi.gaussian_filter(garap, 3)
     sawah = np.zeros((H, W), 'f4')
     for w, mk, q in M.SAWAH: sawah = np.maximum(sawah, w * kabur(q) * (1 - halus(e, mk * .8, mk * 1.4)))
