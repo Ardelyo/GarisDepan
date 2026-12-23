@@ -17,7 +17,7 @@ export interface AturanUdara {
   /** pengaruh pada penjaga pantai saat pendaratan; bawaan .35 */ pantai?: number;
   /** serangan udara yang diperintahkan: ongkos industri dan jedanya; bawaan 14 dan 9 */ biaya?: number; jeda?: number;
 }
-export interface PelabuhanUngsi { kota: string; pihak: string; /** tempat kapal keluar dari peta */ keluar: LL; /** tujuan di luar peta, untuk tulisan */ ke: string; /** hari antara dua keberangkatan; bawaan 1 */ jeda?: number }
+export interface PelabuhanUngsi { kota: string; pihak: string; /** tempat kapal keluar dari peta */ keluar: LL; /** tujuan di luar peta, untuk tulisan */ ke: string; /** hari antara dua keberangkatan; bawaan 1 */ jeda?: number; /** kapal baru tersedia sejak tanggal ini; satuan boleh menunggu di pelabuhan */ sejak?: string }
 export interface Ladang { nama: string; kota?: string; di?: LL; pihak: string; /** hari yang dibutuhkan untuk merusaknya; bawaan 2 */ lama?: number }
 export interface AturanPulau {
   udara?: AturanUdara;
@@ -84,7 +84,7 @@ export class Pulau {
 
   // ------------------------------------------------------------ pengungsian
   /** pelabuhan pengungsian pihak ini; `bahaya` = perkiraan bagian orang yang hilang di laut bila berangkat hari ini, 0..1 */
-  daftarPelabuhan(nat: number, bahaya = true) { const s = this.s; return (this.A.ungsi?.pelabuhan ?? []).filter(p => idN(p.pihak) === nat).flatMap(p => { const k = s.siasat!.k(p.kota); return k ? [{ kota: k, p, dipegang: s.kawan(nat, s.M.milik[k.s]), bahaya: bahaya ? this.bahayaRute(nat, k, p) : 0 }] : []; }); }
+  daftarPelabuhan(nat: number, bahaya = true) { const s = this.s; return (this.A.ungsi?.pelabuhan ?? []).filter(p => idN(p.pihak) === nat).flatMap(p => { const k = s.siasat!.k(p.kota); return k ? [{ kota: k, p, dipegang: s.kawan(nat, s.M.milik[k.s]), buka: !p.sejak || this.hari(p.sejak) <= s.hari, bahaya: bahaya ? this.bahayaRute(nat, k, p) : 0 }] : []; }); }
   private bahayaRute(nat: number, k: Kota, p: PelabuhanUngsi) { const r = this.jalurKeluar(k, p); if (!r) return 1; let q = 0; for (let i = 1; i < r.length; i++) { const L = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); q += this.bahayaLaut(nat, (r[i][0] + r[i - 1][0]) / 2, (r[i][1] + r[i - 1][1]) / 2) * L / 230 * (T.skala?.m ?? 1000) / 1000; } return 1 - Math.exp(-.1 * q); }
   /** pelabuhan terdekat yang masih dipegang dan tersambung lewat darat */
   private pelabuhanDekat(u: Korps) { const s = this.s, c = s.kompDi(u.x, u.y); let b: Kota | null = null, bd = 1e9; for (const q of this.daftarPelabuhan(u.nat, false)) { if (!q.dipegang) continue; const e = s.kompDi(q.kota.x, q.kota.y); if (c >= 0 && e >= 0 && c !== e) continue; const d = Math.hypot(q.kota.x - u.x, q.kota.y - u.y); if (d < bd) { bd = d; b = q.kota; } } return b; }
@@ -97,8 +97,8 @@ export class Pulau {
     for (const u of [...s.U]) {
       if (!u.keluar || u.keadaan === 'laut') continue; const q = this.pelabuhan(u);
       if (!q?.dipegang) { if (u.op) continue; const k = this.pelabuhanDekat(u); if (k && this.ungsikan(u)) continue; u.keluar = undefined; if (u.jaga) u.jaga = null; if (s.dipegang(u)) s.kej.push({ t: 'lapor', teks: `${u.nama} tidak punya jalan ke pelabuhan lagi`, nat: u.nat, x: u.x, y: u.y }); continue; }
-      const { kota: k, p } = q; if (Math.hypot(u.x - k.x, u.y - k.y) > 24) { if (!u.jaga && !u.op && u.keadaan !== 'mundur') u.jaga = [k.x, k.y]; continue; }
-      const m = this.X.muat[u.id] ??= s.hari; if (s.hari - m < (G.muat ?? .8) || (this.X.kapal[p.kota] ?? 0) > s.hari) continue; const r = this.jalurKeluar(k, p); if (!r) { u.keluar = undefined; if (s.dipegang(u)) s.kej.push({ t: 'lapor', teks: `${u.nama} tidak menemukan jalan ke laut dari ${k.n}`, nat: u.nat, x: u.x, y: u.y }); continue; }
+      const { kota: k, p, buka } = q; if (Math.hypot(u.x - k.x, u.y - k.y) > 24) { if (!u.jaga && !u.op && u.keadaan !== 'mundur') u.jaga = [k.x, k.y]; continue; }
+      if (!buka) continue; const m = this.X.muat[u.id] ??= s.hari; if (s.hari - m < (G.muat ?? .8) || (this.X.kapal[p.kota] ?? 0) > s.hari) continue; const r = this.jalurKeluar(k, p); if (!r) { u.keluar = undefined; if (s.dipegang(u)) s.kej.push({ t: 'lapor', teks: `${u.nama} tidak menemukan jalan ke laut dari ${k.n}`, nat: u.nat, x: u.x, y: u.y }); continue; }
       this.X.kapal[p.kota] = s.hari + (p.jeda ?? 1); delete this.X.muat[u.id]; const ke = u.keluar; s.lepasOp(u); u.jaga = null; u.keluar = ke; u.jalur = r.map(a => [a[0], a[1]]); u.jl = 0; u.keadaan = 'laut'; u.keLaut = true; const a = G.alat ?? .3; u.tank *= a; u.art *= a; s.kej.push({ t: 'berangkat', nama: u.nama, nat: u.nat, x: k.x, y: k.y });
     }
   }
