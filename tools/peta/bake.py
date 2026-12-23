@@ -75,11 +75,11 @@ def signed_area(p):
 
 # ---------------------------------------------------------------- pantai (SDF)
 S2 = 2 * W / KMW
-def fill(names, base=None, val=1, sah=lambda rec: True):
+def fill(names, base=None, val=1, sah=lambda rec, sh: True):
     im = base or Image.new('L', (2 * W, 2 * H), 0); dr = ImageDraw.Draw(im)
     for n in names:
         for rec, sh in shp(n):
-            if not near(sh.bbox) or not sah(rec): continue
+            if not near(sh.bbox) or not sah(rec, sh): continue
             for p in rings(sh, S2):
                 # Natural Earth: cincin luar searah jarum jam pada lon/lat; di layar y terbalik
                 hole = signed_area(p) < 0
@@ -87,7 +87,7 @@ def fill(names, base=None, val=1, sah=lambda rec: True):
     return im
 land = fill(['ne_10m_land', 'ne_10m_minor_islands'])
 lakes = Image.new('L', (2 * W, 2 * H), 0)
-for n in R.DANAU: fill([n], lakes, sah=getattr(R, 'danau_sah', lambda rec: True))
+for n in R.DANAU: fill([n], lakes, sah=getattr(R, 'danau_sah', lambda rec, sh: True))
 for q in getattr(R, 'DANAU_TAMBAHAN', []): ImageDraw.Draw(lakes).polygon([tuple(p) for p in np.stack(proj(*np.array(q, float).T), 1) * S2], fill=1)
 landm = (np.array(land) > 0) & ~(np.array(lakes) > 0)
 print('land', landm.mean())

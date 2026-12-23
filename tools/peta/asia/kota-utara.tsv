@@ -53,6 +53,7 @@ Loyang|Luoyang|112.45|34.67|80|3||CN,CN
 Chengchow|Zhengzhou|113.65|34.75|80|2||CN,CN
 Kaifeng|Kaifeng|114.33|34.80|280|2||CN,JP
 Lanfeng|Lankao|114.83|34.83|10|2||CN,JP
+Chungmow|Zhongmu|114.02|34.72|10|2||CN,JP
 Hwayuankow|Huayuankou|113.67|34.92|2|3||CN,CN
 Anyang|Anyang|114.35|36.10|70|1||CN,JP
 Sinsiang|Xinxiang|113.87|35.30|40|1||CN,JP
@@ -98,10 +99,10 @@ Chamdo|Qamdo|97.17|31.14|8|2||TB,TB
 Gartok|Gar|80.35|31.75|1|0||TB,TB
 Tsona|Cona|91.95|27.99|1|0||TB,TB
 # --- lembah Yangtze dan Tiongkok tengah
-Hsuchow|Xuzhou|117.18|34.27|160|3||CN,NJ
-Lienyunkang|Lianyungang|119.45|34.74|20|1||CN,NJ
-Hwaiyin|Huai'an|119.02|33.60|100|1||CN,NJ
-Yencheng|Yancheng|120.13|33.38|50|1||CN,
+Hsuchow|Xuzhou|117.18|34.27|160|3||CN,JP
+Lienyunkang|Lianyungang|119.45|34.74|20|1||CN,JP
+Hwaiyin|Huai'an|119.02|33.60|100|1||CN,JP
+Yencheng|Yancheng|120.13|33.38|50|1||CN,NJ
 Pengpu|Bengbu|117.38|32.93|105|2||CN,NJ
 Fowyang|Fuyang|115.80|32.90|60|1||CN,CN
 Lihuang|Jinzhai|115.93|31.68|5|2||CN,CN
@@ -120,6 +121,7 @@ Kashing|Jiaxing|120.75|30.75|100|1||CN,NJ
 Hangchow|Hangzhou|120.16|30.25|570|2||CN,NJ
 Huchow|Huzhou|120.09|30.87|80|0||CN,NJ
 Ningpo|Ningbo|121.55|29.87|220|1||CN,NJ
+Fenghwa|Fenghua|121.41|29.66|20|1||CN,NJ
 Tinghai|Dinghai|122.10|30.02|30|1||CN,NJ
 Shaohsing|Shaoxing|120.58|30.00|170|0||CN,NJ
 Kinhwa|Jinhua|119.65|29.10|60|2||CN,CN
@@ -248,7 +250,7 @@ Jinsen|Incheon|126.65|37.46|120|1||JP,JP
 Fusan|Busan|129.04|35.11|220|2||JP,JP
 Taikyu|Daegu|128.60|35.87|110|1||JP,JP
 Taiden|Daejeon|127.39|36.33|45|0||JP,JP
-Kwoshu|Gwangju|126.91|35.16|65|0||JP,JP
+Koshu|Gwangju|126.91|35.16|65|0||JP,JP
 Moppo|Mokpo|126.39|34.80|65|0||JP,JP
 Reisui|Yeosu|127.66|34.74|30|0||JP,JP
 Heijo|Pyongyang|125.75|39.03|250|1||JP,JP
@@ -320,7 +322,7 @@ Kushiro|Kushiro|144.38|42.98|60|0||JP,JP
 Wakkanai|Wakkanai|141.67|45.41|25|0||JP,JP
 Nemuro|Nemuro|145.58|43.33|20|0||JP,JP
 Shana|Kurilsk (Iturup)|147.88|45.23|3|2||JP,JP
-Toyohara|Yuzhno-Sakhalinsk|142.74|46.96|35|1||JP,JP
+Toyohara|Yuzhno-Sakhalinsk|142.74|46.96|35|2||JP,JP
 Otomari|Korsakov|142.79|46.63|25|0||JP,JP
 Maoka|Kholmsk|142.05|47.05|20|1||JP,JP
 Esutoru|Uglegorsk|142.06|49.08|30|0||JP,JP
@@ -379,8 +381,8 @@ Borzya|Borzya|116.52|50.38|10|1||SU,SU
 Kyzyl|Kyzyl|94.45|51.70|10|0||SU,SU
 Alma-Ata|Almaty|76.93|43.25|230|1||SU,SU
 Frunze|Bishkek|74.60|42.87|93|0||SU,SU
-Karakol|Karakol|78.39|42.49|18|0||SU,SU
-Panfilov|Zharkent|80.00|44.17|15|1||SU,SU
+Przhevalsk|Karakol|78.39|42.49|18|0||SU,SU
+Zharkent|Zharkent|80.00|44.17|15|1||SU,SU
 Ayaguz|Ayagoz|80.43|47.97|15|0||SU,SU
 Semipalatinsk|Semey|80.25|50.41|110|0||SU,SU
 Ust-Kamenogorsk|Oskemen|82.61|49.95|20|0||SU,SU

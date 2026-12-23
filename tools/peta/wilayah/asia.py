@@ -25,8 +25,11 @@ DANAU_DATAR = True
 S = {}                # hasil antara yang dipakai lintas kait
 
 
-def danau_sah(rec):
+def danau_sah(rec, sh):
     b = rec['name'] or ''
+    if not b:                                                                # waduk modern tanpa nama
+        x0, y0, x1, y1 = sh.bbox
+        if any(x0 - .06 < x < x1 + .06 and y0 - .06 < y < y1 + .06 for x, y in M.DANAU_BUANG_DI): return False
     if rec['featurecla'] == 'Reservoir': return b in M.WADUK_LAMA
     return b not in M.DANAU_BUANG
 
@@ -127,7 +130,7 @@ def _baca_jalur():
             if '@' in x: q.append(tuple(map(float, x.split('@')[1].split(','))))
             elif x in kota: q.append(kota[x])
             else: raise SystemExit(f'jalur.txt: tempat tak dikenal "{x}" di {n}')
-        o.append(dict(jenis=j, nama=n, tahun=int(th or 0), cat=cat, titik=q))
+        t_, b_ = (th.split('-') + ['0'])[:2]; o.append(dict(jenis=j, nama=n, tahun=int(t_ or 0), bulan=int(b_), cat=cat, titik=q))
     return o
 
 
@@ -179,13 +182,13 @@ def jalur(C):
         for r, w in isi: d.line([(float(x) * 2, float(y) * 2) for x, y in r], fill=1, width=w)
         return np.array(im) > 0
     daerah = lambda q: np.array(Image.fromarray(_isi(C, W, H, q).astype('u1')).resize((2 * W, 2 * H), 0)) > 0
-    # India, Burma barat, dan Jepang: jaringan rel sudah hampir selesai pada 1937, jadi garis Natural Earth dipakai; rel Konkan (1998) dan Kashmir dibuang
+    # India, Burma barat, dan Jepang: jaringan rel sudah hampir selesai pada 1937, jadi garis Natural Earth dipakai; ruas yang lebih muda (M.REL_BUANG) dan Kashmir dibuang
     india = daerah([(66, 24), (66, 32), (71, 35), (75, 33), (78.5, 31.5), (82, 29), (88.3, 27.2), (92, 27.2), (96.2, 28), (95.4, 26.4), (93.0, 24.0), (92.4, 20.8), (88, 20), (82, 15), (80.5, 5), (76, 7), (72, 17), (68, 22)])
-    konkan = daerah([(72.95, 18.6), (73.45, 18.4), (74.05, 16.0), (74.0, 15.42), (73.6, 15.5), (72.9, 17.5)]) | daerah([(73.9, 15.1), (74.25, 15.2), (74.9, 13.9), (74.95, 12.95), (74.6, 12.9)])
+    buang = np.logical_or.reduce([daerah(q) for q in M.REL_BUANG])
     jepang = daerah([(128.8, 32.6), (130.5, 34.4), (133, 36.2), (138, 38.8), (139.4, 42), (141.4, 45.8), (146, 43.6), (142.4, 39), (141.4, 34.8), (136, 33.2), (131, 30.8)])
-    rel0 = (rm & ((india & ~konkan) | jepang))
-    ada = lambda jn: [(r, 1) for q in J if q['jenis'] == jn and q['tahun'] <= 1941 for r in q['garis']]
-    railm = rel0 | gambar(ada('rel')); roadm = gambar(ada('jalan')); kar = gambar(ada('karavan')); S['karavan'] = kar
+    rel0 = rm & (india | jepang) & ~buang
+    ada = lambda jn, th=1941: [(r, 1) for q in J if q['jenis'] == jn and q['tahun'] <= th for r in q['garis']]      # tahun 0 = sudah ada pada Juli 1937
+    railm = rel0 | gambar(ada('rel')); roadm = gambar(ada('jalan')); kar = gambar(ada('karavan')); S['karavan'] = kar; S['awal37'] = (rel0 | gambar(ada('rel', 0)), gambar(ada('jalan', 0)))
     # sungai: lebar 3 = penghalang besar, 2 = sungai utama, 1 = lainnya
     besar = re.compile(r"^(Yangtze|Chang Jiang|Huang|Brahmaputra|Ganges|Irrawaddy|Ayeyarwady|Mekong|Amur|Heilong|Songhua)"); utama = re.compile(r"^(Jinsha|Xi$|Xun|Yu$|Han$|Xiang|Gan$|Yuan$|Min$|Jialing|Huai|Hong$|Chao|Salween|Nu$|Chindwin|Sittong|Indus|Yamuna|Sutlej|Liao|Nen|Ussuri|Argun|Yalu|Tumen|Lancang|Yarlung|Dihang|Kapuas|Barito|Mahakam|Masi|Pahang|Mamberamo|Digul|Sepik|Fly|Cagayan|Hongshui|Wu$|Tarim|Tonle|Godäv|Krishna|Mahäna|Bajang|Kayan|Nakdong|Namhan|Ili|Ile|Luan|Fuchun|Bei|Dong)")
     lbr = [[], [], []]
@@ -193,12 +196,15 @@ def jalur(C):
         if not s.points or not C.near(s.bbox): continue
         nm, sr = r['name'] or '', r['scalerank'] or 9; w = 3 if besar.match(nm) and sr <= 6 else 2 if utama.match(nm) or sr <= 5 else 1
         lbr[w - 1].append((s, w))
+        if re.match(r'^Huang', nm): S.setdefault('huang', []).append((s, 3))
     M1, M2, M3 = (C.lines(x) for x in lbr)
     for q in J:
         if q['jenis'] == 'sungai':
             g = gambar([(r, q['tahun']) for r in q['garis']]); 
             if q['tahun'] >= 2: M2 = M2 | g
             else: M1 = M1 | g
+    # Sungai Kuning sesudah tanggul dijebol Juni 1938: alur ke Bohai kering, air lewat Jialu dan Ying ke Huai
+    lama = C.lines(S['huang']) & daerah(M.HUANG_LAMA); p = np.stack(C.proj(*np.array(M.BANJIR_1938, float).T), 1) * W / KM[0]; S['sungai41'] = (M1, M2, (M3 & ~lama) | gambar([(p, 3)])); S['huang_lama'] = lama
     S['sungai'] = (M1, M2, M3); S['J'] = J; S['gambar'] = gambar
     return M1 | M2 | M3, roadm | kar, railm, M2 | M3
 
@@ -297,9 +303,11 @@ def lapisan(C):
     L['jenis'] = jenis.astype('u1')
     L['gunung'] = np.clip(np.maximum(g, np.clip((t - 3600) / 2600, 0, .75)) * 255, 0, 255).astype('u1')
     M1, M2, M3 = S['sungai']; ada = lambda m, w: np.clip(C.cellmean((m & C.landm).astype('f4')) * 10.67 / w, 0, 1.1)
-    L['sungai'] = np.clip(np.maximum.reduce([ada(M1, 1) * 64, ada(M2, 2) * 150, ada(M3, 3) * 255]), 0, 255).astype('u1')
+    air_ = lambda a, b, c: np.clip(np.maximum.reduce([ada(a, 1) * 64, ada(b, 2) * 150, ada(c, 3) * 255]), 0, 255).astype('u1')
+    L['sungai'] = air_(M1, M2, M3)
     # jalan karavan hanya setengah nilai
-    L['jalan'] = np.maximum(np.clip(C.cellmean((C.roadm & ~S['karavan']).astype('f4')) * 255 * 9, 0, 255), np.clip(C.cellmean(S['karavan'].astype('f4')) * 255 * 9, 0, 255) * .45).astype('u1')
+    jln = lambda m: np.maximum(np.clip(C.cellmean((m & ~S['karavan']).astype('f4')) * 255 * 9, 0, 255), np.clip(C.cellmean(S['karavan'].astype('f4')) * 255 * 9, 0, 255) * .45).astype('u1')
+    L['jalan'] = jln(C.roadm)
     # hujan dan sawah
     hj = _hujan(C); B = hj['bulan']; puncak3 = np.max([(B[i] + B[(i + 1) % 12] + B[(i + 2) % 12]) / 3 for i in range(12)], 0)
     L['sawah'] = np.clip(C.cellmean(S['sawah_t']) * 255, 0, 255).astype('u1')
@@ -312,8 +320,30 @@ def lapisan(C):
     hut = L['hutan'] / 255.; kr = L['kering'] / 255.; th = hj['tahun']; ber = np.maximum.reduce([
         _halus(-th, -230, -70) * (.35 + .5 * kr), _halus(t, 3300, 5000) * .7, _halus(hut, .45, .85) * _halus(th, 1700, 2600) * .55 * _halus(-np.abs(lat), -29, -22),
         _halus(hut, .4, .8) * _halus(-t, -28, -6) * _halus(th, 1900, 2500) * .85])
-    ber *= 1 - .6 * np.maximum(L['jalan'], L['rel']) / 255.; ber[jenis == 0] = 0; L['berat'] = np.clip(ber * 255, 0, 255).astype('u1')
+    ber[jenis == 0] = 0; bbn = lambda jl, rl: np.clip(ber * (1 - .6 * np.maximum(jl, rl) / 255.) * 255, 0, 255).astype('u1'); L['berat'] = bbn(L['jalan'], L['rel'])
+    # tambal: nilai lapisan yang berbeda pada tahun tertentu (rel dan jalan yang belum ada pada 1937, alur Sungai Kuning 1941)
+    r37 = np.clip(C.cellmean(S['awal37'][0].astype('f4')) * 255 * 9, 0, 255).astype('u1'); j37 = jln(S['awal37'][1]); S['rel37'], S['jalan37'] = r37, j37; S['tambal'] = {}
+    for th_, nm, v in ((1937, 'rel', r37), (1937, 'jalan', j37), (1937, 'berat', bbn(j37, r37)), (1941, 'sungai', air_(*S['sungai41']))):
+        q = (v != L[nm]) & (jenis > 0); S['tambal'].setdefault(str(th_), {})[nm] = dict(s=np.nonzero(q.ravel())[0].tolist(), v=v[q].tolist())
+    print('tambal', {t: {k: len(v['s']) for k, v in d_.items()} for t, d_ in S['tambal'].items()})
     for n_ in ('gunung', 'hutan', 'kering', 'jalan', 'rel', 'sungai', 'sawah', 'hujan', 'muson', 'tinggi'): L[n_][jenis == 0] = 0      # laut kosong: berkas lebih kecil
+    # bercak pemilik kecil yang menempel pada tetangga asing ikut tetangga terbanyak, kecuali kantong yang sah
+    kg = np.zeros((GH, GW), bool)
+    for lo_, la_ in M.KANTONG + M.KANTONG_GERILYA: x, y = [int(float(v) // 10) for v in C.proj(lo_, la_)]; kg[max(0, y - 1):y + 2, max(0, x - 1):x + 2] = True
+    for y in TAHUN:
+        a = L[f'o{y}']; ln_ = jenis > 0
+        for k in np.unique(a[ln_]):
+            lb_, n_ = ndi.label((a == k) & ln_)
+            for i_, ko in enumerate(ndi.find_objects(lb_), 1):
+                ko = tuple(slice(max(0, s.start - 1), s.stop + 1) for s in ko); m = lb_[ko] == i_
+                if m.sum() >= 15: continue
+                t_ = ndi.binary_dilation(m) & ~m & ln_[ko]; ttg = np.bincount(a[ko][t_], minlength=len(KODE)) if t_.any() else None
+                if ttg is None or m.sum() > 2 * t_.sum() + 4: continue                                                # pulau, atau daerah pesisir yang hampir tidak bersentuhan
+                yy, xx = np.nonzero(m); lo, la = C.unproj((xx.mean() + ko[1].start + .5) * 10., (yy.mean() + ko[0].start + .5) * 10.); sah = (kg[ko] & m).any(); g_ = int(ttg.argmax())
+                for a_, b_, k_ in M.BERCAK_JADI:
+                    if abs(a_ - lo) < .4 and abs(b_ - la) < .4 and ttg[KODE.index(k_)]: g_ = KODE.index(k_)
+                print('bercak', y, KODE[k], int(m.sum()), 'sel', round(float(lo), 2), round(float(la), 2), 'tetap' if sah else '-> ' + KODE[g_])
+                if not sah: a[ko][m] = g_; L[f'i{y}'][ko][m] = 255
     # sel tunggal salah warna ikut tetangganya
     dr = jenis > 0
     for y in TAHUN:
@@ -332,14 +362,20 @@ def lapisan(C):
 
 
 # ------------------------------------------------------------------------------ kota dan isi dunia.json
-TARGET = 600
+TARGET = 650
 def kota(C):
     L = C.layers; j = L['jenis']; GW, GH = C.GW, C.GH; K = []
     for k in baca_kota():
         x, y, cx, cy = sel_kota(C, k)
         if 25 < x < KM[0] - 25 and 25 < y < KM[1] - 25: K.append(dict(k, x=x, y=y, cx=cx, cy=cy))
     # yang wajib (arti >= 1 atau ibu kota) selalu ikut; sisanya dipilih yang besar dan yang mengisi daerah kosong
-    ikut = [k for k in K if k['a'] > 1 or k['t']]; sisa = [k for k in K if not (k['a'] > 1 or k['t'])]
+    wajib = lambda k: k['a'] > 1 or k['t'] or k['p'] >= 175
+    ikut = [k for k in K if wajib(k)]; sisa = [k for k in K if not wajib(k)]
+    while sisa:                                                              # tidak ada kota terdaftar yang lebih dari 250 km dari kota yang tampil
+        P = np.array([(k['x'], k['y']) for k in ikut]); v = [np.hypot(*(P - (k['x'], k['y'])).T).min() for k in sisa]; i = int(np.argmax(v))
+        if v[i] < 250: break
+        ikut.append(sisa.pop(i))
+    print('kota wajib dan pengisi', len(ikut))
     rapat = [(w, _isi(C, GW, GH, q)) for w, q in M.RAPAT]; bobot = lambda k: (1.75 if k['a'] else 1) * next((w for w, r in rapat if r[k['cy'], k['cx']]), 1)
     while sisa and len(ikut) < TARGET:
         P = np.array([(k['x'], k['y']) for k in ikut]); v = [min(110, np.hypot(*(P - (k['x'], k['y'])).T).min()) * (1 + .30 * math.log10(max(1, k['p']))) * bobot(k) for k in sisa]; ikut.append(sisa.pop(int(np.argmax(v))))
@@ -383,16 +419,23 @@ def kota(C):
     baru = []; tanpa = {}
     for q in S['J']:
         if q['jenis'] in ('rel', 'jalan') and q['tahun'] >= 1937:
-            m = S['gambar']([(r, 1) for r in q['garis']]); c = C.cellmean(m.astype('f4')) > .02; baru.append(dict(jenis=q['jenis'], n=q['nama'], buka=q['tahun'], s=np.nonzero(c.ravel())[0].tolist()))
+            m = S['gambar']([(r, 1) for r in q['garis']]); c = (C.cellmean(m.astype('f4')) > .02) & (S[q['jenis'] + '37'] == 0) & (j > 0); baru.append(dict(jenis=q['jenis'], n=q['nama'], buka=q['tahun'], **({'bulan': q['bulan']} if q['bulan'] else {}), s=np.nonzero(c.ravel())[0].tolist()))
     bj = _garis_sel(C, list(zip(M.BANJIR_1938, M.BANJIR_1938[1:]))); bj = ndi.binary_dilation(bj) & (j == 1)
     S['banjir'] = bj
+    # garis alur lama dan baru dalam km, untuk digambar di atas tekstur sungai
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import linemerge, unary_union
+    kot = Polygon([tuple(float(v) for v in C.proj(*q)) for q in M.HUANG_LAMA]); ga = unary_union([LineString(r) for s, _ in S['huang'] for r in C.rings(s, 1)]).intersection(kot)
+    ga = linemerge(ga) if ga.geom_type == 'MultiLineString' else ga; hl = [[[round(a, 1), round(b, 1)] for a, b in g.simplify(1.0).coords] for g in getattr(ga, 'geoms', [ga]) if g.length > 20]
+    hb = [[round(float(v), 1) for v in C.proj(*q)] for q in M.BANJIR_1938]
     ex = dict(tahun=list(TAHUN), awal={'1937': '1937-07-07', '1941': '1941-12-08'}, elevMaks=3200, skalaPenduduk=2,
               ibu={'1937': dict(JP='Tokyo', CN='Nanking', CP="Yan'an", MZ='Hsinking', MJ='Jabsar', SU='Khabarovsk', MN='Ulan Bator', UK='Delhi', US='Manila', NL='Batavia', IC='Hanoi', TH='Bangkok', PT='Dili', TB='Lhasa', NP='Kathmandu', BT='Punakha', XJ='Tihwa', GX='Kweilin', YN='Kunming', SX='Taiyuan', MA='Sining', SC='Chengtu', AF='Kabul'),
                    '1941': dict(JP='Tokyo', CN='Chungking', CP="Yan'an", MZ='Hsinking', MJ='Kalgan', NJ='Nanking', SU='Khabarovsk', MN='Ulan Bator', UK='Delhi', US='Manila', NL='Batavia', IC='Hanoi', TH='Bangkok', PT='Dili', TB='Lhasa', NP='Kathmandu', BT='Punakha', XJ='Tihwa', YN='Kunming', SX='Kihsien', MA='Sining', SC='Kangting', AF='Kabul')},
-              muson=muson, sumber=sumber, jalurBaru=baru, banjir1938=np.nonzero(bj.ravel())[0].tolist(), keterangan=dict(
+              muson=muson, sumber=sumber, jalurBaru=baru, tambal=S['tambal'], banjir1938=np.nonzero(bj.ravel())[0].tolist(), huang1938=dict(lama=hl, baru=hb), keterangan=dict(
                   jenis='0 laut, 1 darat, 2 selat sempit/danau (lambat), 3 tidak bisa dimasuki: pulau mungil dan puncak Himalaya-Karakoram', sawah='dataran sawah 0..255; saat basah tank terikat tanggul', hujan='rata-rata tiga bulan terbasah, 255 = 450 mm/bulan',
                   muson='nomor daerah hujan mulai 1, lihat daftar muson; basah[bulan] 0..1 dikali lapisan hujan = kebasahan bulan itu', tinggi='elevasi rata-rata / 25 m', berat='beban medan 0..255 untuk gurun, dataran tinggi, rimba basah, dan rawa; usul laju *= 1 - 0,6*berat/255',
-                  rel='keadaan Desember 1941; jalurBaru memuat ruas yang belum ada pada tahun sebelum "buka"', kota='p = 2 x ribu jiwa sekitar 1938; a = arti militer 0..3; k = nama kini bila berbeda; c = ibu kota atau pusat pemerintahan'))
+                  rel='keadaan Desember 1941; jalurBaru = ruas yang dibuka sesudah 7 Juli 1937 (buka = tahun, bulan bila diketahui), s hanya sel yang belum punya rel atau jalan lama',
+                  tambal='tambal[tahun][lapisan] = {s: sel, v: nilai}: timpakan ke lapisan sebelum memulai tahun itu; 1937 mencabut rel dan jalan yang belum ada, 1941 memindahkan Sungai Kuning', banjir1938='sel daratan yang tergenang sejak Juni 1938 sampai Maret 1947; pada awal 1941 menjadi penghalang, pada awal 1937 belum ada', sungai='alur sebelum Juni 1938; alur Sungai Kuning 1941 ada di tambal', huang1938='garis dalam km: lama = alur ke Teluk Bohai yang kering 1938-1947, baru = alur banjir ke Sungai Huai; jalur.webp selalu menggambar alur lama', kota='p = 2 x ribu jiwa sekitar 1938; a = arti militer 0..3; k = nama kini bila berbeda; c = ibu kota atau pusat pemerintahan'))
     miss = [v for d in ex['ibu'].values() for v in d.values() if v not in {k['n'] for k in o}]; print('ibu kota hilang:', miss or 'tidak ada')
     return o, ex
 

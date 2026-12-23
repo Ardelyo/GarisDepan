@@ -1,6 +1,6 @@
 # Rel dan jalan masa itu. Baris: jenis|nama|tahun buka|catatan|kota; kota; Tempat@bujur,lintang; ...
 # jenis: rel, jalan, karavan (jalan tanah/unta, tipis), sungai (sungai yang tidak ada di Natural Earth; angka lebar di kolom tahun)
-# Tahun buka 0 = sudah ada sebelum Juli 1937. Rel India dan Jepang diambil dari Natural Earth, bukan dari sini.
+# Tahun buka 0 = sudah ada sebelum Juli 1937; boleh tahun-bulan (1937-09). Rel India dan Jepang diambil dari Natural Earth, bukan dari sini.
 # ================================================================ REL TIONGKOK
 rel|Peiping-Hankow|0||Peiping; Paoting; Shihkiachwang; Hantan; Anyang; Sinsiang; Chengchow; Hsuchang; Loho; Sinyang; Hankow
 rel|Kanton-Hankow|0|selesai 1936|Hankow; Hsienning; Yochow; Changsha; Chuchow; Hengyang; Chenhsien; Shiuchow; Kanton
@@ -17,7 +17,7 @@ rel|Nanking-Shanghai|0||Nanking; Chinkiang; Wusih; Soochow; Shanghai; Woosung
 rel|Shanghai-Hangchow-Ningpo|0||Shanghai; Kashing; Hangchow; Shaohsing; Ningpo
 rel|Soochow-Kashing|0|1936|Soochow; Kashing
 rel|Chekiang-Kiangsi|0|sampai Nanchang Januari 1936|Hangchow; Kinhwa; Chuhsien; Shangjao; Yingtan@117.03,28.24; Nanchang
-rel|Nanchang-Pingsiang|1937|tersambung September 1937|Nanchang; Zhangshu@115.55,28.06; Pingsiang; Chuchow
+rel|Nanchang-Pingsiang|1937-09|tersambung September 1937|Nanchang; Zhangshu@115.55,28.06; Pingsiang; Chuchow
 rel|Kiukiang-Nanchang|0||Kiukiang; Tehan; Nanchang
 rel|Huainan|0|1936|Tianjiaan@117.01,32.63; Hofei; Yuxikou@118.30,31.43
 rel|Nanking-Wuhu|0||Nanking; Wuhu; Suancheng@118.75,30.95
@@ -56,7 +56,7 @@ rel|Tunghwa|1939||Meihekou@125.70,42.53; Tunghwa; Manpo@126.29,41.15
 # ================================================================ REL KOREA, TAIWAN
 rel|Keifu|0||Fusan; Taikyu; Taiden; Keijo
 rel|Keigi|0||Keijo; Kaijo; Heijo; Shingishu; Antung
-rel|Honam|0||Taiden; Iri@126.95,35.95; Kwoshu; Moppo
+rel|Honam|0||Taiden; Iri@126.95,35.95; Koshu; Moppo
 rel|Zenra|0||Iri@126.95,35.95; Reisui
 rel|Keigen|0||Keijo; Tetsugen@127.20,38.25; Genzan
 rel|Kankyo|0||Genzan; Kanko; Joshin; Ranan; Seishin; Kainei@129.75,42.43; Tumen@129.84,42.97
@@ -149,7 +149,7 @@ jalan|Yunnan-Kweichow|0||Kunming; Qujing@103.80,25.50; Annan@105.22,25.83; Kweiy
 jalan|Szechwan-Kweichow|0|1935|Kweiyang; Tsunyi; Chungking
 jalan|Szechwan timur|0||Chungking; Neijiang@105.05,29.58; Chengtu
 jalan|Szechwan-Shensi|0|1936-37|Chengtu; Mianyang@104.74,31.47; Kwangyuan; Hanchung; Paoki; Sian
-jalan|Barat laut|0|jalur pasokan Soviet|Sian; Pingliang; Lanchow; Wuwei; Changyeh; Kiuchuan; Yumen; Ansi@95.80,40.52; Hami; Turfan; Tihwa; Wusu@84.68,44.43; Kuldja; Panfilov
+jalan|Barat laut|0|jalur pasokan Soviet|Sian; Pingliang; Lanchow; Wuwei; Changyeh; Kiuchuan; Yumen; Ansi@95.80,40.52; Hami; Turfan; Tihwa; Wusu@84.68,44.43; Kuldja; Zharkent
 jalan|Sinkiang selatan|0|jalan tanah|Turfan; Karashahr; Kucha; Aksu; Kashgar
 karavan|Taklamakan selatan|0||Kashgar; Yarkand; Khotan; Keriya@81.67,36.85; Cherchen@85.53,38.14; Charkhlik; Tunhwang
 jalan|Lanchow-Sining|0||Lanchow; Sining
@@ -277,7 +277,7 @@ jalan|Bataan|0||San Fernando; Dinalupihan@120.46,14.88; Balanga; Mariveles@120.4
 jalan|Baguio|0||Dagupan; Baguio
 jalan|Luzon jalan 1|0||Manila; Lucena; Naga; Legazpi
 jalan|Leyte|0||Tacloban; Ormoc@124.61,11.01
-jalan|Mindanao Sayre|0||Cagayan de Oro; Malaybalay; Kabacan@124.82,7.11; Davao
+jalan|Mindanao Sayre|0||Cagayan de Misamis; Malaybalay; Kabacan@124.82,7.11; Davao
 jalan|Mindanao Cotabato|0||Cotabato; Kabacan@124.82,7.11
 jalan|Cebu|0||Cebu; Toledo@123.64,10.38
 # ================================================================ JALAN INDIA, AFGANISTAN
@@ -332,3 +332,6 @@ sungai|Hwang Pu|1||Shanghai; Woosung
 sungai|Huai|2||Xixian@114.74,32.35; Zhengyangguan@116.52,32.47; Pengpu; Hongze@118.40,33.10
 sungai|Ying|1||Chowkow; Fowyang; Zhengyangguan@116.52,32.47
 sungai|Tarim hilir|1|mengalir ke Lop Nur pada masa itu|Korla@86.30,41.30; Lop Nur@89.90,40.55
+# ================================================================ PELENGKAP REL NATURAL EARTH
+rel|Jammu-Sialkot|0|1890, satu-satunya rel ke Jammu sebelum 1947|Sialkot@74.53,32.50; Jammu@74.86,32.73
+rel|Fukuyama (Kikonai-Gobanzaka)|1938|Shiriuchi Oktober 1937, Gobanzaka 1938; Matsumae baru 1953|Kikonai@140.43,41.68; Shiriuchi@140.42,41.60; Gobanzaka@140.27,41.54

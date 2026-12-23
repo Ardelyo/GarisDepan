@@ -4,7 +4,7 @@
 # waduk modern dan danau salah tahun dibuang; yang dibendung sebelum 1941 tetap
 WADUK_LAMA = {'Krishna Raja Sagar', 'Stanley Reservoir'}
 DANAU_BUANG = {'Songhua Hu', 'Aydar Ko‘l', 'Baidagang Shuiku'}
-DANAU_BUANG_DI = [(75.5, 24.8), (73.75, 33.2), (118.8, 29.6), (114.25, 33.05), (112.55, 33.35)]   # tanpa nama di Natural Earth: Rana Pratap, Mangla, Xinanjiang, Suyahu, Yahekou
+DANAU_BUANG_DI = [(76.04, 32.02), (75.60, 24.83), (73.69, 33.22), (118.83, 29.63), (114.25, 33.01), (112.56, 33.34)]   # tanpa nama di Natural Earth: Pong (1974), Gandhi Sagar (1960), Mangla (1967), Xinanjiang, Suyahu, Yahekou
 DANAU_TAMBAHAN = [
     # Dongting tahun 1930-an, jauh lebih luas daripada sekarang
     [(112.85, 28.92), (112.95, 29.12), (113.03, 29.30), (113.04, 29.42), (112.95, 29.52), (112.80, 29.50), (112.70, 29.35), (112.62, 29.15), (112.72, 28.95)],
@@ -166,3 +166,18 @@ RAPAT = [(2.00, [(105.0, -5.6), (108.8, -6.2), (111.0, -6.2), (114.5, -6.8), (11
          (0.70, [(66.0, 24.0), (70.0, 34.0), (75.0, 34.0), (80.0, 29.0), (88.0, 26.5), (88.0, 21.0), (80.0, 6.0), (72.0, 8.0)])]  # India: jauh dari medan perang
 # wilayah yang lebih kecil dari satu sel tetapi harus ada
 PAKSA = {'Makau': 'PT'}
+# rel sesudah 1941 di dalam daerah yang relnya diambil dari Natural Earth: dibuang
+REL_BUANG = [[(72.95, 18.6), (73.45, 18.4), (74.05, 16.0), (74.0, 15.42), (73.6, 15.5), (72.9, 17.5)], [(73.9, 15.1), (74.25, 15.2), (74.9, 13.9), (74.95, 12.95), (74.6, 12.9)],   # Konkan (1998)
+             [(75.58, 32.31), (75.80, 32.50), (75.30, 32.95), (75.10, 33.60), (74.60, 33.60), (74.70, 32.60), (75.00, 32.50), (75.40, 32.34)],                                           # Pathankot-Jammu-Udhampur (1971-2005)
+             [(140.60, 40.87), (140.76, 40.87), (140.80, 41.30), (140.20, 41.30), (140.20, 41.02), (140.50, 41.00)],                                                                     # Aomori-Kanita-Minmaya (1951-1958) dan jalur terowongan Seikan
+             [(139.95, 41.66), (140.42, 41.665), (140.60, 41.62), (140.60, 41.30), (139.95, 41.30)]]                                                                                     # Kikonai-Matsumae (1937-1953): bagian yang sudah ada pada 1941 digambar di jalur.txt
+
+# alur Sungai Kuning di hilir Huayuankou, kering dari Juni 1938 sampai Maret 1947
+HUANG_LAMA = [(113.70, 35.30), (113.70, 34.60), (115.0, 34.4), (117.5, 35.6), (119.8, 37.2), (119.8, 38.4), (117.6, 38.2), (115.6, 36.4)]
+
+# kantong yang sah: bercak pemilik kecil di dekat titik ini tidak dihaluskan
+KANTONG = [(113.55, 22.19), (124.36, -9.20), (72.83, 20.40), (71.0, 20.71), (73.04, 20.17), (73.83, 15.49), (110.41, 21.20), (114.16, 22.28), (114.08, 22.55),   # Makau, Oecusse, Daman, Diu, Dadra-Nagar Haveli, Goa, Fort Bayard, Hong Kong, Shenzhen
+           (116.68, 23.36), (118.09, 24.46), (114.02, 34.72), (113.50, 34.95), (91.86, 27.59), (121.24, 38.81), (121.62, 38.92),                    # Swatow, Amoy, Zhongmu, Bawangcheng, Tawang, Port Arthur, Dairen
+           (105.88, 13.8), (102.02, 19.7), (105.3, 14.8), (117.88, 4.10), (117.6, 39.05), (117.73, 24.48)]                                                          # tepi kanan Mekong, Sebatik selatan, koridor Tientsin-Tangku 1937
+BERCAK_JADI = [(98.39, 33.77, 'SC'), (102.89, 26.53, 'SC')]      # ujung Sikang di luar poligonnya: Shiqu dan Huidong
+KANTONG_GERILYA = [(115.8, 38.3), (112.3, 36.4), (113.5, 36.9), (113.55, 35.9), (118.5, 36.1), (118.3, 35.4), (115.3, 35.8), (120.0, 33.9), (118.4, 33.1), (109.6, 19.0), (114.2, 38.85), (110.75, 36.2)]
