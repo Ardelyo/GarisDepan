@@ -6,7 +6,7 @@ import { Acak } from './acak';
 import type { Dunia } from './dunia';
 import { Kisi } from './jalur';
 import { Medan } from './medan';
-import { ARMADA, EKONOMI, NEGARA, idN, type Blok, type Skenario } from './negara';
+import { ARMADA, EKONOMI, NEGARA, T, idN, pasangTeater, type Blok, type Skenario } from './negara';
 import { koalisi, rantaiFront, type Rantai } from './garis';
 import { Gelombang } from './gelombang';
 import { geserSayap, nilai, terapkan, terlindung, type Niat, type Sadar } from './sadar';
@@ -65,7 +65,7 @@ export const ISI: Record<Tipe, { men: number; tank: number; art: number; biaya: 
 };
 const MILISI = .13;
 const EMBER = 90;
-const BESAR = new Set(['DE', 'SU', 'UK', 'FR', 'IT']);
+const besar = (n: number) => T.besar.includes(NEGARA[n].kode);
 
 export class Sim {
   M: Medan; K: Kisi; R: Acak;
@@ -90,7 +90,7 @@ export class Sim {
   /** diisi oleh npc.ts */ pikirNPC: (s: Sim, n: Negara) => void = () => undefined;
 
   constructor(public D: Dunia, public sk: Skenario, benih = 7) {
-    this.R = new Acak(benih); this.K = new Kisi(D); this.mulai = new Date(sk.mulai + 'T06:00:00Z');
+    pasangTeater(sk.teater); this.R = new Acak(benih); this.K = new Kisi(D); this.mulai = new Date(sk.mulai + 'T06:00:00Z');
     this.M = new Medan(D, sk.tahun, this.perang); this.kosong = new Uint8Array(D.n);
     this.M.padaRebut = (s, d, k) => this.rebut(s, d, k);
     for (let i = 0; i < NEGARA.length; i++) {
@@ -116,7 +116,7 @@ export class Sim {
   kawan(a: number, b: number) { return a === b || this.sekutu[a * 64 + b] === 1; }
   milikDi(x: number, y: number) { return this.M.milik[this.sel(x, y)]; }
   // Soviet di tangan pemain mendapat kelonggaran lebih: tanpa itu ia kalah juga di tingkat Seimbang
-  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? (this.sulit < .8 ? .68 : this.sulit < 1.2 ? .8 : 1) * (this.pemain === 2 ? .82 : 1) : 1); }
+  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? (this.sulit < .8 ? .68 : this.sulit < 1.2 ? .8 : 1) * (T.ringan[NEGARA[this.pemain].kode] ?? 1) : 1); }
   daya(u: Korps) { return this.dayaDasar(u) * (u.men / u.men0) * (.2 + .8 * u.org) * (.4 + .6 * u.sup) * (1 + .45 * u.xp); }
   jiwa(nat: number) { let s = 0; for (const u of this.U) if (u.nat === nat) s += u.men; return s; }
   musim() { const m = this.tanggal.getUTCMonth(), d = this.tanggal.getUTCDate() / 30, t = m + d; return t >= 11 || t < 2.2 ? 1 : t >= 10.2 ? (t - 10.2) / .8 : t < 3.2 ? 1 - (t - 2.2) : 0; }
@@ -161,7 +161,7 @@ export class Sim {
       else { let r = this.R.f() * tot; let c = cand[0]; for (c of cand) { r -= c.w; if (r <= 0) break; } s = c.s; }
       if (s === undefined) return;
       const u = this.buat(nat, tipe, (s % g + .5) * 10 + this.R.r(-4, 4), (((s / g) | 0) + .5) * 10 + this.R.r(-4, 4), this.R.r(.9, 1));
-      u.xp = nat === 1 ? .35 : u.xp;
+      u.xp = T.pengalaman[NEGARA[nat].kode] ?? u.xp;
     };
     for (let i = 0; i < inf; i++) pakai('inf', i, inf); for (let i = 0; i < arm; i++) pakai('arm', i + 9, arm);
     tot = 0;
@@ -276,7 +276,7 @@ export class Sim {
     let b = a, bw = w[a] * 1.15 + .3 * this.bobotKuasa(a); for (let n = 1; n < NEGARA.length; n++) if (w[n] > bw) { bw = w[n]; b = n; } return b;
   }
   private wAcc = new Float32Array(64);
-  private bobotKuasa(n: number) { return this.N[n].pemain ? 1.3 : BESAR.has(NEGARA[n].kode) ? 1 : .34; }
+  private bobotKuasa(n: number) { return this.N[n].pemain ? 1.3 : besar(n) ? 1 : .34; }
   /** Rapikan batas antar-sekutu di tanah pendudukan: tonjolan & bercak surut dari tepinya. Seluruh peta disapu sekali sehari, beberapa baris per langkah. */
   private rapikanLangkah(dt: number) {
     const { milik, inti, d8, diFront } = this.M, D = this.D, g = D.gw, w = this.wAcc; const y0 = Math.floor(this.jam.rapi); this.jam.rapi += dt * D.gh; const y1 = Math.min(D.gh - 1, Math.floor(this.jam.rapi)); if (this.jam.rapi >= D.gh - 1) this.jam.rapi = 1;
@@ -710,7 +710,7 @@ export class Sim {
       if (n.ikut) { n.orang = Math.min(1.6e6, n.orang + n.dOrang); n.industri = Math.max(0, Math.min(600, n.industri + n.dIndustri * (n.pemain && n.dIndustri > 0 ? [1.8, 1.5, 1.15][this.sulit < .8 ? 0 : this.sulit < 1.2 ? 1 : 2] : 1))); } else { n.orang = Math.min(4e5, n.orang + n.dOrang * .3); n.industri = Math.max(0, Math.min(220, n.industri + Math.max(.05, n.dIndustri * .55))); }
       const slot = this.slot(n); for (let k = Math.min(slot, n.antre.length) - 1; k >= 0; k--) { const q = n.antre[k]; if (--q.sisa <= 0) { n.antre.splice(k, 1); this.lahirkan(n, q.tipe); if (n.ulang) this.rekrut(n.id, n.ulang); } }
       const ibuJatuh = n.ibu >= 0 && !this.kawan(n.id, this.M.milik[tepiKota[n.ibu].s]) ? 1 : 0;
-      const batas = ibuJatuh ? ((n.id === 4 ? .66 : n.id === 2 ? .62 : n.id === 1 ? .6 : .55) + Math.min(.25, Math.max(0, this.hari - 300) * .0005)) * (n.pemain ? this.sulit < .8 ? .5 : this.sulit < 1.2 ? .65 : .9 : 1) + (this.pemain >= 0 && this.musuh(this.pemain, n.id) ? this.sulit < .8 ? .08 : this.sulit < 1.2 ? .05 : 0 : 0) : .2;
+      const batas = ibuJatuh ? ((T.kapitulasi[NEGARA[n.id].kode] ?? .55) + Math.min(.25, Math.max(0, this.hari - 300) * .0005)) * (n.pemain ? this.sulit < .8 ? .5 : this.sulit < 1.2 ? .65 : .9 : 1) + (this.pemain >= 0 && this.musuh(this.pemain, n.id) ? this.sulit < .8 ? .08 : this.sulit < 1.2 ? .05 : 0 : 0) : .2;
       if (n.ikut && (n.nilai / n.nilai0 < batas || (this.M.luas[n.id] < 14))) this.menyerah(n);
     }
     this.cekAkhir();
@@ -734,15 +734,15 @@ export class Sim {
   }
   /** Benih sapuan: tiap sel pemenang yang menempel. Negara tanpa perbatasan darat dimulai dari pantai lawannya. */
   mulaiGelombang(n: Negara) {
-    const M = this.M, D = this.D, besar = (o: number) => { let b = o, v = -1; for (const q of this.N) if (q.hidup && !q.lemah && this.kawan(o, q.id) && this.musuh(n.id, q.id)) { const z = this.bobotKuasa(q.id) * (this.jiwa(q.id) + 1); if (z > v) { v = z; b = q.id; } } return b; };
-    const wakil = new Map<number, number>(); const ke = (o: number) => { let v = wakil.get(o); if (v === undefined) wakil.set(o, v = BESAR.has(NEGARA[o].kode) || this.N[o].pemain ? o : besar(o)); return v; };
+    const M = this.M, D = this.D, terkuat = (o: number) => { let b = o, v = -1; for (const q of this.N) if (q.hidup && !q.lemah && this.kawan(o, q.id) && this.musuh(n.id, q.id)) { const z = this.bobotKuasa(q.id) * (this.jiwa(q.id) + 1); if (z > v) { v = z; b = q.id; } } return b; };
+    const wakil = new Map<number, number>(); const ke = (o: number) => { let v = wakil.get(o); if (v === undefined) wakil.set(o, v = besar(o) || this.N[o].pemain ? o : terkuat(o)); return v; };
     const benih: { s: number; ke: number }[] = []; for (let k = 0; k < M.nFront; k++) { const i = M.front[k], o = M.milik[i]; if (this.musuh(o, n.id) && !this.N[o].lemah && M.d8.some(d => M.milik[i + d] === n.id)) benih.push({ s: i, ke: ke(o) }); }
     if (!benih.length) for (let i = 0; i < D.n; i++) if (D.pantai[i] && this.musuh(M.milik[i], n.id) && !this.N[M.milik[i]].lemah) benih.push({ s: i, ke: ke(M.milik[i]) });
     const lawan = this.N.find(q => q.hidup && !q.lemah && this.musuh(n.id, q.id))?.id ?? 0; this.gel.push(new Gelombang(D, M, n.id, benih, lawan ? ke(lawan) : 0));
   }
   /** Siapa yang mewarisi sel negara yang menyerah: Vichy untuk zonanya, selebihnya pemenang yang datang dari arah itu. */
   private pewaris(nat: number, s: number, akar: number) {
-    const vi = idN('VI'); if (nat === idN('FR') && this.D.awal[1941].milik[s] === vi) { const V = this.N[vi]; if (!V.hidup) { V.hidup = true; V.ikut = false; V.lemah = 0; } if (!V.ikut) { this.M.inti[s] = vi; return vi; } }
+    for (const [asal, ke, th] of T.penerus) { const vi = idN(ke); if (nat !== idN(asal) || this.D.awal[th].milik[s] !== vi) continue; const V = this.N[vi]; if (!V.hidup) { V.hidup = true; V.ikut = false; V.lemah = 0; } if (!V.ikut) { this.M.inti[s] = vi; return vi; } }
     let a = akar; if (!this.N[a]?.hidup || this.N[a].lemah || !this.musuh(nat, a)) a = this.N.find(q => q.hidup && !q.lemah && this.musuh(nat, q.id))?.id ?? akar; return this.penerima(s, a);
   }
   /** Serpihan wilayah kecil tanpa pasukan ditandai, supaya tertutup walau masih punya pelabuhan. */
@@ -775,7 +775,7 @@ export class Sim {
     if (!lawan.length || this.sendirian > 90) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); }
   }
   /** lawan yang harus ditumbangkan pemain untuk menang */
-  lawanUtama(i: number) { const p = this.N[this.pemain], n = this.N[i]; if (i === this.pemain || this.kawan(i, this.pemain)) return false; const besar = ['DE', 'SU', 'UK', 'FR', 'IT'].includes(NEGARA[i].kode); return (besar && (!!n.blok && n.blok !== p.blok || n.ikut)) || this.musuh(i, this.pemain) && besar; }
+  lawanUtama(i: number) { const p = this.N[this.pemain], n = this.N[i]; if (i === this.pemain || this.kawan(i, this.pemain)) return false; return besar(i) && (!!n.blok && n.blok !== p.blok || n.ikut || this.musuh(i, this.pemain)); }
 }
 
 export function romawi(n: number) { const t: [number, string][] = [[100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]; let s = ''; for (const [v, r] of t) while (n >= v) { s += r; n -= v; } return s; }

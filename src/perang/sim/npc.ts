@@ -2,7 +2,7 @@
  * Jenderal NPC. Berpikir per sektor garis depan: di mana kami unggul, apa yang layak direbut, mana yang bisa dijepit.
  * Memakai perintah yang sama persis dengan pemain; tidak punya sumber daya tersembunyi.
  */
-import { NEGARA, idN } from './negara';
+import { NEGARA, T, idN } from './negara';
 import type { Korps, Negara, Sim } from './sim';
 import { halus } from './garis';
 
@@ -40,10 +40,10 @@ export function pikirNPC(s: Sim, n: Negara) {
   // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
   for (const o of ops) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean); if (uu.length && uu.reduce((a, u) => a + u.sup, 0) / uu.length < .3) s.batalkan(o.id); }
   const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55);
-  const batas = Math.max(1, Math.min(id === 1 || id === 2 ? 5 : 2, Math.round(punya.length / 11))) + (s.sulit > 1.2 ? 1 : 0);
+  const batas = Math.max(1, Math.min(T.operasi[NEGARA[id].kode] ?? 2, Math.round(punya.length / 11))) + (s.sulit > 1.2 ? 1 : 0);
   if (ops.length < batas && siap.length > 2) {
-    const agresif = id === idN('DE') ? 1.25 : id === idN('SU') ? (s.hari > 150 ? 1.15 : .62) : ['UK', 'FI', 'IT', 'RO'].includes(NEGARA[id].kode) ? .95 : .8;
-    const musim = s.musim() > .5 && id === 1 ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;
+    const ag = T.agresif[NEGARA[id].kode] ?? .8, agresif = typeof ag === 'number' ? ag : s.hari > ag[1] ? ag[2] : ag[0];
+    const musim = s.musim() > .5 && T.gentarDingin.includes(NEGARA[id].kode) ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;
     for (const k of S) {
       if (ops.some(o => Math.hypot(o.ux - k.x, o.uy - k.y) < 230)) continue;
       const bisa = siap.filter(u => Math.hypot(u.x - k.x, u.y - k.y) < 330).sort((a, b) => s.daya(b) - s.daya(a)).slice(0, 9).reduce((a, u) => a + s.daya(u), 0);
@@ -87,12 +87,8 @@ export function lengkung(a: [number, number], arah: [number, number], b: [number
   return o;
 }
 
-const SELERA: Record<string, [string, number][]> = {
-  DE: [['DK', 40], ['NO', 60], ['NL', 95], ['BE', 95], ['YU', 170], ['GR', 200], ['SU', 330]], SU: [['EE', 50], ['LV', 60], ['LT', 70], ['FI', 80], ['RO', 210], ['DE', 420]],
-  IT: [['GR', 150], ['YU', 170], ['FR', 120]], UK: [], FR: [], HU: [['YU', 190]], BG: [['GR', 210]], RO: [], TR: [],
-};
 function diplomasi(s: Sim, n: Negara) {
-  if (s.sk.tahun !== 1939 || s.R.f() > .3) return; const l = SELERA[NEGARA[n.id].kode]; if (!l) return;
+  const S = T.selera[s.sk.id]; if (!S || s.R.f() > .3) return; const l = S[NEGARA[n.id].kode]; if (!l) return;
   for (const [k, h] of l) {
     const t = idN(k); if (s.hari < h || !s.N[t].hidup || s.musuh(n.id, t) || s.kawan(n.id, t)) continue;
     const kami = kuat(s, n.id), beban = s.N.filter(q => q.hidup && s.musuh(n.id, q.id)).reduce((a, q) => a + kuat(s, q.id), 0); if (kami < (beban * .45 + kuat(s, t)) * (k === 'DE' ? .42 : 1.02)) continue;
@@ -103,7 +99,7 @@ const kuat = (s: Sim, n: number) => s.U.reduce((a, u) => a + (u.nat === n ? s.da
 
 /** pendaratan: cari pantai musuh yang kosong */
 function invasi(s: Sim, n: Negara, punya: Korps[]) {
-  const id = n.id; if (!['UK', 'IT', 'DE', 'FR'].includes(NEGARA[id].kode) || s.O.some(o => o.nat === id && o.jenis === 'darat') || s.hari < 70 || s.hari - (n.mendarat ?? -999) < 75 || s.armada(id) < s.armadaMusuh(id) * .5) return;
+  const id = n.id; if (s.hari < (T.pendarat[NEGARA[id].kode] ?? 1e9) || s.O.some(o => o.nat === id && o.jenis === 'darat') || s.hari - (n.mendarat ?? -999) < 75 || s.armada(id) < s.armadaMusuh(id) * .5) return;
   const siap = punya.filter(u => !u.op && !u.jalur && u.org > .8 && u.tempur < .05 && u.men > u.men0 * .8 && u.keadaan === 'garis'); if (siap.length < 8) return;
   const p = s.D.kota.filter(k => s.M.milik[k.s] === id && laut(s, k.s) >= 0), t = s.D.kota.filter(k => s.musuh(id, s.M.milik[k.s]) && laut(s, k.s) >= 0);
   let b: { a: [number, number]; e: [number, number]; m: [number, number]; v: number } | null = null;

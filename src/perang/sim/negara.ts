@@ -1,4 +1,4 @@
-/** Identitas negara. Indeks mengikuti CODES di bake.py. */
+/** Identitas negara dan aturan tiap teater (peta). Indeks negara mengikuti daftar negara di peta/<teater>/dunia.json. */
 export type Bentuk = 'belah' | 'bulat' | 'kotak';
 export type Blok = 'poros' | 'sekutu' | 'komintern' | '';
 export interface NegaraMeta {
@@ -11,7 +11,7 @@ export interface NegaraMeta {
 }
 const N = (kode: string, nama: string, sifat: string, ibu: string, w: [string, string, string], aksen: string, mutu = .8): NegaraMeta => ({ kode, nama, sifat, ibu, w, aksen, mutu });
 
-export const NEGARA: NegaraMeta[] = [
+const NEGARA_EROPA: NegaraMeta[] = [
   N('--', 'Tak bertuan', '', '', ['#3a4547', '#d8d8cc', '#8b9198'], '#9aa5a8', .5),
   N('DE', 'Jerman', 'Jerman', 'Berlin', ['#2a3136', '#777a68', '#a3303f'], '#d6dde0', 1.12),
   N('SU', 'Uni Soviet', 'Soviet', 'Moskwa', ['#552a2f', '#b98268', '#b0525c'], '#e0455c', .82),
@@ -46,32 +46,70 @@ export const NEGARA: NegaraMeta[] = [
   N('VI', 'Prancis Vichy', 'Vichy', 'Lyon', ['#474f72', '#a6ac99', '#6d93a8'], '#a9b6ea', .64),
 ];
 /** pengali industri dan armada; kota memakai populasi modern, jadi kekuatan ekonomi era itu dikoreksi di sini */
-export const EKONOMI: Record<string, number> = { DE: 2.5, SU: .92, UK: 1.75, FR: .82, IT: 1.1, PL: 1.25, FI: 3.2, RO: 1.5, HU: 1.5, BE: 1.6, NL: 1.3, GR: 1.6, YU: 1.5, BG: 1.4, TR: .6, IR: .3, IQ: .3, ES: .8 };
-export const ARMADA: Record<string, number> = { UK: 6, FR: 2.2, IT: 1.7, DE: 1.1, SU: .7 };
+const EKONOMI_EROPA: Record<string, number> = { DE: 2.5, SU: .92, UK: 1.75, FR: .82, IT: 1.1, PL: 1.25, FI: 3.2, RO: 1.5, HU: 1.5, BE: 1.6, NL: 1.3, GR: 1.6, YU: 1.5, BG: 1.4, TR: .6, IR: .3, IQ: .3, ES: .8 };
+const ARMADA_EROPA: Record<string, number> = { UK: 6, FR: 2.2, IT: 1.7, DE: 1.1, SU: .7 };
 export const idN = (k: string) => NEGARA.findIndex(n => n.kode === k);
 
 export interface Kekuatan { inf: number; arm: number }
 export interface Skenario {
-  id: string; judul: string; sub: string; tahun: 1939 | 1941; mulai: string;
+  id: string; judul: string; sub: string; teater: IdTeater; tahun: number; mulai: string;
   blok: Record<Exclude<Blok, ''>, string[]>;
   perang: [string, string][];
   pasukan: Record<string, [number, number]>;
   /** negara yang disarankan untuk dimainkan */
   main: string[];
 }
-export const SKENARIO: Skenario[] = [
+const SKENARIO_EROPA: Skenario[] = [
   {
-    id: 'timur41', judul: 'Front Timur', sub: 'Juni 1941. Garis 2.000 km langsung terbuka.', tahun: 1941, mulai: '1941-06-22',
+    id: 'timur41', teater: 'eropa', judul: 'Front Timur', sub: 'Juni 1941. Garis 2.000 km langsung terbuka.', tahun: 1941, mulai: '1941-06-22',
     blok: { poros: ['DE', 'IT', 'RO', 'HU', 'SK', 'FI', 'BG'], sekutu: ['UK', 'SU'], komintern: [] },
     perang: [['DE', 'SU'], ['DE', 'UK']],
     pasukan: { DE: [58, 13], IT: [15, 2], RO: [10, 1], HU: [4, 0], SK: [1, 0], FI: [8, 0], BG: [4, 0], SU: [66, 12], UK: [15, 4], VI: [5, 0], TR: [12, 0], ES: [9, 0], PT: [3, 0], SE: [5, 0], CH: [4, 0], IR: [4, 0], IQ: [2, 0], IE: [1, 0], SA: [1, 0] },
     main: ['SU', 'DE', 'UK', 'FI', 'RO', 'IT'],
   },
   {
-    id: 'eropa39', judul: 'Eropa 1939', sub: 'September 1939. Semua negara masih bisa memilih jalannya.', tahun: 1939, mulai: '1939-09-01',
+    id: 'eropa39', teater: 'eropa', judul: 'Eropa 1939', sub: 'September 1939. Semua negara masih bisa memilih jalannya.', tahun: 1939, mulai: '1939-09-01',
     blok: { poros: ['DE', 'SK'], sekutu: ['UK', 'FR', 'PL'], komintern: ['SU'] },
     perang: [['DE', 'PL'], ['DE', 'UK'], ['DE', 'FR']],
     pasukan: { DE: [44, 8], SK: [1, 0], PL: [19, 1], UK: [11, 2], FR: [38, 4], SU: [54, 9], IT: [24, 2], ES: [9, 0], PT: [3, 0], IE: [1, 0], NO: [2, 0], SE: [5, 0], FI: [7, 0], DK: [1, 0], NL: [5, 0], BE: [8, 0], CH: [5, 0], HU: [4, 0], RO: [11, 0], YU: [11, 0], BG: [5, 0], GR: [7, 0], TR: [12, 0], EE: [1, 0], LV: [1, 0], LT: [1, 0], IQ: [2, 0], IR: [4, 0], SA: [1, 0] },
     main: ['DE', 'FR', 'PL', 'SU', 'UK', 'IT', 'TR', 'ES'],
   },
 ];
+
+// ------------------------------------------------------------ teater
+export type IdTeater = 'eropa' | 'asia';
+export interface Teater {
+  id: IdTeater; nama: string; /** subfolder di public/peta, berakhiran garis miring bila ada */ folder: string;
+  negara: NegaraMeta[]; ekonomi: Record<string, number>; armada: Record<string, number>; skenario: Skenario[];
+  /** kekuatan besar: harus ditumbangkan untuk menang, dan tidak menyerahkan tanah rebutannya ke sekutu */ besar: string[];
+  /** porsi nilai negeri yang tersisa saat menyerah setelah ibu kotanya jatuh; bawaan .55 */ kapitulasi: Record<string, number>;
+  /** keberanian menyerang NPC menurut hari perang; bawaan .8 */ agresif: Record<string, number | [awal: number, hari: number, sesudah: number]>;
+  /** paling banyak operasi NPC serentak; bawaan 2 */ operasi: Record<string, number>;
+  /** negara yang mengirim pendaratan, dan hari pertama yang diizinkan */ pendarat: Record<string, number>;
+  /** perang yang dipilih NPC sendiri: [skenario, penyerang, [sasaran, hari paling awal]] */ selera: Record<string, Record<string, [string, number][]>>;
+  /** pengali kekuatan lawan bila pemain memimpin negara ini */ ringan: Record<string, number>;
+  /** negara yang serangannya tersendat di musim dingin */ gentarDingin: string[];
+  /** pengalaman tempur awal */ pengalaman: Record<string, number>;
+  /** negara yang lahir dari sisa negara lain saat menyerah: [asal, pewaris, tahun peta zonanya] */ penerus: [string, string, number][];
+  /** tahun peta batas asli, dasar kepemilikan sah tanah pendudukan */ tahunAsli: number;
+  /** negara yang sudah melebur ke negara lain pada skenario sesudah tahunAsli */ lebur: Record<string, string>;
+  iklim: 'eropa' | 'asia';
+}
+export const TEATER: Partial<Record<IdTeater, Teater>> = {
+  eropa: {
+    id: 'eropa', nama: 'Eropa', folder: '', negara: NEGARA_EROPA, ekonomi: EKONOMI_EROPA, armada: ARMADA_EROPA, skenario: SKENARIO_EROPA,
+    besar: ['DE', 'SU', 'UK', 'FR', 'IT'], kapitulasi: { FR: .66, SU: .62, DE: .6 }, agresif: { DE: 1.25, SU: [.62, 150, 1.15], UK: .95, FI: .95, IT: .95, RO: .95 }, operasi: { DE: 5, SU: 5 },
+    pendarat: { UK: 70, IT: 70, DE: 70, FR: 70 }, ringan: { SU: .82 }, gentarDingin: ['DE'], pengalaman: { DE: .35 }, penerus: [['FR', 'VI', 1941]], tahunAsli: 1939, lebur: {}, iklim: 'eropa',
+    selera: { eropa39: {
+      DE: [['DK', 40], ['NO', 60], ['NL', 95], ['BE', 95], ['YU', 170], ['GR', 200], ['SU', 330]], SU: [['EE', 50], ['LV', 60], ['LT', 70], ['FI', 80], ['RO', 210], ['DE', 420]],
+      IT: [['GR', 150], ['YU', 170], ['FR', 120]], HU: [['YU', 190]], BG: [['GR', 210]],
+    } },
+  },
+};
+/** Teater yang sedang dipakai. Ikatan hidup: semua modul melihat daftar negara teater aktif. Hanya satu perang berjalan pada satu waktu. */
+export let T: Teater = TEATER.eropa!;
+export let NEGARA: NegaraMeta[] = T.negara, EKONOMI = T.ekonomi, ARMADA = T.armada;
+export function pasangTeater(id: IdTeater): Teater { const t = TEATER[id]; if (!t) throw new Error(`teater ${id} tidak ada`); if (t !== T) { T = t; NEGARA = t.negara; EKONOMI = t.ekonomi; ARMADA = t.armada; } return t; }
+/** semua skenario dari semua teater, urut tampil */
+export const SKENARIO: Skenario[] = Object.values(TEATER).flatMap(t => t!.skenario);
+export const cariSkenario = (id: string) => SKENARIO.find(k => k.id === id);

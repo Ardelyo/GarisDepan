@@ -73,15 +73,16 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
   return {
     gw, gh, n, km: meta.km, sel: meta.sel, kode: meta.negara, kota: meta.kota, kotaDi, jenis: L.jenis, walk,
     gunung: L.gunung, hutan: L.hutan, jalan: L.jalan, rel: L.rel, sungai: L.sungai, kering: L.kering, pantai, laju, tahan, riak,
-    awal: { 1939: { milik: L.o1939, utuh: L.i1939 }, 1941: { milik: L.o1941, utuh: L.i1941 } },
+    awal: Object.fromEntries(meta.lapisan.filter(k => /^o\d{4}$/.test(k)).map(k => [+k.slice(1), { milik: L[k], utuh: L['i' + k.slice(1)] }])),
     bayang: Int32Array.from(by), bayangSumber: Int32Array.from(bs),
   };
 }
 
-export async function muatDunia(base: string): Promise<Dunia> {
+/** folder: subfolder teater di dalam peta/ */
+export async function muatDunia(base: string, folder = ''): Promise<Dunia> {
   const [meta, buf] = await Promise.all([
-    fetch(base + 'peta/dunia.json').then(r => r.json() as Promise<Meta>),
-    fetch(base + 'peta/sel.dat').then(r => r.arrayBuffer()),
+    fetch(base + 'peta/' + folder + 'dunia.json').then(r => r.json() as Promise<Meta>),
+    fetch(base + 'peta/' + folder + 'sel.dat').then(r => r.arrayBuffer()),
   ]);
   const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
   return rakitDunia(meta, new Uint8Array(await new Response(st).arrayBuffer()));

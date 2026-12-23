@@ -7,6 +7,7 @@
  *
  * Aturan anti-bolong: sel hanya bisa berpindah bila bertetangga dengan sel milik penyerang yang sudah mapan.
  */
+import { NEGARA, T, idN } from './negara';
 import type { Dunia } from './dunia';
 
 export const ORTO = 1, DIAG = .7;
@@ -39,8 +40,8 @@ export class Medan {
   constructor(public D: Dunia, tahun: number, public perang: Uint8Array) {
     const n = D.n, a = D.awal[tahun];
     this.milik = a.milik.slice(); this.inti = a.milik.slice();
-    // 1941: tanah pendudukan tetap berinti negara asalnya, kecuali Vichy yang mewarisi Prancis
-    if (tahun === 1941) { const o = D.awal[1939].milik, fr = D.kode.indexOf('FR'), vi = D.kode.indexOf('VI'); for (let i = 0; i < n; i++) this.inti[i] = a.milik[i] === vi ? vi : o[i] === fr && a.milik[i] !== vi ? fr : o[i]; }
+    // skenario belakangan: tanah pendudukan tetap berinti negara asalnya, kecuali negara penerus (Vichy) yang mewarisinya
+    if (tahun !== T.tahunAsli) { const o = D.awal[T.tahunAsli].milik, waris = new Set(T.penerus.map(p => idN(p[1]))), ganti = NEGARA.map((q, i) => T.lebur[q.kode] ? idN(T.lebur[q.kode]) : i); for (let i = 0; i < n; i++) this.inti[i] = waris.has(a.milik[i]) ? a.milik[i] : ganti[o[i]]; }
     this.utuh = new Float32Array(n); for (let i = 0; i < n; i++) this.utuh[i] = a.utuh[i] / 255;
     this.direbut = new Float32Array(n).fill(-999); this.panas = new Float32Array(n);
     this.laju = new Float32Array(n); this.penyerang = new Uint8Array(n);
