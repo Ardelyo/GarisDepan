@@ -7,7 +7,7 @@ K=$1; NE=$2; SINI=$(cd "$(dirname "$0")" && pwd); mkdir -p "$K/ubin9" "$K/wc" "$
 ambil() { [ -s "$2" ] || { curl -fsSL --retry 4 -o "$2.sebagian" "$1" && mv "$2.sebagian" "$2"; }; }
 
 # Natural Earth 1:10 juta (domain publik)
-for q in physical/ne_10m_land physical/ne_10m_lakes cultural/ne_10m_railroads cultural/ne_10m_roads cultural/ne_10m_admin_1_states_provinces; do
+for q in physical/ne_10m_land physical/ne_10m_minor_islands cultural/ne_10m_railroads cultural/ne_10m_roads cultural/ne_10m_admin_1_states_provinces; do
   n=${q#*/}; ambil "https://naciscdn.org/naturalearth/10m/$q.zip" "$NE/$n.zip"; [ -d "$NE/$n" ] || unzip -q "$NE/$n.zip" -d "$NE/$n"
 done
 # ketinggian: petak terrarium zoom 9, Mapzen Terrain Tiles di AWS Open Data (SRTM dan lainnya)

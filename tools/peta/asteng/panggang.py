@@ -306,7 +306,9 @@ def jenis_sel():
         o = tuple(slice(max(0, t.start - 1), t.stop + 1) for t in o); t = ndi.binary_dilation(l2[o] == i, structure=delapan); v = np.unique(lp[o][t]); 
         if len(v[v > 0]) < 2: jenis[o][l2[o] == i] = 0
     # genangan laut yang terkurung daratan (muara, teluk sempit) menjadi darat, atau perairan dangkal bila lebih dari dua sel
-    l0, _ = ndi.label(jenis == 0, structure=empat); uk = np.bincount(l0.ravel()); k = (jenis == 0) & (uk[l0] < 40); jenis[k & (uk[l0] < 3)] = 1; jenis[k & (uk[l0] >= 3)] = 2; print('genangan terkurung', int(k.sum()))
+    l0, _ = ndi.label(jenis == 0, structure=empat); uk = np.bincount(l0.ravel()); k = (jenis == 0) & (uk[l0] < 40); dua = np.zeros(len(uk), bool)
+    for t in np.unique(l0[k]): w = np.unique(milik[ndi.binary_dilation(l0 == t, structure=delapan) & (jenis == 1)]); dua[t] = (w > 0).sum() > 1     # di antara dua pulau tetap air
+    jenis[k & (uk[l0] < 3) & ~dua[l0]] = 1; jenis[k & ((uk[l0] >= 3) | dua[l0])] = 2; print('genangan terkurung', int(k.sum()))
     # yang tidak bisa dimasuki: pulau mungil tanpa tempat, dan pinggir peta di sisi Papua
     w = jenis > 0; lb2, k = ndi.label(w, structure=delapan); uk = np.bincount(lb2.ravel()); kt = np.zeros(k + 1, bool)
     for q in T: i, j = sel_kota(q['x'], q['y']); kt[np.unique(lb2[j - 1:j + 2, i - 1:i + 2])] = True
@@ -382,6 +384,23 @@ def sel():
     l = {n: perSel(np.asarray(muat(f'l-{n}-{Z}'))) for n in ('hutan', 'sawah', 'kebun', 'rawa', 'gersang')}; u1 = lambda a: np.clip(a, 0, 255).astype('u1')
     L['jenis'] = jenis; L['gunung'] = u1(beda / 1100 * 255); L['tinggi'] = u1(t / 12); L['hutan'] = u1(l['hutan'] * 255); L['kering'] = u1(l['gersang'] * 255); L['sawah'] = u1(l['sawah'] * 255); L['kebun'] = u1(l['kebun'] * 255); L['rawa'] = u1(l['rawa'] * 255)
     ada = lambda n: perSel(np.asarray(muat(n)).astype('f4')) * B; L['rel'] = u1(ada(f'm-rel-{Z}') * 235); L['jalan'] = np.maximum(u1(ada(f'm-jalan-{Z}') * 235), np.minimum(u1(ada(f'm-setapak-{Z}') * 235), 100))
+    # jalur di tepi pantai yang jatuh di sel laut digeser ke darat di sebelahnya, supaya tidak putus satu sel di tengah jalan
+    injak = np.isin(jenis, (1, 2))
+    for q in json.load(open(f'{KISI}/jalur-{Z}.json')):
+        n, v = ('rel', 120) if q['j'] == 'rel' else ('jalan', 120 if q['j'] == 'jalan' else 60); dulu = None
+        for g in q['g']:
+            g = np.array(g) / SEL; r = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(g, axis=0).T))]); w = np.arange(0, r[-1] + .25, .25)
+            for x, y in zip(np.interp(w, r, g[:, 0]).astype(int), np.interp(w, r, g[:, 1]).astype(int)):
+                if not (2 < x < GW - 3 and 2 < y < GH - 3): dulu = None; continue
+                if not injak[y, x]:
+                    a = [(dx * dx + dy * dy, y + dy, x + dx) for dy in (-2, -1, 0, 1, 2) for dx in (-2, -1, 0, 1, 2) if injak[y + dy, x + dx]]
+                    if not a: dulu = None; continue
+                    _, y, x = min(a)
+                while dulu and 1 < max(abs(y - dulu[0]), abs(x - dulu[1])) < 6:         # isi lompatan: tetangga darat yang paling mendekat
+                    t = min(((abs(y - Y) ** 2 + abs(x - X) ** 2, Y, X) for Y in range(dulu[0] - 1, dulu[0] + 2) for X in range(dulu[1] - 1, dulu[1] + 2) if injak[Y, X]))
+                    if t[1:] == dulu: break
+                    dulu = t[1:]; L[n][dulu] = max(v, L[n][dulu])
+                L[n][y, x] = max(v, L[n][y, x]); dulu = (y, x)
     sg = np.zeros((GH, GW), 'f4')
     for r, v, q in sungai_px():                                                 # tiap sel yang dilewati alur mendapat nilai sungainya, bukan rata-rata luas
         x = np.clip((r[:, 0] / B).astype(int), 0, GW - 1); y = np.clip((r[:, 1] / B).astype(int), 0, GH - 1); np.maximum.at(sg, (y, x), 40 + 215 * float(halus(math.log10(max(q, 20)), 1.5, 3.75)))
