@@ -1,13 +1,13 @@
 #!/bin/sh
 # Unduh bahan mentah peta Asia Tenggara. Pakai: sh tools/peta/asteng/ambil.sh <folder-kerja> <folder-natural-earth>
 # Sekitar 1,2 GB dan bisa diulang: berkas yang sudah ada dilewati. Perlu curl, unzip, dan python3 dengan rasterio (hanya untuk WorldCover).
-# Sesudahnya: mentah.py <kerja>, sungai.py <kerja>, lalu panggang.py <kerja> public/peta/asteng --ne <folder-natural-earth>
+# Sesudahnya: mentah.py <kerja>, sungai.py <kerja>, panggang.py <kerja> public/peta/asteng --ne <folder-natural-earth>, lalu rupa.py <kerja> public/peta/asteng --karang <folder-natural-earth>/ne_10m_reefs
 set -eu
 K=$1; NE=$2; SINI=$(cd "$(dirname "$0")" && pwd); mkdir -p "$K/ubin9" "$K/wc" "$K/hujan" "$K/hidro/isi" "$NE"
 ambil() { [ -s "$2" ] || { curl -fsSL --retry 4 -o "$2.sebagian" "$1" && mv "$2.sebagian" "$2"; }; }
 
 # Natural Earth 1:10 juta (domain publik)
-for q in physical/ne_10m_land physical/ne_10m_minor_islands cultural/ne_10m_railroads cultural/ne_10m_roads cultural/ne_10m_admin_1_states_provinces; do
+for q in physical/ne_10m_land physical/ne_10m_minor_islands physical/ne_10m_reefs cultural/ne_10m_railroads cultural/ne_10m_roads cultural/ne_10m_admin_1_states_provinces; do
   n=${q#*/}; ambil "https://naciscdn.org/naturalearth/10m/$q.zip" "$NE/$n.zip"; [ -d "$NE/$n" ] || unzip -q "$NE/$n.zip" -d "$NE/$n"
 done
 # ketinggian: petak terrarium zoom 9, Mapzen Terrain Tiles di AWS Open Data (SRTM dan lainnya)

@@ -3,7 +3,7 @@ import { NEGARA, T } from '../sim/negara';
 import type { Tipe } from '../sim/sim';
 export type Bentuk = 'bulat' | 'belah' | 'kotak';
 /** warna pion yang dipilih tangan, menurut teater: kode negara yang sama bisa berwarna lain di peta lain */
-const KHUSUS: Record<string, Record<string, [string, string]>> = { eropa: { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] }, asia: { JP: ['#5a1a26', '#a9505c'], CN: ['#0c3450', '#3f7fae'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], SU: ['#33264a', '#7b62a4'] } };
+const KHUSUS: Record<string, Record<string, [string, string]>> = { eropa: { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] }, asia: { JP: ['#5a1a26', '#a9505c'], CN: ['#0c3450', '#3f7fae'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], SU: ['#33264a', '#7b62a4'] }, asteng: { JP: ['#5a1a26', '#a9505c'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], US: ['#26376a', '#5f80c8'], TH: ['#4c4d12', '#9a9c38'], IC: ['#1f4a62', '#5590ab'] } };
 function campur(a: string, b: string, t: number) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16); const f = (s: number) => Math.round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t); return `rgb(${f(16)},${f(8)},${f(0)})`; }
 type RGB = [number, number, number];
 const urai = (h: string): RGB => { const p = parseInt(h.slice(1), 16); return [p >> 16, (p >> 8) & 255, p & 255]; };
