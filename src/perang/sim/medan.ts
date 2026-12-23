@@ -25,8 +25,10 @@ export class Medan {
   front: Int32Array; nFront = 0; diFront: Int32Array;
   /** jumlah sel per negara */
   luas = new Int32Array(64);
-  /** baris yang berubah sejak unggah terakhir ke GPU */
-  yMin = 0; yMax: number;
+  /** baris yang berubah sejak unggah terakhir ke GPU (1 = perlu dikirim); pengunggah yang mengosongkannya */
+  kotor: Uint8Array;
+  /** 0..1 seberapa sengit pasukan bersentuhan di sel ini, dihaluskan dalam waktu; untuk gerigi garis */
+  kontak: Float32Array;
   readonly d8: number[];
   /** dipanggil tiap sel berpindah */
   padaRebut: (sel: number, dari: number, ke: number) => void = () => undefined;
@@ -41,7 +43,7 @@ export class Medan {
     this.direbut = new Float32Array(n).fill(-999); this.panas = new Float32Array(n);
     this.laju = new Float32Array(n); this.penyerang = new Uint8Array(n);
     this.front = new Int32Array(n); this.diFront = new Int32Array(n).fill(-1);
-    this.yMax = D.gh - 1; const g = D.gw;
+    this.kotor = new Uint8Array(D.gh).fill(1); this.kontak = new Float32Array(n); const g = D.gw;
     this.d8 = [1, -1, g, -g, g + 1, g - 1, -g + 1, -g - 1];
     this.hitungUlang();
   }
@@ -67,7 +69,8 @@ export class Medan {
     if (!this.D.walk[i]) return;
     if (this.apakahFront(i)) { this.tambah(i); this.pulih.delete(i); } else this.buang(i);
   }
-  tandaiY(y: number) { if (y < this.yMin) this.yMin = y; if (y > this.yMax) this.yMax = y; }
+  tandaiY(y: number) { this.kotor[y] = 1; }
+  semuaKotor() { this.kotor.fill(1); }
 
   /** Bobot tetangga mapan milik koalisi penyerang: 1 orto + 2 diagonal = 2.4 pada garis lurus. */
   bobot(i: number, a: number) {

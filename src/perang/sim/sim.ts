@@ -73,6 +73,9 @@ export class Sim {
   jarakSup: Float32Array[] = []; private idBaru = 1;
   private aTempur = 0; private aGaris = 0; private aSup = 0; private aHari = 0; private supKe = 0; private antreJalan = 0;
   private ember = new Map<number, Korps[]>(); private terkepung = new Set<number>();
+  /** hari berturut-turut lawan besar terakhir jauh lebih lemah */ sendirian = 0;
+  /** pemain memilih meneruskan setelah menang: hanya kekalahan yang diperiksa */ lanjutBebas = false;
+  /** kota yang direbut negara pemain, dan pemilik tiap sel saat perang dimulai (untuk layar akhir) */ rebutan = 0; milikAwal: Uint8Array;
   serbuUdara: { x: number; y: number; nat: number; sisa: number; r: number }[] = [];
   /** diisi oleh npc.ts */ pikirNPC: (s: Sim, n: Negara) => void = () => undefined;
 
@@ -86,13 +89,15 @@ export class Sim {
       this.N.push({ id: i, hidup: this.M.luas[i] > 0 && i > 0, ikut: false, blok, pemain: false, orang: 0, industri: 30, dOrang: 0, dIndustri: 0, gugur: 0, tertawan: 0, ibu, nilai0: 0, nilai: 0, no: { inf: 0, arm: 0 }, antre: [], ulang: null, pikir: this.R.r(.5, 3), udara: 0, lemah: 0, kotor: 0 });
       this.jarakSup.push(new Float32Array(0));
     }
-    this.hitungNilai(); for (const n of this.N) { n.kotor = n.dIndustri; n.nilai0 = Math.max(1, n.nilai); n.orang = n.dOrang * 45; n.industri = 24 + n.dIndustri * 26; }
+    this.hitungNilai(); for (const n of this.N) { n.kotor = n.dIndustri; n.nilai0 = Math.max(1, n.nilai); n.orang = n.dOrang * 90; n.industri = 24 + n.dIndustri * 26; }
     for (const b of Object.values(sk.blok)) for (const a of b) for (const c of b) if (a !== c) this.sekutu[idN(a) * 64 + idN(c)] = 1;
     for (const [a, b] of sk.perang) this.nyatakan(idN(a), idN(b), true);
     for (const [k, [inf, arm]] of Object.entries(sk.pasukan)) this.susunAwal(idN(k), inf, arm);
-    this.kej.length = 0;
+    this.kej.length = 0; this.milikAwal = this.M.milik.slice();
   }
 
+  /** Lanjut bermain setelah menang. */
+  teruskan() { this.usai = null; this.lanjutBebas = true; }
   lanjutId() { this.idBaru = 1 + Math.max(0, ...this.U.map(u => u.id), ...this.O.map(o => o.id)); }
   // ------------------------------------------------------------ utilitas
   get tanggal() { return new Date(this.mulai.getTime() + this.hari * 864e5); }
@@ -100,7 +105,7 @@ export class Sim {
   musuh(a: number, b: number) { return this.perang[a * 64 + b] === 1; }
   kawan(a: number, b: number) { return a === b || this.sekutu[a * 64 + b] === 1; }
   milikDi(x: number, y: number) { return this.M.milik[this.sel(x, y)]; }
-  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu; }
+  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? (this.sulit < .8 ? .78 : this.sulit < 1.2 ? .9 : 1.1) : 1); }
   daya(u: Korps) { return this.dayaDasar(u) * (u.men / u.men0) * (.2 + .8 * u.org) * (.4 + .6 * u.sup) * (1 + .45 * u.xp); }
   jiwa(nat: number) { let s = 0; for (const u of this.U) if (u.nat === nat) s += u.men; return s; }
   musim() { const m = this.tanggal.getUTCMonth(), d = this.tanggal.getUTCDate() / 30, t = m + d; return t >= 11 || t < 2.2 ? 1 : t >= 10.2 ? (t - 10.2) / .8 : t < 3.2 ? 1 - (t - 2.2) : 0; }
@@ -111,10 +116,11 @@ export class Sim {
     this.D.kota.forEach((k, i) => {
       const o = this.M.milik[k.s], n = this.N[o]; if (!n) return; const inti = this.M.inti[k.s] === o;
       const v = Math.sqrt(k.p) * (i === n.ibu ? 3 : 1); if (inti) n.nilai += v;
-      n.dOrang += Math.sqrt(k.p) * 21 * (inti ? 1 : .22); n.dIndustri += Math.sqrt(k.p) * .0062 * (inti ? 1 : .3) * (EKONOMI[NEGARA[o].kode] ?? 1);
+      n.dOrang += Math.sqrt(k.p) * 12 * (inti ? 1 : .22); n.dIndustri += Math.sqrt(k.p) * .0062 * (inti ? 1 : .3) * (EKONOMI[NEGARA[o].kode] ?? 1);
     });
     for (const n of this.N) n.kotor = n.dIndustri;
-    for (const u of this.U) this.N[u.nat].dIndustri -= u.tipe === 'arm' ? .2 : .1;
+    if (this.pemain >= 0) for (const n of this.N) if (this.musuh(this.pemain, n.id)) n.dIndustri *= this.sulit < .8 ? .75 : this.sulit < 1.2 ? .9 : 1.1;
+    for (const u of this.U) this.N[u.nat].dIndustri -= u.tipe === 'arm' ? .28 : .14;
   }
 
   // ------------------------------------------------------------ pembentukan korps
@@ -217,8 +223,10 @@ export class Sim {
     const b = o.unit.map(i => this.uMap.get(i)!).filter(Boolean).sort((a, c) => (a.tipe === 'arm' ? 1 : 0) - (c.tipe === 'arm' ? 1 : 0)).slice(0, -n); if (b.length >= o.unit.length) return 0; b.forEach(u => this.lepasOp(u)); return b.length;
   }
   terdekat(nat: number, x: number, y: number, r: number) { return this.U.filter(u => u.nat === nat && u.keadaan !== 'laut' && u.keadaan !== 'mundur' && Math.hypot(u.x - x, u.y - y) < r).sort((a, b) => Math.hypot(a.x - x, a.y - y) - (a.tipe === 'arm' ? 60 : 0) - Math.hypot(b.x - x, b.y - y) + (b.tipe === 'arm' ? 60 : 0)); }
+  /** jumlah korps musuh `nat` dalam radius serangan udara */
+  sasaranUdara(nat: number, x: number, y: number, r = 105) { let k = 0; for (const u of this.U) if (this.musuh(nat, u.nat) && Math.hypot(u.x - x, u.y - y) < r) k++; return k; }
   udara(nat: number, x: number, y: number) {
-    const n = this.N[nat]; if (n.udara > this.hari || n.industri < 14) return false;
+    const n = this.N[nat]; if (n.udara > this.hari || n.industri < 14 || !this.sasaranUdara(nat, x, y)) return false;
     n.industri -= 14; n.udara = this.hari + 9; this.serbuUdara.push({ x, y, nat, sisa: 3.2, r: 105 }); this.kej.push({ t: 'udara', x, y, nat, r: 105 }); return true;
   }
   rekrut(nat: number, tipe: Tipe) {
@@ -282,7 +290,7 @@ export class Sim {
           let w = (1 - q) * (1 - q); const p = this.pw.get(u.id) ?? this.daya(u);
           if (this.kawan(d, u.nat)) { w *= u.keadaan === 'mundur' ? .25 : 1 + .4 * u.parit; pd += p * w; nd++; bat.push({ u, w, a: false }); }
           else if (this.musuh(d, u.nat)) {
-            if (u.keadaan === 'mundur') continue; let f = .3;
+            if (u.keadaan === 'mundur') continue; let f = u.nat === this.pemain ? .2 : .3;
             if (u.op) { const r = Math.sqrt(q) * R + 1e-3; const c = (dx * u.hx + dy * u.hy) / r; f = u.keadaan === 'serang' ? (c > 0 ? .4 + 1.75 * c * c : .2) : .22; }
             else if (u.jaga) f = .12;
             f *= u.org < .3 ? .4 : 1; w *= f; const z = p * w; pa[u.nat] += z; vmax += LAJU_MAJU[u.tipe] * z; vw += z; bat.push({ u, w, a: true });
@@ -543,7 +551,7 @@ export class Sim {
 
   // ------------------------------------------------------------ harian
   private rebut(s: number, dari: number, ke: number) {
-    const k = this.D.kotaDi[s]; if (!k || !this.musuh(dari, ke)) return; const kt = this.D.kota[k - 1];
+    const k = this.D.kotaDi[s]; if (!k || !this.musuh(dari, ke)) return; if (ke === this.pemain) this.rebutan++; const kt = this.D.kota[k - 1];
     this.kej.push({ t: 'kota', kota: k - 1, dari, ke, x: kt.x, y: kt.y });
   }
   private harian() {
@@ -551,10 +559,10 @@ export class Sim {
     for (const n of this.N) {
       if (!n.hidup) continue;
       if (n.lemah > 0) { n.lemah += 1; if (n.lemah > 9 || !this.M.luas[n.id]) this.tamat(n); continue; }
-      if (n.ikut) { n.orang = Math.min(2.4e6, n.orang + n.dOrang); n.industri = Math.max(0, Math.min(600, n.industri + n.dIndustri)); } else { n.orang = Math.min(4e5, n.orang + n.dOrang * .3); n.industri = Math.max(0, Math.min(220, n.industri + Math.max(.05, n.dIndustri * .55))); }
+      if (n.ikut) { n.orang = Math.min(1.6e6, n.orang + n.dOrang); n.industri = Math.max(0, Math.min(600, n.industri + n.dIndustri * (n.pemain ? [1.6, 1.35, 1][this.sulit < .8 ? 0 : this.sulit < 1.2 ? 1 : 2] : 1))); } else { n.orang = Math.min(4e5, n.orang + n.dOrang * .3); n.industri = Math.max(0, Math.min(220, n.industri + Math.max(.05, n.dIndustri * .55))); }
       const slot = this.slot(n); for (let k = Math.min(slot, n.antre.length) - 1; k >= 0; k--) { const q = n.antre[k]; if (--q.sisa <= 0) { n.antre.splice(k, 1); this.lahirkan(n, q.tipe); if (n.ulang) this.rekrut(n.id, n.ulang); } }
       const ibuJatuh = n.ibu >= 0 && !this.kawan(n.id, this.M.milik[tepiKota[n.ibu].s]) ? 1 : 0;
-      const batas = n.id === 2 ? .3 : n.id === 1 ? .22 : ibuJatuh ? .52 : .2;
+      const batas = ibuJatuh ? ((n.id === 4 ? .66 : n.id === 2 ? .62 : n.id === 1 ? .6 : .55) + Math.min(.25, Math.max(0, this.hari - 300) * .0005)) * (n.pemain ? this.sulit < .8 ? .5 : this.sulit < 1.2 ? .65 : .9 : 1) : .2;
       if (n.ikut && (n.nilai / n.nilai0 < batas || (this.M.luas[n.id] < 14))) this.menyerah(n);
     }
     this.cekAkhir();
@@ -581,14 +589,18 @@ export class Sim {
     for (let i = g; i < this.D.n - g; i++) if (this.M.milik[i] === n.id) { this.M.milik[i] = ke; this.M.direbut[i] = this.hari; if (this.D.walk[i]) { this.M.luas[n.id]--; this.M.luas[ke]++; } }
     if (ke === vichy) for (let i = 0; i < this.D.n; i++) if (this.M.inti[i] === n.id && this.M.milik[i] === vichy) this.M.inti[i] = vichy;
     for (let i = 0; i < 64; i++) { this.perang[n.id * 64 + i] = this.perang[i * 64 + n.id] = 0; this.sekutu[n.id * 64 + i] = this.sekutu[i * 64 + n.id] = 0; }
-    this.M.hitungUlang(); this.M.yMin = 0; this.M.yMax = this.D.gh - 1;
+    this.M.hitungUlang(); this.M.semuaKotor();
     for (const q of this.N) if (q.hidup) q.ikut = this.N.some(z => z.hidup && this.musuh(q.id, z.id));
   }
   private cekAkhir() {
     if (this.pemain < 0 || this.usai !== null) return; const p = this.N[this.pemain];
     if (!p.hidup || p.lemah > 0) { this.usai = false; this.kej.push({ t: 'akhir', menang: false }); return; }
     // menang: tidak ada lagi kekuatan besar musuh bebuyutan (blok lain) yang hidup
-    const lawan = this.N.filter(n => n.hidup && !n.lemah && this.lawanUtama(n.id)); if (!lawan.length) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); }
+    if (this.lanjutBebas) return;
+    const lawan = this.N.filter(n => n.hidup && !n.lemah && this.lawanUtama(n.id));
+    const kd = (f: (u: Korps) => boolean) => this.U.reduce((a, u) => a + (f(u) ? this.daya(u) : 0), 0);
+    this.sendirian = lawan.length === 1 && kd(u => this.kawan(u.nat, this.pemain)) > 2 * kd(u => u.nat === lawan[0].id) ? this.sendirian + 1 : 0;
+    if (!lawan.length || this.sendirian > 90) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); }
   }
   /** lawan yang harus ditumbangkan pemain untuk menang */
   lawanUtama(i: number) { const p = this.N[this.pemain], n = this.N[i]; if (i === this.pemain || this.kawan(i, this.pemain)) return false; const besar = ['DE', 'SU', 'UK', 'FR', 'IT'].includes(NEGARA[i].kode); return (besar && (!!n.blok && n.blok !== p.blok || n.ikut)) || this.musuh(i, this.pemain) && besar; }

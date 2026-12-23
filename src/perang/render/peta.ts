@@ -112,13 +112,13 @@ export class PetaGL {
     const im = await Promise.all(f.map(async n => { let b = await gambar(`${this.base}peta/${n}.webp`); if (b.width > maks) b = await createImageBitmap(b, { resizeWidth: maks, resizeHeight: Math.round(b.height * maks / b.width) }); maju(++k / 4); return b; }));
     im.forEach((b, i) => { this.tx.push(tekstur(gl, b, i < 2 ? gl.R8 : gl.RGB8, i < 2 ? gl.RED : gl.RGB, true)!); b.close(); }); this.siap = true;
   }
-  /** Unggah hanya baris yang berubah. */
+  /** Unggah hanya kelompok baris yang berubah. */
   unggah(M: Medan, hari: number, semua = false) {
-    const D = this.D, gw = D.gw, b = this.buf; let y0 = semua ? 0 : Math.max(0, M.yMin - 4), y1 = semua ? D.gh - 1 : Math.min(D.gh - 1, M.yMax + 4);
-    // tanah baru direbut perlu memudar walau tidak bergerak: sapu bergilir 24 baris per bingkai
-    if (!semua) { const a = this.ke, z = Math.min(D.gh - 1, a + 23); this.isi(M, hari, a, z); this.kirim(a, z); this.ke = z >= D.gh - 1 ? 0 : z + 1; }
-    if (y1 < y0) return; this.isi(M, hari, y0, y1); for (let i = 0; i < D.bayang.length; i++) { const t = D.bayang[i], y = (t / gw) | 0; if (y < y0 || y > y1) continue; const s = D.bayangSumber[i] * 4, q = t * 4; b[q] = b[s]; b[q + 1] = b[s + 1]; b[q + 2] = b[s + 2]; b[q + 3] = 0; }
-    this.kirim(y0, y1); M.yMin = D.gh; M.yMax = -1;
+    const h = this.D.gh; if (semua) M.semuaKotor();
+    // tanah baru direbut perlu memudar walau tidak bergerak: sapu bergilir
+    for (let k = 0; k < 8; k++) { M.kotor[this.ke] = 1; this.ke = (this.ke + 1) % h; }
+    for (let y = 0; y < h; y++) { if (!M.kotor[y]) continue; let e = y; while (e + 1 < h && M.kotor[e + 1]) e++; this.isi(M, hari, y, e); this.kirim(y, e); y = e; }
+    M.kotor.fill(0);
   }
   private isi(M: Medan, hari: number, y0: number, y1: number) {
     const D = this.D, gw = D.gw, b = this.buf;

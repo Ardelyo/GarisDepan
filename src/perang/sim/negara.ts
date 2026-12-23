@@ -14,7 +14,7 @@ const N = (kode: string, nama: string, sifat: string, ibu: string, w: [string, s
 export const NEGARA: NegaraMeta[] = [
   N('--', 'Tak bertuan', '', '', ['#3a4547', '#d8d8cc', '#8b9198'], '#9aa5a8', .5),
   N('DE', 'Jerman', 'Jerman', 'Berlin', ['#2b373b', '#777a68', '#a3303f'], '#d6dde0', 1.12),
-  N('SU', 'Uni Soviet', 'Soviet', 'Moskwa', ['#552a2f', '#b98268', '#b0525c'], '#e0455c', .74),
+  N('SU', 'Uni Soviet', 'Soviet', 'Moskwa', ['#552a2f', '#b98268', '#b0525c'], '#e0455c', .82),
   N('UK', 'Britania Raya', 'Britania', 'London', ['#33502f', '#6f96cb', '#5966b4'], '#4fc76a', 1),
   N('FR', 'Prancis', 'Prancis', 'Paris', ['#25505b', '#86a3e4', '#4c8dc4'], '#38b8c9', .78),
   N('IT', 'Italia', 'Italia', 'Roma', ['#4d4f2d', '#8f8a66', '#8d7a3a'], '#c9bd55', .66),
