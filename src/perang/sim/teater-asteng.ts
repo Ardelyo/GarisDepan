@@ -25,21 +25,22 @@ const kotak = (b: number, u: number, t: number, s: number): LL[] => [[b, u], [t,
 
 // ------------------------------------------------------------ 10 Januari 1942
 const J = { mutu: 1.2, xp: .4 }, TETAP = { betah: 60 };
+/** tentara yang sesudah tugasnya tetap di daerahnya, seperti sejarahnya: hanya berlaku bagi jenderal */ const MLY = { ...J, pusat: 'Kuala Lumpur', betah: 1000 }, BRM = { ...J, pusat: 'Moulmein', betah: 800 }, LZN = { pusat: 'Manila', betah: 500 };
 const LETAK: Record<string, Letak[]> = {
   JP: [
     // Tentara ke-25, Malaya [S: Wikipedia Muar dan susunan tempur Malaya]. Kuala Lumpur dimasuki 11 Januari.
-    L('Slim River', 'Brigade ke-9', 1.1, { mutu: 1.2, xp: .5 }), L('Slim River', 'Brigade ke-21', 1, { mutu: 1.2, xp: .5 }), L('Teluk Anson', 'Garda ke-4', .75, J), L('Teluk Anson', 'Garda ke-5', .75, J), L('Ipoh', 'Garda ke-3', .7, J), TANK('Slim River', 'Kelompok Tank ke-3', .55, { mutu: 1.1, xp: .4 }),
+    L('Slim River', 'Brigade ke-9', 1.1, { ...MLY, xp: .5 }), L('Slim River', 'Brigade ke-21', 1, { ...MLY, xp: .5 }), L('Teluk Anson', 'Garda ke-4', .75, MLY), L('Teluk Anson', 'Garda ke-5', .75, MLY), L('Ipoh', 'Garda ke-3', .7, MLY), TANK('Slim River', 'Kelompok Tank ke-3', .55, { ...MLY, mutu: 1.1 }),
     // Divisi ke-18: Resimen ke-55 dan ke-56 turun lewat Kota Bharu ke Kuantan [S]; Resimen ke-114 menyusul lewat Singgora, lihat PERISTIWA
-    L('Kuantan', 'Detasemen Koba', .75, J), L('Kuantan', 'Detasemen Takumi', .85, J),
+    L('Kuantan', 'Detasemen Koba', .75, MLY), L('Kuantan', 'Detasemen Takumi', .85, MLY),
     // Burma: Divisi ke-55 di perbatasan Mae Sot, Divisi ke-33 baru tiba [S untuk nama; letak U]
-    L('Rahaeng', 'Divisi ke-55, Resimen ke-112', .8, J), L('Rahaeng', 'Divisi ke-55, Resimen ke-143', .7, J), L('Kanchanaburi', 'Divisi ke-33, Resimen ke-214', .8, J), L('Bangkok', 'Divisi ke-33, Resimen ke-215', .8, J),
+    L('Rahaeng', 'Divisi ke-55, Resimen ke-112', .8, BRM), L('Rahaeng', 'Divisi ke-55, Resimen ke-143', .7, BRM), L('Kanchanaburi', 'Divisi ke-33, Resimen ke-214', .8, BRM), L('Bangkok', 'Divisi ke-33, Resimen ke-215', .8, BRM),
     // Tentara ke-14, Luzon [S: Morton]. Brigade ke-65 sekitar 6.500 orang memimpin di Abucay, Resimen ke-20 di sisi barat
-    L('Dinalupihan', 'Brigade ke-65', 1.35, { mutu: .8 }), L('Olongapo', 'Resimen ke-20', .65, { mutu: 1.1, xp: .3 }), L('San Fernando', 'Resimen ke-9', .65, { mutu: 1.1, xp: .3 }), L('Batangas', 'Resimen ke-33', .55, { mutu: 1.1, betah: 260 }), TANK('San Fernando', 'Resimen Tank ke-7', .3),
+    L('Dinalupihan', 'Brigade ke-65', 1.35, { mutu: .8, ...LZN }), L('Olongapo', 'Resimen ke-20', .65, { mutu: 1.1, xp: .3, ...LZN }), L('San Fernando', 'Resimen ke-9', .65, { mutu: 1.1, xp: .3, ...LZN }), L('Batangas', 'Resimen ke-33', .55, { mutu: 1.1, betah: 260 }), TANK('San Fernando', 'Resimen Tank ke-7', .3, LZN),
     // Divisi ke-48 ditarik dari Luzon untuk Jawa [S]
     L('Cabanatuan', 'Divisi ke-48, Resimen Taiwan ke-1', .75, J), L('Tarlac', 'Divisi ke-48, Resimen Taiwan ke-2', .75, J), L('Lingayen', 'Divisi ke-48, Resimen ke-47', .75, J), TANK('Tarlac', 'Resimen Tank ke-4', .3, { mutu: 1.1 }),
     // Filipina selatan dan perairan timur [S: Klemen]. Konvoi Tarakan berangkat dari Davao 7 Januari dan sudah di sekitar Jolo
     L('Davao', 'Garnisun Davao', .3, TETAP), L('Jolo', 'Detasemen Sakaguchi', 1.15, J), L('Davao', 'Pendarat Laut Sasebo', .6, { mutu: 1.2, xp: .4 }), L('Davao', 'Detasemen Ito', 1.15, J),
-    L('Kuching', 'Detasemen Kawaguchi', .6, J), L('Miri', 'Brigade ke-35, Batalion Sandakan', .22, J),
+    L('Kuching', 'Detasemen Kawaguchi', .6, { ...J, betah: 800 }), L('Miri', 'Brigade ke-35, Batalion Sandakan', .22, { ...J, betah: 500 }),
   ],
   UK: [
     // Sesudah Sungai Slim, 7 Januari: Divisi India ke-11 tinggal sebagian dan mundur lewat Kuala Lumpur; Divisi India ke-9 di jalan Raub-Bentong [S: laporan Percival; letak tepat U]
@@ -80,7 +81,7 @@ const jumlah = (l: Record<string, Letak[]>): Record<string, [number, number]> =>
 const R = (nama: string, tgl: string, dari: string, ke: string, satuan: string, inf = 1, o: Partial<RencanaDarat> = {}): RencanaDarat => ({ nama, nat: 'JP', tgl, dari, ke, inf, satuan, batas: 60, ...o });
 const RENCANA: RencanaDarat[] = [
   // Malaya
-  R('Gerak ke Kuala Lumpur', '1942-01-10', 'Slim River', 'Kuala Lumpur', 'Brigade ke-9|Brigade ke-21|Kelompok Tank ke-3', 2, { arm: 1, darat: true, lanjut: 'Singapura', jeda: 1.5, batas: 90, bekal: .6, tenaga: 3 }), R('Gerak pantai barat', '1942-01-10', 'Teluk Anson', 'Port Swettenham', 'Garda', 3, { darat: true, lanjut: 'Muar', jeda: 1.5, batas: 80, bekal: .6, tenaga: 2 }), R('Gerak pantai timur', '1942-01-10', 'Kuantan', 'Mersing', 'Detasemen Koba|Detasemen Takumi', 2, { darat: true, jeda: 2, batas: 80, bekal: .6, tenaga: 1.6 }),
+  R('Gerak ke Kuala Lumpur', '1942-01-10', 'Slim River', 'Kuala Lumpur', 'Brigade ke-9|Brigade ke-21|Kelompok Tank ke-3', 2, { arm: 1, darat: true, lanjut: 'Singapura', jeda: 1.5, batas: 90, bekal: .6, tenaga: 4 }), R('Gerak pantai barat', '1942-01-10', 'Teluk Anson', 'Port Swettenham', 'Garda', 3, { darat: true, lanjut: 'Muar', jeda: 1.5, batas: 80, bekal: .6, tenaga: 3 }), R('Gerak pantai timur', '1942-01-10', 'Kuantan', 'Mersing', 'Detasemen Koba|Detasemen Takumi', 2, { darat: true, jeda: 2, batas: 80, bekal: .6, tenaga: 2.2 }),
   // Burma: melintasi perbatasan 20 Januari, Moulmein 31 Januari, Rangoon 8 Maret
   R('Gerak ke Moulmein', '1942-01-20', 'Rahaeng', 'Moulmein', 'Divisi ke-55|Divisi ke-33', 4, { darat: true, lanjut: 'Rangoon', jeda: 3, batas: 100, bekal: .55, tenaga: 1.2 }),
   // Kalimantan, Sulawesi, Maluku, Timor
@@ -88,10 +89,10 @@ const RENCANA: RencanaDarat[] = [
   R('Pendaratan Pemangkat', '1942-01-27', 'Kuching', 'Pemangkat', 'Detasemen Kawaguchi', 1, { lanjut: 'Pontianak' }), R('Pendaratan Ambon', '1942-01-31', 'Davao', 'Ambon', 'Detasemen Ito'), R('Pendaratan Makassar', '1942-02-09', 'Kendari', 'Makassar', 'Pendarat Laut Sasebo', 1, { sesudah: ['Kendari'] }), R('Pendaratan Banjarmasin', '1942-02-10', 'Balikpapan', 'Banjarmasin', 'Detasemen Sakaguchi', 1, { sesudah: ['Balikpapan'] }),
   R('Pendaratan Palembang', '1942-02-14', 'Teluk Cam Ranh', 'Palembang', 'Divisi ke-38, Resimen ke-229', 1, { sungai: 'Musi' }), R('Pendaratan Bali', '1942-02-19', 'Makassar', 'Denpasar', 'Pendarat Laut Sasebo', 1, { sesudah: ['Makassar'] }), R('Pendaratan Kupang', '1942-02-20', 'Ambon', 'Kupang', 'Detasemen Ito', 1, { sesudah: ['Ambon'] }),
   // Jawa, 1 Maret
-  R('Pendaratan Merak', '1942-03-01', 'Teluk Cam Ranh', 'Merak', 'Divisi ke-2', 3, { lanjut: 'Batavia' }), R('Pendaratan Eretan Wetan', '1942-03-01', 'Teluk Cam Ranh', 'Eretan Wetan', 'Detasemen Shoji', 1, { lanjut: 'Bandung' }), R('Pendaratan Kragan', '1942-03-01', 'Lingayen', 'Kragan', 'Divisi ke-48|Resimen Tank ke-4', 3, { arm: 1, lanjut: 'Surabaya' }), R('Susulan Kragan', '1942-03-01', 'Banjarmasin', 'Rembang', 'Detasemen Sakaguchi', 1, { lanjut: 'Cilacap', sesudah: ['Banjarmasin'] }),
+  R('Pendaratan Merak', '1942-03-01', 'Teluk Cam Ranh', 'Merak', 'Divisi ke-2', 3, { lanjut: 'Batavia', jeda: 1, tenaga: 1.4 }), R('Gerak ke Bandung', '1942-03-04', 'Batavia', 'Bandung', 'Divisi ke-2', 3, { darat: true, jeda: 1, tenaga: 1.6, sesudah: ['Batavia'] }), R('Pendaratan Eretan Wetan', '1942-03-01', 'Teluk Cam Ranh', 'Eretan Wetan', 'Detasemen Shoji', 1, { lanjut: 'Bandung', jeda: 1, tenaga: 2 }), R('Pendaratan Kragan', '1942-03-01', 'Lingayen', 'Kragan', 'Divisi ke-48|Resimen Tank ke-4', 3, { arm: 1, lanjut: 'Surabaya', jeda: 1, tenaga: 1.5 }), R('Susulan Kragan', '1942-03-01', 'Banjarmasin', 'Rembang', 'Detasemen Sakaguchi', 1, { lanjut: 'Cilacap', jeda: 1, tenaga: 1.5, sesudah: ['Banjarmasin'] }),
   R('Pendaratan Sumatra Utara', '1942-03-12', 'Singapura', 'Labuhanruku', 'Garda', 2, { lanjut: 'Medan', sesudah: ['Singapura'] }),
   // Filipina: Bataan 3 April, Cebu 10 April, Panay 16 April, Mindanao akhir April [S: Morton]
-  R('Tekanan Abucay', '1942-01-11', 'Dinalupihan', 'Balanga', 'Brigade ke-65|Resimen ke-9', 2, { darat: true, batas: 20, tenaga: 1 }), R('Serbuan Bataan', '1942-04-03', 'San Fernando', 'Balanga', 'Divisi ke-4|Detasemen Nagano|Brigade ke-65|Resimen ke-20|Resimen ke-9|Resimen Tank ke-7', 5, { arm: 1, darat: true, lanjut: 'Mariveles', jeda: 1, tenaga: 2.6, bekal: .7 }),
+  R('Serangan Abucay', '1942-01-11', 'Dinalupihan', 'Balanga', 'Brigade ke-65|Resimen ke-9', 2, { darat: true, batas: 20, tenaga: .8, nekat: true }), R('Serbuan Bataan', '1942-04-03', 'Dinalupihan', 'Balanga', 'Divisi ke-4|Detasemen Nagano', 4, { darat: true, lanjut: 'Mariveles', jeda: 1, tenaga: 2, bekal: .7, nekat: true }), R('Pendaratan Corregidor', '1942-05-05', 'Mariveles', 'Corregidor', 'Divisi ke-4', 3, { sesudah: ['Mariveles'], nekat: true }),
   R('Pendaratan Cebu', '1942-04-10', 'Manila', 'Cebu', 'Detasemen Kawaguchi', 1, { batas: 90 }), R('Pendaratan Panay', '1942-04-16', 'Manila', 'Iloilo', 'Resimen ke-33', 1, { batas: 90 }),
 ];
 
@@ -108,10 +109,10 @@ const PERISTIWA: Peristiwa[] = [
   // Burma [K]
   datang('brig46', '1942-01-16', 'UK', [L('Rangoon', 'Brigade India ke-46', .75, { mutu: .7, betah: 400 })], ''), datang('brig48', '1942-01-31', 'UK', [L('Rangoon', 'Brigade Gurkha ke-48', .75, { mutu: 1, betah: 400 })], ''), datang('lapis7', '1942-02-21', 'UK', [TANK('Rangoon', 'Brigade Lapis Baja ke-7', .5, { betah: 400 })], ''),
   // Jepang: satuan untuk Hindia berkumpul di Teluk Cam Ranh sebelum berlayar [S untuk pelayarannya: 9 dan 18 Februari; tanggal tiba U]
-  datang('res114', '1942-01-23', 'JP', [L('Singgora', 'Divisi ke-18, Resimen ke-114', .75, J)], ''), datang('div38', '1942-02-03', 'JP', [L('Teluk Cam Ranh', 'Divisi ke-38, Resimen ke-229', .8, J), L('Teluk Cam Ranh', 'Detasemen Shoji', .7, J)], ''),
+  datang('res114', '1942-01-23', 'JP', [L('Singgora', 'Divisi ke-18, Resimen ke-114', .75, MLY)], ''), datang('div38', '1942-02-03', 'JP', [L('Teluk Cam Ranh', 'Divisi ke-38, Resimen ke-229', .8, J), L('Teluk Cam Ranh', 'Detasemen Shoji', .7, J)], ''),
   datang('div2', '1942-02-12', 'JP', [L('Teluk Cam Ranh', 'Divisi ke-2, Resimen ke-4', .8, J), L('Teluk Cam Ranh', 'Divisi ke-2, Resimen ke-16', .8, J), L('Teluk Cam Ranh', 'Divisi ke-2, Resimen ke-29', .85, J)], ''),
   // Luzon [S: Morton bab 23]: Detasemen Nagano 26 Februari, Divisi ke-4 sejak 27 Februari sampai 15 Maret, pengganti untuk Brigade ke-65
-  datang('nagano', '1942-02-26', 'JP', [L('Lingayen', 'Detasemen Nagano', .9, J)], 'Bala bantuan Jepang turun di Teluk Lingayen'), datang('div4', '1942-03-10', 'JP', [L('Lingayen', 'Divisi ke-4, Resimen ke-8', .8, { mutu: 1.1 }), L('Lingayen', 'Divisi ke-4, Resimen ke-37', .8, { mutu: 1.1 }), L('Lingayen', 'Divisi ke-4, Resimen ke-61', .8, { mutu: 1.1 })], ''),
+  datang('nagano', '1942-02-26', 'JP', [L('Lingayen', 'Detasemen Nagano', .9, { ...J, ...LZN })], 'Bala bantuan Jepang turun di Teluk Lingayen'), datang('div4', '1942-03-10', 'JP', [L('Lingayen', 'Divisi ke-4, Resimen ke-8', .8, { mutu: 1.1, ...LZN }), L('Lingayen', 'Divisi ke-4, Resimen ke-37', .8, { mutu: 1.1, ...LZN }), L('Lingayen', 'Divisi ke-4, Resimen ke-61', .8, { mutu: 1.1, ...LZN })], ''),
   { id: 'thai42', tgl: '1942-01-25', t: 'sekutu', a: 'TH', b: 'JP', npc: true, teks: 'Thailand menyatakan perang kepada Britania Raya dan Amerika Serikat' },
   kabar('abda', '1942-01-15', 'Komando gabungan ABDA dibentuk di Lembang di bawah Jenderal Wavell', [107.62, -6.81]), kabar('balikpapan', '1942-01-24', 'Dalam sejarah, malam ini kapal perusak Amerika menenggelamkan beberapa kapal angkut di lepas Balikpapan', [117.1, -1.4]),
   kabar('darwin', '1942-02-19', 'Pesawat Jepang mengebom Darwin. Malamnya kapal kedua pihak bertempur di Selat Badung', [115.4, -8.7]), kabar('dili', '1942-02-20', 'Dalam sejarah, hari ini pasukan Jepang mendarat di Dili. Portugal tetap netral', [125.57, -8.56]), kabar('lautjawa', '1942-02-27', 'Pertempuran Laut Jawa: armada Laksamana Doorman kalah, Laut Jawa dikuasai Jepang', [112.1, -6.1]),
@@ -136,7 +137,7 @@ const PERAN: NonNullable<Skenario['peran']> = {
   'JP:hindia': { teks: 'Rebut minyak Kalimantan dan Sumatra, lalu Jawa, lebih cepat daripada sejarahnya.', akhir: '1942-04-30', menyerang: true, tempat: [T1('Tarakan', '1942-01-12'), T1('Balikpapan', '1942-01-24'), T1('Palembang', '1942-02-15'), T1('Batavia', '1942-03-05'), T1('Bandung', '1942-03-08')], nilai: { hari: 2, selamat: 30, patokan: .85 }, babak: [{ sampai: '1942-02-15', teks: 'Lompat dari lapangan terbang ke lapangan terbang: Tarakan, Balikpapan, Kendari, Makassar.' }, { sampai: '1942-04-30', teks: 'Mendaratlah di Jawa dari dua arah.' }] },
   'JP:filipina': { teks: 'Paksa Bataan dan Corregidor menyerah lebih cepat daripada sejarahnya.', akhir: '1942-06-10', menyerang: true, tempat: [T1('Balanga', '1942-04-06'), T1('Mariveles', '1942-04-09'), T1('Corregidor', '1942-05-06')], nilai: { hari: 1, selamat: 30, patokan: .85 }, babak: [{ sampai: '1942-02-26', teks: 'Kurung Bataan. Pasukan segar baru datang akhir Februari.' }, { sampai: '1942-06-10', teks: 'Tembus Gunung Samat, lalu Corregidor.' }] },
   US: { teks: 'Tahan Bataan melewati 9 April dan Corregidor melewati 6 Mei.', akhir: '1942-05-20', tempat: [T1('Balanga', '1942-04-06'), T1('Mariveles', '1942-04-09'), T1('Corregidor', '1942-05-06')], nilai: { hari: 1.5, selamat: 40, patokan: .5 }, babak: [{ sampai: '1942-01-26', teks: 'Tahan garis Abucay, dan siapkan garis Orion-Bagac di belakangnya.' }, { sampai: '1942-05-20', teks: 'Tahan pasukan segar Jepang di Bataan, lalu Corregidor.' }] },
-  'US:selatan': { teks: 'Pertahankan Visayas dan Mindanao melewati April.', akhir: '1942-05-31', tempat: [T1('Cebu', '1942-04-12'), T1('Iloilo', '1942-04-18'), T1('Cagayan de Misamis', '1942-05-04')], nilai: { hari: 1.5, selamat: 40, patokan: .5 } },
+  'US:selatan': { teks: 'Pertahankan Visayas dan Mindanao melewati April.', akhir: '1942-05-05', tempat: [T1('Cebu', '1942-04-12'), T1('Iloilo', '1942-04-18')], nilai: { hari: 2, selamat: 40, patokan: .5 } },
 };
 PERAN['UK:malaya'] = PERAN.UK; PERAN['US:luzon'] = PERAN.US;
 
@@ -171,27 +172,29 @@ const LAPANGAN = [
   lap('Saigon', 1.6), lap('Soc Trang'), lap('Nha Trang', .8), lap('Manila', 1.5, 'Nichols'), lap('Clark Field', 1.5), lap('Mariveles', .4), lap('Legazpi', .6), lap('Del Monte', 1.2), lap('Cebu', .5), lap('Davao', 1.2), lap('Zamboanga', .6), lap('Jolo', .8),
 ];
 const KHUSUS: Khusus = {
-  proyeksi: proyeksiAsteng, semangat: .14, jangkau: 130, tekan: .6, milisi: { JP: 1.2, UK: .45, US: .5, NL: .3, TH: .5, IC: .6, PT: .3 }, sapu: ['UK', 'US', 'NL'], kiriman: ['JP', 'UK'],
-  ibu: { NL: ['Batavia', 'Bandung'], US: ['Corregidor', 'Cebu', 'Del Monte'], UK: ['Singapura', 'Rangoon'] }, batasBawah: { UK: .02, US: .02, NL: .05, JP: .01, TH: .01, IC: .01, PT: .01 }, batasKorps: { JP: 0, UK: 0, US: 0, NL: 0, TH: 0, IC: 0, PT: 0 }, perawatan: { JP: 0, UK: 0, US: 0, NL: 0, TH: 0, IC: 0, PT: 0 },
+  proyeksi: proyeksiAsteng, semangat: .14, jangkau: 130, tekan: .6, milisi: { JP: 1.2, UK: .45, US: .5, NL: .3, TH: .5, IC: .6, PT: .3 }, sapu: ['UK', 'US', 'NL'], penampung: { TH: 'JP', IC: 'JP' }, kiriman: ['JP', 'UK'],
+  ibu: { NL: ['Batavia', 'Bandung'], US: ['Corregidor'], UK: ['Singapura', 'Rangoon'] }, batasBawah: { UK: .02, US: .02, NL: .05, JP: .01, TH: .01, IC: .01, PT: .01 }, batasKorps: { JP: 0, UK: 0, US: 0, NL: 0, TH: 0, IC: 0, PT: 0 }, perawatan: { JP: 0, UK: 0, US: 0, NL: 0, TH: 0, IC: 0, PT: 0 },
   armada: { JP: [['1942-01-01', 9]], UK: [['1942-01-01', .9], ['1942-02-15', .4]], US: [['1942-01-01', .5], ['1942-03-01', .2]], NL: [['1942-01-01', .8], ['1942-02-28', .12]], TH: [['1942-01-01', .1]], IC: [['1942-01-01', .1]], PT: [['1942-01-01', 0]] },
   logistik: { rel: .15, sungai: .21, jalan: 1.1, lain: 2.4, lumbung: { p: 20, g: 10 }, pelabuhan: { p: 3, kuasa: 7, rebut: 16, blokade: 22, sungai: ['Palembang', 'Pontianak', 'Banjarmasin', 'Bangkok', 'Rangoon', 'Saigon', 'Jambi'] },
     kapal: [['Musi', [[105.05, -2.2], [104.92, -2.55], [104.75, -2.98]]], ['Batanghari', [[104.0, -1.05], [103.6, -1.6]]], ['Kapuas', [[109.2, 0], [110.1, -.1], [111.5, .1]]], ['Barito', [[114.5, -3.4], [114.75, -2.5], [114.9, -1]]], ['Mahakam', [[117.4, -.6], [117.15, -.5], [116.6, -.4]]], ['Mekong', [[106.7, 9.9], [105.9, 10.4], [105.1, 10.9], [104.95, 11.55], [105.5, 12], [106, 12.5]]], ['Chao Phraya', [[100.58, 13.55], [100.5, 13.75], [100.55, 14.35], [100.15, 15.7]]]] },
   /** musim hujan setempat ada di lapisan `muson` peta; kotak ini hanya cadangan */
   cuaca: { medan: [], hujan: [{ nama: 'Malaya timur', kotak: [101.6, 2, 104.5, 7.5], bulan: [11, 12, 1, 2], kuat: .6 }, { nama: 'Jawa dan Nusa Tenggara', kotak: [105, -11, 127, -5.5], bulan: [11, 12, 1, 2, 3], kuat: .45 }], dingin: [80, 90], sawah: { batas: 8, utara: [5, 6, 7, 8, 9], selatan: [12, 1, 2, 3, 4] }, lajuHujan: .6, lajuDingin: 1, lajuSawah: .7, lajuRimba: .85, tank: .45 },
   pasif: { nusantara42: ['IC', 'TH'] }, rencana: RENCANA, peristiwa: PERISTIWA,
+  /** pihak yang bertahan jarang keluar dari garisnya; serangan balik Belanda di Subang dan Kalijati memang terjadi */
+  minat: [{ a: 'US', b: 'JP', dari: '1942-01-01', kali: .1 }, { a: 'UK', b: 'JP', dari: '1942-01-01', kali: .25 }, { a: 'UK', b: 'TH', dari: '1942-01-01', kali: .05 }, { a: 'NL', b: 'JP', dari: '1942-01-01', kali: .5 }, { a: 'TH', b: 'UK', dari: '1942-01-01', kali: .1 }],
   pulau: {
     udara: { lapangan: LAPANGAN, jangkau: 1100, siap: 4, darat: .2, laut: 1.5, pantai: .35, kekuatan: { JP: [['1942-01-01', 6]], UK: [['1942-01-01', 1.4], ['1942-01-20', 1.8], ['1942-02-08', .8], ['1942-02-16', .3]], NL: [['1942-01-01', 1.3], ['1942-02-20', .8], ['1942-03-04', .2]], US: [['1942-01-01', .25]] } },
     // Armada gabungan menjaga Laut Jawa sampai 27 Februari; sesudahnya kapal induk dan penjelajah Jepang menunggu di selatan Jawa [S]
     patroli: [{ nat: 'NL', di: [111.5, -5.6], r: 1000, kuat: 7, sejak: '1942-01-01', sampai: '1942-02-27' }, { nat: 'JP', di: [109.5, -10], r: 900, kuat: 12, sejak: '1942-02-28', sampai: '1942-04-30' }],
     ungsi: { pelabuhan: [{ kota: 'Cilacap', pihak: 'NL', keluar: [109, -11.2], ke: 'Australia' }, { kota: 'Cilacap', pihak: 'UK', keluar: [109, -11.2], ke: 'Australia' }, { kota: 'Padang', pihak: 'NL', keluar: [96, -3], ke: 'Kolombo' }, { kota: 'Padang', pihak: 'UK', keluar: [96, -3], ke: 'Kolombo' }, { kota: 'Singapura', pihak: 'UK', keluar: [105.5, -8.5], ke: 'Jawa' }, { kota: 'Kupang', pihak: 'NL', keluar: [125.2, -11.2], ke: 'Darwin' }, { kota: 'Kupang', pihak: 'UK', keluar: [125.2, -11.2], ke: 'Darwin' }] },
     ladang: [{ nama: 'Ladang Tarakan', kota: 'Tarakan', pihak: 'NL', lama: 1 }, { nama: 'Kilang Balikpapan', kota: 'Balikpapan', pihak: 'NL' }, { nama: 'Ladang Sangasanga', kota: 'Sangasanga', pihak: 'NL' }, { nama: 'Kilang Palembang', kota: 'Palembang', pihak: 'NL' }, { nama: 'Ladang Jambi', kota: 'Jambi', pihak: 'NL' }, { nama: 'Kilang Pangkalan Brandan', kota: 'Pangkalan Brandan', pihak: 'NL' }, { nama: 'Ladang Cepu', kota: 'Cepu', pihak: 'NL' }],
-    darat: { korban: 1, gagal: 2.6, pulang: true }, garnisun: { maks: 24000, hari: 3, sebar: .4 }, kepung: { hari: 2, naik: 5, luas: 2000, kota: { Corregidor: 95, Balanga: 80, Mariveles: 80, Moron: 80, Manila: 90 } }, pijakan: 6, sapuPemain: true,
+    darat: { korban: 1, gagal: 2.6, pulang: true }, garnisun: { maks: 24000, hari: 3, sebar: .4 }, kepung: { hari: 2, naik: 5, luas: 2000, kota: { Corregidor: 105, Balanga: 75, Mariveles: 75, Moron: 75, Manila: 90 } }, pijakan: 6, sapuPemain: true,
   },
 };
 
 export const TEATER_ASTENG: Teater = {
   id: 'asteng', nama: 'Asia Tenggara', folder: 'asteng/', negara: NEGARA_ASTENG, skenario: SKENARIO_ASTENG, iklim: 'asia',
-  ekonomi: { JP: .7, UK: .2, US: .25, NL: .11, IC: .18, TH: .35, PT: .1 }, armada: { JP: 9, UK: .9, US: .5, NL: .8, IC: .1, TH: .1, PT: 0 }, besar: ['JP', 'UK', 'US'], kapitulasi: { UK: .02, US: .3, NL: .5, JP: .01, TH: .5, IC: .5, PT: .5 },
+  ekonomi: { JP: .7, UK: .2, US: .25, NL: .11, IC: .18, TH: .35, PT: .1 }, armada: { JP: 9, UK: .9, US: .5, NL: .8, IC: .1, TH: .1, PT: 0 }, besar: ['JP', 'UK', 'US'], /** Hindia Belanda menyerah begitu Batavia dan Bandung hilang, Filipina begitu Corregidor hilang: seperti sejarahnya */ kapitulasi: { UK: .02, US: 1.5, NL: 1.5, JP: .01, TH: .5, IC: .5, PT: .5 },
   agresif: { JP: 1.15, UK: .8, US: .7, NL: .7, TH: .3, IC: .3 }, operasi: { JP: 4 }, pendarat: {}, selera: {}, ringan: {}, gentarDingin: [], pengalaman: { JP: .35 }, penerus: [], tahunAsli: 1941, lebur: {}, rumpun: [['IC', 'TH']],
   skala: { m: 500, jam: 24, orang: .1, satuan: 'brigade', lapis: 'kelompok tank', bawah: 'batalion', tanda: 'X', jalan: 1.3, kapal: 3.5, kereta: 2, maju: 3.5, jangkau: .65, belakang: .65, kepung: 50000, pantai: 6 },
   komando: {

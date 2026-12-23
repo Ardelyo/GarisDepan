@@ -217,7 +217,7 @@ export class Siasat {
       // pendaratan lain pada hari yang sama di dekatnya membagi perhatian penjaga pantai
       for (const q of this.A.rencana ?? []) { const y = q !== r && q.tgl === r.tgl && q.nat === r.nat ? this.X.rencana[q.nama] : undefined, k = y && !y.usai ? this.k(q.ke) : undefined; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 700) for (const i of y!.unit) { const u = s.uMap.get(i); if (u?.tugas === q.nama) serbu += s.daya(u) * .6; } }
       // pantai yang dijaga kuat membuat konvoi menunggu; terlalu lama menunggu berarti rencananya gagal
-      if (!sendiri && (jaga > serbu * 1.05 || !r.darat && (s.pulau?.udara ? s.pulau.bahayaLaut(id, e.x, e.y) > .36 : s.armada(id) < s.armadaMusuh(id) * .9))) { z.mundur++; z.tunda = s.hari + 5; continue; }
+      if (!sendiri && !r.nekat && (jaga > serbu * 1.05 || !r.darat && (s.pulau?.udara ? s.pulau.bahayaLaut(id, e.x, e.y) > .36 : s.armada(id) < s.armadaMusuh(id) * .9))) { z.mundur++; z.tunda = s.hari + 5; continue; }
       const p = r.darat ? this.jalurDarat(a, e, terus ? undefined : r.lanjut, id) : r.sungai ? this.jalurHulu(a, e, r.sungai) : this.jalur(a, e, r.lanjut); if (!p) { z.tunda = s.hari + 10; if (++z.mundur > 5) { z.usai = true; lepas(); } continue; }
       if (s.komando) s.komando.sedang = n.pemain && !sendiri; const o = s.serang(id, p, ada.map(u => u.id), r.darat ? 'serang' : 'darat'); if (s.komando) s.komando.sedang = false; if (o) { z.op = o.id; o.nama = r.nama; if (r.tenaga) for (const u of ada) u.dorong = r.tenaga; if (r.sungai) o.hulu = true; } else z.tunda = s.hari + 5;
     }

@@ -185,7 +185,7 @@ export interface RencanaDarat {
   /** kota tujuan sesudah mendarat */ lanjut?: string; /** sungai di Logistik.kapal yang disusuri konvoinya dari muara sampai ke dermaga kota `ke` */ sungai?: string;
   /** awal nama korps yang diutamakan, pilihan dipisah garis tegak */ satuan?: string; /** serbuan lewat darat dari kota `dari`, bukan pendaratan */ darat?: boolean; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
-  /** menyerah menunggu setelah sekian hari */ batas?: number;
+  /** menyerah menunggu setelah sekian hari */ batas?: number; /** tetap menyerang walau penjaganya lebih kuat, seperti di Abucay Januari 1942 */ nekat?: boolean;
   /** perbekalan yang dibawa dan direbut: pasokan satuan bernama itu tidak turun di bawah nilai ini selama rencananya berjalan, asal tidak terputus */ bekal?: number;
   /** sesudah kotanya direbut satu korpsnya menetap di sana */ tetap?: boolean; /** hari mengamankan kota `ke` sebelum meneruskan ke `lanjut`; bawaan 10, dan pengejaran cepat memakai 1 atau 2 */ jeda?: number;
   /** pemusatan meriam dan pesawat untuk rencana ini: pengali tekanan pasukan penyerangnya selama serbuannya berjalan; bawaan 1 */ tenaga?: number;
