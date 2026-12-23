@@ -4,10 +4,8 @@ export function program(gl: WebGL2RenderingContext, fs: string): WebGLProgram {
   const p = gl.createProgram()!; gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
   if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error('Link: ' + gl.getProgramInfoLog(p)); return p;
 }
-export async function gambar(url: string): Promise<ImageBitmap> {
-  const b = await fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); });
-  return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-}
+export const buka = (b: Blob) => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+export const gambar = (url: string): Promise<ImageBitmap> => fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(buka);
 export function tekstur(gl: WebGL2RenderingContext, src: ImageBitmap | null, internal: number, format: number, mip: boolean, w = 0, h = 0, wrapS?: number) {
   const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   if (src) gl.texImage2D(gl.TEXTURE_2D, 0, internal, format, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, gl.UNSIGNED_BYTE, null);

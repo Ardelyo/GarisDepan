@@ -20,6 +20,8 @@ async function ambil(gudang, nama) {
 
 self.addEventListener('install', (e) => e.waitUntil((async () => {
   const gudang = await caches.open(GUDANG), ada = new Set((await gudang.keys()).map((q) => q.url)), antre = Object.keys(DAFTAR).filter((n) => !ada.has(kunci(n)));
+  // diambil dari belakang: kode dan peta pertama dulu, peta teater lain terakhir, supaya unduhan yang terputus menyisakan bagian yang paling jarang dibuka
+  antre.sort((a, b) => /^peta\/\w+\//.test(b) - /^peta\/\w+\//.test(a));
   await Promise.all(Array.from({ length: 6 }, async () => { while (antre.length) await ambil(gudang, antre.pop()); }));
 })()));
 
