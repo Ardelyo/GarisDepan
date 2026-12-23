@@ -38,6 +38,6 @@ export function isiHasil(s: Sim, h: HasilLaga): { judul: string; hari: number; k
   const nasib = bagian >= .6 ? `${h.satuanSelamat} ${n} masih utuh untuk membentuk garis baru di selatan.` : bagian >= .3 ? `${h.satuanSelamat} ${n} selamat, selebihnya hilang di dalam kota.` : `Sebagian besar ${n} hilang di dalam kota.`;
   return { judul, hari: harike(ak?.jatuh ? Date.parse(ak.jatuh) : s.tanggal.getTime()) - harike(a), kisah: `${lepas} ${nasib}`.trim(), selamat: h.satuanSelamat, hilang: Math.max(0, h.satuanIkut - h.satuanSelamat),
     garis: h.garis.map(g => { const t = g.jatuh ? Date.parse(g.jatuh) : s.tanggal.getTime(), awal = t <= a; return { nama: g.nama, kapan: awal ? 'sudah lepas saat mulai' : g.jatuh ? hari(t) : 'masih dipegang', banding: awal || !g.sejarah ? '' : selisih(harike(g.jatuh ? t : s.tanggal.getTime()) - harike(saat(g.sejarah))), isi: di(t), sejarah: g.sejarah && !awal ? di(saat(g.sejarah)) : null }; }),
-    angka: [['Orang selamat', ribu(orang(h.jiwaSelamat))], ['Gugur dan luka', ribu(orang(h.jiwaGugur))], ['Tertawan', ribu(orang(h.jiwaTertawan))]] };
+    angka: [['Orang selamat', ribu(orang(h.jiwaSelamat))], ['Gugur dan luka', ribu(orang(h.jiwaGugur))], ['Tertawan atau hilang', ribu(orang(h.jiwaTertawan))]] };
 }
 export { jarak, lama, meriam, orang, tank };

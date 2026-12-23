@@ -39,6 +39,9 @@ describe('penyimpanan perang', () => {
   it('simpanan mendadak tidak tertimpa simpanan lama yang masih dimampatkan', async () => {
     const s = perang(1); const lambat = simpan(s); s.hari = 9; await simpanCepat(s); expect(await lambat).toBe(false); expect((await lihatSimpanan())!.hari).toBe(9);
   });
+  it('simpanan yang didahului melapor belum tertulis, dan mengulanginya benar-benar menulis', async () => {
+    const s = perang(1); s.hari = 7; const pertama = simpan(s), kedua = simpan(s); expect(await pertama).toBe(false); void kedua; expect(await simpan(s)).toBe(true); expect((await lihatSimpanan())!.hari).toBe(7);
+  });
   it('perang baru menggeser yang lama, dan keduanya bisa bertukar tempat', async () => {
     const a = perang(2); await simpan(a); const lama = await lihatSimpanan(); const b = perang(1); await simpan(b, lama); await simpan(b);
     expect((await lihatSebelumnya())!.hari).toBe(a.hari); expect((await lihatSimpanan())!.hari).toBe(b.hari);
