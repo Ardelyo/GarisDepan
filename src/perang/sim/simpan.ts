@@ -3,6 +3,7 @@ import type { Dunia } from './dunia';
 import { Komando, daftarKomando } from './komando';
 import { NEGARA, SKENARIO } from './negara';
 import { rantaiFront } from './garis';
+import { Peran } from './peran';
 import { Sim } from './sim';
 export interface Berkas { v: 1; sk: string; pemain: number; hari: number; tanggal: string; json: string; medan: ArrayBuffer; /** medan ditulis tanpa gzip (simpanan mendadak saat halaman ditutup) */ mentah?: boolean }
 /** Satu perang berjalan di 'otomatis'. Perang yang digeser oleh perang baru menunggu di 'sebelumnya', satu saja, supaya salah tekan tidak pernah menghapus berminggu-minggu bermain. */
@@ -19,7 +20,7 @@ const kerja = <T>(db: IDBDatabase, m: IDBTransactionMode, f: (s: IDBObjectStore)
 const minta = <T>(f: (s: IDBObjectStore) => IDBRequest<T> | void, m: IDBTransactionMode) => buka().then(db => kerja(db, m, f).catch(e => { if ((e as Error)?.name === 'InvalidStateError' && terbuka === db) lupakan(); throw e; }));
 
 type Potret = Pick<Sim['M'], 'milik' | 'inti' | 'utuh' | 'direbut' | 'panas' | 'kontak' | 'laju' | 'penyerang'>;
-const teksJson = (s: Sim) => JSON.stringify({ hari: s.hari, benih: s.R.s, N: s.N, U: s.U, O: s.O, perang: [...s.perang], sekutu: [...s.sekutu], pemain: s.pemain, sulit: s.sulit, usai: s.usai, udara: s.serbuUdara, jam: s.jam, pulih: [...s.M.pulih], alih: s.M.daftarAlih, sendirian: s.sendirian, lanjutBebas: s.lanjutBebas, rebutan: s.rebutan, patuh: s.patuh, ...(s.siasat && { X: s.siasat.X }), ...(s.laga && { L: s.laga.X }), ...(s.komando && { K: s.komando.X }), ...(s.pulau && { P: s.pulau.X }) });
+const teksJson = (s: Sim) => JSON.stringify({ hari: s.hari, benih: s.R.s, N: s.N, U: s.U, O: s.O, perang: [...s.perang], sekutu: [...s.sekutu], pemain: s.pemain, sulit: s.sulit, usai: s.usai, udara: s.serbuUdara, jam: s.jam, pulih: [...s.M.pulih], alih: s.M.daftarAlih, sendirian: s.sendirian, lanjutBebas: s.lanjutBebas, rebutan: s.rebutan, patuh: s.patuh, ...(s.siasat && { X: s.siasat.X }), ...(s.laga && { L: s.laga.X }), ...(s.komando && { K: s.komando.X }), ...(s.pulau && { P: s.pulau.X }), ...(s.peran && { G: s.peran.X }) });
 /** kemas sel a..b menjadi sembilan lapis byte */
 function kemas(M: Potret, n: number, m: Uint8Array, a: number, b: number) {
   for (let i = a; i < b; i++) { m[i] = M.milik[i]; m[n + i] = M.inti[i]; m[n * 2 + i] = M.utuh[i] * 255; const h = Math.max(0, Math.min(65535, Math.round((M.direbut[i] + 1000) * 16))); m[n * 3 + i] = h & 255; m[n * 4 + i] = h >> 8; m[n * 5 + i] = M.panas[i] * 255; m[n * 6 + i] = M.kontak[i] * 255; m[n * 7 + i] = Math.min(255, M.laju[i] * 4); m[n * 8 + i] = M.penyerang[i]; }
@@ -41,7 +42,7 @@ export function pulihkan(D: Dunia, sk: string, json: string, m: Uint8Array): Sim
   s.M.hitungUlang(); if (m.length >= n * 9) for (let k = 0; k < s.M.nFront; k++) { const i = s.M.front[k]; s.M.laju[i] = m[n * 7 + i] / 4; s.M.penyerang[i] = m[n * 8 + i]; } for (const i of j.pulih ?? []) if (s.M.diFront[i] < 0) s.M.pulih.add(i);
   for (const [i, ke, tunda] of j.alih ?? []) s.M.serahkan(i, ke, tunda); // daerah yang sedang berpindah tangan antar-sekutu melanjutkan perpindahannya
   if (s.siasat && j.X) s.siasat.pulihkan(j.X); if (s.laga && j.L) s.laga.pulihkan(j.L); if (s.pulau && j.P) s.pulau.pulihkan(j.P); for (const q of s.N) if (q.hidup && q.ikut) s.suplai(q); for (const q of s.N) if (q.hidup && q.lemah) s.mulaiGelombang(q); for (const u of [...s.U]) if (u.keadaan === 'laut' && !u.op && !u.jalur) s.pulangLaut(u); // simpanan lama bisa berisi korps yang tersangkut di laut
-  if (j.K && daftarKomando(NEGARA[s.pemain]?.kode).some(k => k.id === j.K.id)) s.komando = new Komando(s, j.K);
+  if (j.K && daftarKomando(NEGARA[s.pemain]?.kode).some(k => k.id === j.K.id)) s.komando = new Komando(s, j.K); if (j.G) s.peran = new Peran(s, j.G);
   s.rantai = rantaiFront(s); s.kej.length = 0; return s;
 }
 const pipa = async (d: Uint8Array, t: CompressionStream | DecompressionStream) => new Response(new Blob([d as BlobPart]).stream().pipeThrough(t as ReadableWritablePair<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>)).arrayBuffer();

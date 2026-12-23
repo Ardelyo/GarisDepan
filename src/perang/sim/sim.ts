@@ -13,6 +13,7 @@ import { Cuaca } from './cuaca';
 import { Siasat } from './khusus';
 import type { Komando } from './komando';
 import { Laga, medanLaga, type KejadianLaga } from './laga';
+import { pasangPeran, type Peran } from './peran';
 import { Pulau, type KejadianPulau } from './pulau';
 import { Satuan, msHari } from './skala';
 import { geserSayap, nilai, terapkan, terlindung, type Niat, type Sadar, lupakan } from './sadar';
@@ -105,6 +106,7 @@ export class Sim {
   /** pertempuran satu kota; kosong di Eropa dan Asia */ laga: Laga | null = null; /** milidetik nyata per hari permainan */ msHari = 864e5;
   /** aturan khusus teater dan cuaca per sel; kosong di Eropa */ siasat: Siasat | null = null; /** aturan perang pulau; kosong bila teaternya tidak memintanya */ pulau: Pulau | null = null; cuaca: Cuaca | null = null;
   /** bagian negara yang dipegang pemain; null = semuanya */ komando: Komando | null = null;
+  /** tujuan menurut peran pemain; null = syarat menang yang umum */ peran: Peran | null = null;
   /** diisi oleh npc.ts */ pikirNPC: (s: Sim, n: Negara) => void = () => undefined;
 
   constructor(public D: Dunia, public sk: Skenario, benih = 7) {
@@ -745,7 +747,7 @@ export class Sim {
   }
   /** keluar dari pertempuran tanpa korban: lewat gerbang */ lepaskan(u: Korps) { this.cabutOp(u); this.U = this.U.filter(q => q !== u); this.uMap.delete(u.id); this.pw.delete(u.id); this.terkepung.delete(u.id); }
   musnah(u: Korps, cara: 'tawan' | 'hancur') {
-    this.laga?.catatHilang(u, cara); this.pulau?.catatKaram(u); const g = this.pulau?.nasib(u);
+    this.laga?.catatHilang(u, cara); this.pulau?.catatKaram(u); this.peran?.catatHilang(u, cara); const g = this.pulau?.nasib(u);
     this.cabutOp(u); this.U = this.U.filter(q => q !== u); this.uMap.delete(u.id); this.pw.delete(u.id); const n = this.N[u.nat], bocor = !g && !!this.siasat && cara === 'tawan' && !this.terkepung.has(u.id); this.terkepung.delete(u.id);
     // korps yang bubar karena lapar tanpa terkepung: sebagian ditawan, selebihnya tercerai-berai dan kembali ke barisan lewat pusat latihan
     if (g) { const t = g === 'menyebar' ? u.men * (.9 - .9 * this.pulau!.sebar) : u.men; n.tertawan += t; if (g === 'menyebar') n.gugur += u.men * .1; this.kej.push({ t: 'garnisun', cara: g, nama: u.nama, nat: u.nat, jiwa: Math.round(t), x: u.x, y: u.y }); return; }
@@ -866,7 +868,7 @@ export class Sim {
     for (const q of this.N) if (q.hidup) q.ikut = this.N.some(z => z.hidup && this.musuh(q.id, z.id));
   }
   private cekAkhir() {
-    if (this.pemain < 0 || this.usai !== null) return; const p = this.N[this.pemain];
+    if (this.pemain < 0 || this.usai !== null) return; if (this.sk.peran && !this.lanjutBebas && pasangPeran(this)) { this.peran!.cek(); return; } const p = this.N[this.pemain];
     if (!p.hidup || p.lemah > 0) { this.usai = false; this.kej.push({ t: 'akhir', menang: false }); return; }
     // menang: tidak ada lagi kekuatan besar musuh bebuyutan (blok lain) yang hidup
     if (this.lanjutBebas) return;
