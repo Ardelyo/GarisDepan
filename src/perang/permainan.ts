@@ -228,7 +228,7 @@ export class Permainan {
     const t = tempat.length ? `${M} mendarat di dekat ${dan(tempat)}` : `${M} mendarat di pantai`; this.barisDarat.set(nat, { t, tempat, hari: i >= 0 ? q!.hari : s.hari }); this.kabar(t, x, y, s.musuh(nat, s.pemain));
   }
   private kabar(t: string, x: number, y: number, genting: boolean) {
-    const w = this.hud.kabar; if (!w) return; if (this.antreKabar.some(b => b.textContent === t && !b.classList.contains('lama'))) return; const b = tombol(genting ? 'genting' : '', t, () => { if (x) this.K.terbang(x, y, Math.max(this.K.z, this.front ? .5 : .9)); }); w.prepend(b); this.antreKabar.unshift(b); for (const l of this.antreKabar.splice(this.front ? this.K.H < 700 ? 1 : 2 : this.K.H < 700 ? 2 : 3)) l.remove(); this.ukurHalangan(); setTimeout(() => { b.classList.add('lama'); this.ukurHalangan(); setTimeout(() => { b.remove(); this.antreKabar = this.antreKabar.filter(q => q !== b); this.ukurHalangan(); }, 550); }, 6500);
+    const w = this.hud.kabar; if (!w) return; if (this.antreKabar.some(b => b.textContent === t && !b.classList.contains('lama'))) return; const b = tombol(genting ? 'genting' : '', t, () => { if (x) this.K.terbang(x, y, Math.max(this.K.z, this.front ? .5 : .9)); }); w.prepend(b); this.antreKabar.unshift(b); for (const l of this.antreKabar.splice(this.front ? 1 : this.K.H < 700 ? 2 : 3)) l.remove(); this.ukurHalangan(); setTimeout(() => { b.classList.add('lama'); this.ukurHalangan(); setTimeout(() => { b.remove(); this.antreKabar = this.antreKabar.filter(q => q !== b); this.ukurHalangan(); }, 550); }, 6500);
   }
 
   // ------------------------------------------------------------ menu

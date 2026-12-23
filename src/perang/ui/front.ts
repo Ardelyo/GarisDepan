@@ -16,7 +16,7 @@ export class DaftarFront {
   get jumlah() { return this.baris.size; }
   /** @returns apakah susunannya berubah, jadi letak penghalang label perlu diukur lagi */
   segar(s: Sim): boolean {
-    const maks = this.K.W > this.K.H || this.K.H < 700 ? 3 : 4, F = this.pantau.segar(s, maks), ada = new Set(F.map(b => b.id)); let ubah = false;
+    let luar = 0; const maks = this.K.W > this.K.H || this.K.H < 700 ? 3 : 4, F = this.pantau.segar(s, 4).filter(b => (b.keadaan !== 'terkepung' || s.U.some(u => s.apakahTerkepung(u) && !s.berlayar(u) && Math.hypot(u.x - b.x, u.y - b.y) < 330)) /* konvoi di laut bukan kepungan */ && (b.komando || luar++ < 2)).slice(0, maks) /* front jenderal cukup dua, supaya petanya tidak tertutup */, ada = new Set(F.map(b => b.id)); let ubah = false;
     for (const [id, q] of this.baris) if (!ada.has(id)) { q.e.remove(); this.baris.delete(id); ubah = true; }
     for (const b of F) {
       let q = this.baris.get(b.id); if (!q) { const p = panah('arah'), n = el('b'), k = el('span'), e = tombol('', [n, k, p], () => this.ketuk(b.id)); q = { b, e, panah: p, nama: n, kata: k, putar: 0 }; this.baris.set(b.id, q); ubah = true; } q.b = b;
