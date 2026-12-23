@@ -127,6 +127,7 @@
 .perisai { position: absolute; inset: 0; z-index: 9; touch-action: none; }
 .galat-simpan { margin-top: 14px !important; padding: 9px 12px; box-shadow: inset 4px 0 0 var(--merah); background: var(--lembar2); color: var(--tinta) !important; font: 600 15px/1.3 var(--isi) !important; }
 .gd .peta { background: var(--peta); }
+.muat.ganti { z-index: 20; transition: opacity .4s; } .muat.ganti.pergi { opacity: 0; pointer-events: none; }
 .muat { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; gap: 10px; background: #000; font: 600 16px/1.3 var(--isi); padding: 30px; } .muat b { font: 800 44px/.85 var(--slab); } .muat i { display: block; width: 180px; height: 4px; background: #2a3535; } .muat i u { display: block; height: 100%; width: 4%; background: #fff; transition: width .3s; }
 
 /* kartu potret duduk di tempat alat; diatur lewat kelas supaya ikut benar saat layar diputar */

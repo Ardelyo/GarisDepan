@@ -3,7 +3,7 @@ import { Audio } from '../audio/audio';
 import { artikan, type Arti, type P2 } from './goresan';
 import { rantaiFront } from './sim/garis';
 import { muatDunia, type Dunia } from './sim/dunia';
-import { NEGARA, SKENARIO, idN, type Skenario } from './sim/negara';
+import { NEGARA, SKENARIO, TEATER, cariSkenario, idN, pasangTeater, type IdTeater, type Skenario } from './sim/negara';
 import { jalurLaut, pikirNPC } from './sim/npc';
 import { hapusSimpanan, lihatSebelumnya, lihatSimpanan, muat, simpan, simpanCepat, tukarSimpanan, type Berkas } from './sim/simpan';
 import { ISI, Sim, type Kejadian, type Korps, type Operasi, type Tipe } from './sim/sim';
@@ -30,6 +30,8 @@ const simp = { get: (k: string, d: string) => { try { return localStorage.getIte
 
 interface Contoh { p: P2[]; kota: string; dari: string }
 
+/** negara pemain di sebuah simpanan, yang teaternya bisa lain dari peta yang terpasang */
+const namaPemain = (f: Berkas) => { const k = cariSkenario(f.sk); return (k && TEATER[k.teater]!.negara[f.pemain]?.nama) || 'Perang'; };
 export class Permainan {
   akar: HTMLElement; D!: Dunia; peta!: PetaGL; lapis!: Lapis; K!: Kamera; sim: Sim | null = null; bola: Bola | null = null; audio = new Audio();
   laju = 1; jeda = false; alat: Alat = 'geser'; tema: Tema = +simp.get('gd-tema', '0') as Tema; t = 0; lambat = 1; private rencana = 0; private kilat = new Float32Array(64); private umurKilat = new Map<number, number>(); private skala = 1; private laras = new Laras(); private aWarna = 0; private aHud = 0; private mode: 'muat' | 'menu' | 'pilih' | 'main' | 'akhir' = 'muat'; private aSimpan = 0;
@@ -177,39 +179,54 @@ export class Permainan {
     this.bola?.buang(); this.bola = null; this.akar.querySelectorAll('canvas.bola, .akhir').forEach(e => e.remove()); const cv = el('canvas', 'bola'); this.akar.insertBefore(cv, this.ui); try { this.bola = new Bola(cv, import.meta.env.BASE_URL); } catch { cv.remove(); }
     const [f, f0] = await Promise.all([lihatSimpanan(), lihatSebelumnya()]); if (this.mode !== 'menu') return; this.simpanLama = f; this.simpanDulu = f0; this.ukurHalangan(); const m = el('div', this.bola ? 'menu' : 'menu polos'); const j = el('h1', 'judul', 'Garis\nDepan'); j.style.whiteSpace = 'pre'; m.append(j);
     const b = el('div', 'menu-bawah');
-    if (f) { const l = tombol('utama', [el('span', '', 'Lanjutkan'), el('small', '', `${NEGARA[f.pemain].nama}\n${tanggalPanjang(new Date(f.tanggal))}`)], () => void this.lanjut(f, l)); l.querySelector('small')!.style.whiteSpace = 'pre'; b.append(l, tombol('tautan', 'Mulai perang baru', () => this.bukaPilih())); }
+    if (f) { const l = tombol('utama', [el('span', '', 'Lanjutkan'), el('small', '', `${namaPemain(f)}\n${tanggalPanjang(new Date(f.tanggal))}`)], () => void this.lanjut(f, l)); l.querySelector('small')!.style.whiteSpace = 'pre'; b.append(l, tombol('tautan', 'Mulai perang baru', () => this.bukaPilih())); }
     else b.append(el('p', '', 'Tarik panah di peta. Pasukanmu yang menembus garisnya.'), tombol('utama', [el('span', '', 'Mulai perang'), ikon('panah')], () => this.bukaPilih()));
     b.append(el('div', 'menu-baris', [tombol('tautan', 'Mode giliran 2–8 pemain', () => { location.hash = '#klasik'; })]));
     // perang yang tergeser oleh perang baru masih bisa dibuka sekali; bertukar tempat, jadi yang sekarang pun tidak hilang
-    if (f0) { const l = tombol('tautan', `Kembali ke perang ${NEGARA[f0.pemain].nama}, ${tanggalPanjang(new Date(f0.tanggal))}`, () => void this.lanjut(f0, l, true)); b.insertBefore(l, b.lastChild); } m.append(b); this.ui.append(m);
+    if (f0) { const l = tombol('tautan', `Kembali ke perang ${namaPemain(f0)}, ${tanggalPanjang(new Date(f0.tanggal))}`, () => void this.lanjut(f0, l, true)); b.insertBefore(l, b.lastChild); } m.append(b); this.ui.append(m);
   }
   private masukPeta() { const m = this.ui.querySelector('.menu'); m?.classList.add('pergi'); setTimeout(() => m?.remove(), 460); if (this.bola) { this.bola.masuk = .001; const b = this.bola; setTimeout(() => { if (this.bola === b) { b.buang(); this.bola = null; } }, 1050); } this.audio.unlock(); }
   private simpanDulu: Berkas | undefined;
   private async lanjut(f: Berkas, b: HTMLElement, tukar = false) {
     if (this.sibuk || this.mode !== 'menu') return; this.sibuk = true;
-    try { const s = await muat(this.D, f); if (tukar) await tukarSimpanan(); if (this.mode !== 'menu') return; if (s.usai) s.teruskan(); this.masukPeta(); this.masukPerang(s, false); }
+    try { const k = cariSkenario(f.sk); if (!k) throw new Error(`skenario ${f.sk} tidak dikenal`); await this.pasangPeta(k.teater); this.skPilih = k; const s = await muat(this.D, f); if (tukar) await tukarSimpanan(); if (this.mode !== 'menu') return; if (s.usai) s.teruskan(); this.masukPeta(); this.masukPerang(s, false); }
     catch (e) { console.error(e); b.replaceWith(el('p', '', tukar ? 'Perang itu tidak bisa dibuka lagi.' : 'Simpanan ini tidak bisa dibuka lagi. Mulai perang baru untuk menggantinya.')); } finally { this.sibuk = false; }
   }
 
   // ------------------------------------------------------------ pilih negara
   private skPilih: Skenario = SKENARIO[0]; private sulit = +simp.get('gd-sulit', '1');
-  private bukaPilih() { if (this.mode === 'pilih' || this.sibuk) return; this.perisai(); this.masukPeta(); this.mode = 'pilih'; this.pasangSk(this.skPilih, true); }
+  private bukaPilih() { if (this.mode === 'pilih' || this.sibuk) return; this.perisai(); this.masukPeta(); this.mode = 'pilih'; void this.gantiSk(this.skPilih, true); }
+  /** teater yang petanya sedang terpasang di layar */ private teater: IdTeater = 'eropa';
+  /** Muat peta teater lain di balik lembar penutup. Simulasi lama dilepas dulu, karena daftar negaranya ikut berganti. */
+  private async pasangPeta(id: IdTeater) {
+    if (id === this.teater) return; const t = TEATER[id]!, lama = this.teater; this.sim = null; const u = el('u'), layar = el('div', 'muat ganti', [el('b', '', t.nama), el('i', '', [u]), el('span', '', 'Membuka lembar peta')]); this.akar.append(layar);
+    try {
+      const D = await muatDunia(import.meta.env.BASE_URL, t.folder); u.style.width = '35%'; await this.peta.ganti(D, t.folder, n => { u.style.width = `${35 + n * 65}%`; });
+      pasangTeater(id); this.teater = id; this.D = D; this.K.KW = D.km[0]; this.K.KH = D.km[1]; this.lapis.gantiPeta(); this.K.henti(); this.K.x = D.km[0] / 2; this.K.y = D.km[1] / 2; this.aWarna = 0; this.kamLama = '';
+    } catch (e) { pasangTeater(lama); throw e; } finally { layar.classList.add('pergi'); setTimeout(() => layar.remove(), 420); }
+  }
+  /** pilih skenario, memuat petanya dulu bila teaternya lain */
+  private async gantiSk(k: Skenario, awal = false) {
+    if (k.teater === this.teater) { this.pasangSk(k, awal); return; } if (this.sibuk) return; this.sibuk = true; const dulu = this.skPilih;
+    try { await this.pasangPeta(k.teater); if (this.mode === 'pilih') this.pasangSk(k, true); }
+    catch (e) { console.error(e); if (this.mode === 'pilih') { this.pasangSk(dulu.teater === this.teater ? dulu : SKENARIO.find(q => q.teater === this.teater)!); this.petunjuk('Peta itu tidak bisa dimuat', 3000); } } finally { this.sibuk = false; }
+  }
   private pasangSk(k: Skenario, awal = false) { this.skPilih = k; this.sim = new Sim(this.D, k, 1 + Math.floor(Math.random() * 1e6)); this.sim.pemain = -1; this.lapis.reset(); this.lapis.semuaPion = true; this.lapis.pilih = []; this.peta.unggah(this.sim.M, 0, true); this.pilihNat = idN(k.main[0]); this.aWarna = 0; this.bingkaiPilih(awal ? 1.2 : .7); this.lukisPilih(); }
   private bingkaiPilih(d: number) {
-    const s = this.sim; if (!s) return; const luas = this.K.W > this.K.H; const p = this.ui.querySelector('.pilih-bawah') as HTMLElement | null; this.K.tepi = luas ? [40, p?.offsetWidth ?? 390, 10, 10] : [80, 0, p?.offsetHeight ?? 380, 0]; this.bawah = luas ? 0 : this.K.tepi[2]; const n = s.N[this.pilihNat]; const k = n.ibu >= 0 ? s.D.kota[n.ibu] : { x: 2700, y: 1900 }; const L = Math.sqrt(s.M.luas[n.id]) * 10; const lebar = Math.max(900, Math.min(2300, L * 1.5)); let x = k.x, y = k.y; if (n.id === idN('SU')) { x -= 420; y += 120; }
+    const s = this.sim; if (!s) return; const luas = this.K.W > this.K.H; const p = this.ui.querySelector('.pilih-bawah') as HTMLElement | null; this.K.tepi = luas ? [40, p?.offsetWidth ?? 390, 10, 10] : [80, 0, p?.offsetHeight ?? 380, 0]; this.bawah = luas ? 0 : this.K.tepi[2]; const n = s.N[this.pilihNat]; const k = n.ibu >= 0 ? s.D.kota[n.ibu] : { x: s.D.km[0] / 2, y: s.D.km[1] / 2 }; const L = Math.sqrt(s.M.luas[n.id]) * 10; const lebar = Math.max(900, Math.min(2300, L * 1.5)); let x = k.x, y = k.y; if (n.id === idN('SU')) { x -= 420; y += 120; }
     this.K.terbang(x, y, Math.max(this.K.zMin, (Math.min(this.K.W - this.K.tepi[1], this.K.H - this.K.tepi[2])) / lebar), Math.max(.01, d));
   }
   private pionCanvas(nat: number, tipe: Tipe, u: number, no = '1', r = .30): HTMLCanvasElement { const d = 3, c = el('canvas'); c.width = c.height = u * d; const x = c.getContext('2d')!; x.setTransform(d, 0, 0, d, u * d / 2, u * d / 2); const g = () => { x.clearRect(-u, -u, u * 2, u * 2); lukisPion(x, u * r, nat, bentukNegara(this.sim!, nat), tipe, no, { tanda: no ? undefined : '' }); }; g(); void document.fonts?.ready.then(() => { if (this.sim) g(); }); return c; }
   private lukisPilih() {
     const s = this.sim!, k = this.skPilih, n = this.pilihNat, M = NEGARA[n]; this.ui.querySelector('.pilih')?.remove();
-    const atas = el('div', 'pilih-atas', [tombol('balik', [ikon('balik', 26)], () => void this.bukaMenu(), 'Kembali ke menu'), ...SKENARIO.map(q => { const b = tombol('sk', q.judul, () => { if (q !== this.skPilih) this.pasangSk(q); }); b.setAttribute('aria-pressed', String(q === k)); return b; })]);
+    const atas = el('div', 'pilih-atas', [tombol('balik', [ikon('balik', 26)], () => void this.bukaMenu(), 'Kembali ke menu'), ...SKENARIO.map(q => { const b = tombol('sk', q.judul, () => { if (q !== this.skPilih) void this.gantiSk(q); }); b.setAttribute('aria-pressed', String(q === k)); return b; })]);
     const daftar = [...k.main, ...(k.main.includes(M.kode) ? [] : [M.kode])]; const j = el('div', 'jajar', daftar.map(q => { const b = tombol('', [this.pionCanvas(idN(q), 'inf', 42, '', .36), el('span', '', NEGARA[idN(q)].nama)], () => { this.pilihNat = idN(q); this.aWarna = 0; this.lukisPilih(); this.bingkaiPilih(.8); }); b.setAttribute('aria-pressed', String(idN(q) === n)); return b; }));
     const jml = (f: (u: Korps) => number, kita: boolean) => s.U.reduce((a, u) => a + ((kita ? s.kawan(u.nat, n) : s.musuh(u.nat, n)) ? f(u) : 0), 0); const im = el('div', 'imbang'); const adaPerang = s.N.some(q => s.musuh(n, q.id));
     const br = (a: number, b: number, t: string) => { const m = Math.max(a, b, 1); const i1 = el('i'), i2 = el('i'); i1.style.width = `${a / m * 100}%`; i2.style.width = `${b / m * 100}%`; im.append(el('div', '', [el('b', '', t === 'orang' ? juta(a) : ribu(a)), i1]), el('span', '', t), el('div', '', [el('b', '', t === 'orang' ? juta(b) : ribu(b)), i2])); };
     if (adaPerang) { im.append(el('span', '', 'Kubu kita'), el('span', '', ''), el('span', '', 'Lawan')); br(jml(u => u.men, true), jml(u => u.men, false), 'orang'); br(jml(u => u.tank, true), jml(u => u.tank, false), 'tank'); br(jml(u => u.art, true), jml(u => u.art, false), 'meriam'); } else im.append(el('p', '', `Netral. ${juta(s.jiwa(n))} prajurit siap.`)), im.style.display = 'block';
     const tk = el('div', 'tingkat', ['Santai', 'Seimbang', 'Berat'].map((t, i) => { const b = tombol('', t, () => { this.sulit = i; simp.set('gd-sulit', String(i)); tk.querySelectorAll('button').forEach((q, z) => q.setAttribute('aria-pressed', String(z === i))); }); b.setAttribute('aria-pressed', String(i === this.sulit)); return b; })); tk.setAttribute('role', 'group'); tk.setAttribute('aria-label', 'Tingkat kesulitan');
     // Perang baru menggeser simpanan, dan hanya satu yang bisa tergeser: minta persetujuan yang menyebut apa yang terjadi pada perang lama.
-    const lama = this.simpanLama, dulu = this.simpanDulu, jalan = () => this.mulaiPerang(), sebut = (f: Berkas, t: string) => { const kt = el('small', '', `${NEGARA[f.pemain].nama}, ${tanggalPanjang(new Date(f.tanggal))}\n${t}`); kt.style.whiteSpace = 'pre-line'; return kt; };
+    const lama = this.simpanLama, dulu = this.simpanDulu, jalan = () => this.mulaiPerang(), sebut = (f: Berkas, t: string) => { const kt = el('small', '', `${namaPemain(f)}, ${tanggalPanjang(new Date(f.tanggal))}\n${t}`); kt.style.whiteSpace = 'pre-line'; return kt; };
     const isi = [el('span', '', `Pimpin ${M.nama}`), ikon('panah')]; const mulai = lama ? tombolYakin('utama', isi, () => [el('span', '', 'Ya, mulai'), dulu ? sebut(dulu, 'akan dihapus') : sebut(lama, 'tetap ada di menu')], jalan) : tombol('utama', isi, jalan);
     const rekor = M.kode === 'PL' ? +simp.get('gd-rekor-PL', '0') : 0;
     const bawah = el('div', 'pilih-bawah lembar', [j, el('div', 'pilih-nama', [this.pionCanvas(n, 'arm', 62), el('div', '', [el('h2', '', M.nama), el('p', '', KISAH[M.kode] ?? `Ibu kota ${M.ibu || 'tidak ada'}. Negara kecil: cari sekutu atau celah.`), rekor > 0 && el('p', 'rekor', `Rekormu ${rekor} hari.`)])]), im, tk, mulai]);

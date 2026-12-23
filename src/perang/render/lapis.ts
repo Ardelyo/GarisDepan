@@ -32,6 +32,8 @@ export class Lapis {
   private kotakNama: [number, number, number, number][] = []; /** pusat pion di layar pada bingkai ini, dan lingkaran-lingkaran label yang sudah ditempatkan */ private pusatPion: number[] = []; private terisi: { q: Tempat; p: number[]; r: number; t: number }[] = [];
   private kepala = new Int32Array(1024); private urutan = new Int32Array(0);
   constructor(public cv: HTMLCanvasElement, private K: Kamera) { this.c = cv.getContext('2d')!; }
+  /** ukuran peta berubah: buang semua yang dihitung dari peta lama */
+  gantiPeta() { this.reset(); }
   /** diameter pion dalam piksel CSS pada zoom sekarang */
   get D() { return Math.max(7, Math.min(44, this.K.z * 26 + 2)); }
   posisi(u: Korps): P2 { const p = this.pos.get(u.id); return p ? [p.x + p.ox, p.y + p.oy] : [u.x, u.y]; }
