@@ -28,6 +28,8 @@ export const WARNA_OPERASI = { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf37
 export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].blok; if (NEGARA[n].kode === 'SU' || b === 'komintern') return 'kotak'; return b === 'poros' ? 'belah' : 'bulat'; };
 const rapi = (n: number) => Math.round(n).toLocaleString('id-ID');
 
+/** pendaratan, atau korps yang dipindahkan ke pulau lain: keduanya menumpang kapal selama di atas air */
+const berlayar = (u: Korps) => u.keadaan === 'laut' || u.keadaan === 'jalan' && !!u.jalur;
 export class Lapis {
   c: CanvasRenderingContext2D; atlas = new AtlasPion(); satuan = new Satuan(this.atlas); efek = new Efek(); geo = new Geografi();
   private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
@@ -64,9 +66,9 @@ export class Lapis {
   }
   private halusPosisi(s: Sim, dt: number, D: number) {
     const k = 1 - Math.exp(-dt * 7), km = 1 - Math.exp(-dt * 3), ur = Satuan.urai(this.K.z); for (const p of this.pos.values()) p.hidup = false;
-    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true, v: 0, tx: 0, ty: 0, ox: 0, oy: 0, mx: 0, my: 0, kapal: u.keadaan === 'laut' && this.diAir(s, u.x, u.y) ? 1 : 0, b: 0, lemah: false }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); p.v = this.tampak(s, u, D);
+    for (const u of s.U) { let p = this.pos.get(u.id); if (!p) this.pos.set(u.id, p = { x: u.x, y: u.y, a: 0, hidup: true, v: 0, tx: 0, ty: 0, ox: 0, oy: 0, mx: 0, my: 0, kapal: berlayar(u) && this.diAir(s, u.x, u.y) ? 1 : 0, b: 0, lemah: false }); p.hidup = true; if (Math.hypot(u.x - p.x, u.y - p.y) > 260) { p.x = u.x; p.y = u.y; p.a = 0; } p.x += (u.x - p.x) * k; p.y += (u.y - p.y) * k; p.a = Math.min(1, p.a + dt * 4); p.v = this.tampak(s, u, D);
       // kapal hanya di atas air: selama masih di darat, korps yang akan berlayar tetap berupa pion dengan kolomnya
-      const layar = p.kapal > .5; p.kapal = Math.max(0, Math.min(1, p.kapal + (u.keadaan === 'laut' && this.diAir(s, p.x, p.y) ? dt : -dt) / .3)); if (layar && p.kapal <= .5) this.satuan.mendarat(u, p.x, p.y);
+      const layar = p.kapal > .5; p.kapal = Math.max(0, Math.min(1, p.kapal + (berlayar(u) && this.diAir(s, p.x, p.y) ? dt : -dt) / .3)); if (layar && p.kapal <= .5) this.satuan.mendarat(u, p.x, p.y);
       const md = p.kapal > 0 ? 0 : this.satuan.mundur(u) * ur; p.mx += (u.hx * md - p.mx) * km; p.my += (u.hy * md - p.my) * km;
     }
     for (const [i, p] of this.pos) if (!p.hidup) this.pos.delete(i); this.renggang(s, dt, D);
@@ -119,7 +121,7 @@ export class Lapis {
       if (gelap) { c.fillStyle = 'rgba(40,34,26,.55)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       else { const g = r * 3.2; c.globalAlpha = .34; c.fillStyle = '#a5b1a2'; c.beginPath(); c.ellipse(x, y, g, g * .8, 0, 0, 7); c.fill(); c.globalAlpha = .9; c.fillStyle = '#dfe5dc'; c.beginPath(); c.arc(x, y, Math.max(1.2, r * .55), 0, 7); c.fill(); c.globalAlpha = 1; }
       if (ibu && z > .26) { c.strokeStyle = gelap ? 'rgba(40,34,26,.7)' : 'rgba(223,229,220,.8)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r * 1.9, 0, 7); c.stroke(); }
-      if (tj && k.x === tj[0] && k.y === tj[1]) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(k.n).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 2.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
+      if (tj && k.x === tj[0] && k.y === tj[1]) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(k.n).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
       c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = gelap ? 'rgba(246,243,234,.72)' : 'rgba(14,21,22,.62)'; c.strokeText(k.n, x, dy - 3.5); c.fillStyle = gelap ? '#2a2822' : besar ? '#cfd8d9' : asia ? '#b9c4c5' : '#a3b0b3'; c.fillText(k.n, x, dy - 3.5); c.globalAlpha = 1;
     }
   }

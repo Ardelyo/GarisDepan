@@ -95,7 +95,9 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
 }
 
 /** lapisan dan daftar yang hanya dimiliki sebagian peta */
-function musimDari(meta: Meta, L: Record<string, Uint8Array>): Partial<Dunia> { const o: Partial<Dunia> = {}; if (L.sawah) o.sawah = L.sawah; if (L.hujan) o.hujan = L.hujan; if (L.muson && meta.muson) { o.muson = L.muson; o.namaMuson = meta.muson.map(m => m.n.split(/, | dan /)[0]); o.basah = meta.muson.map(m => m.basah); } if (meta.jalurBaru) o.jalurBaru = meta.jalurBaru; if (meta.banjir1938) o.banjir1938 = meta.banjir1938; if (L.berat) o.berat = L.berat; if (meta.tambal) o.tambal = meta.tambal; if (meta.jalurTahun) o.jalurTahun = meta.jalurTahun; if (meta.sumber) o.sumber = meta.sumber; return o; }
+/** sebutan daerah hujan di berita, bila kata pertamanya kurang mewakili */
+const SEBUTAN: Record<string, string> = { Arakan: 'Burma selatan', Benggala: 'Benggala dan Burma utara', 'India utara': 'India', Thailand: 'Thailand dan Indocina', 'Luzon barat': 'Filipina barat', 'Luzon timur': 'Filipina timur', Kalimantan: 'Borneo' };
+function musimDari(meta: Meta, L: Record<string, Uint8Array>): Partial<Dunia> { const o: Partial<Dunia> = {}; if (L.sawah) o.sawah = L.sawah; if (L.hujan) o.hujan = L.hujan; if (L.muson && meta.muson) { o.muson = L.muson; o.namaMuson = meta.muson.map(m => { const a = m.n.split(/, | dan | \(/)[0]; return SEBUTAN[a] ?? a; }); o.basah = meta.muson.map(m => m.basah); } if (meta.jalurBaru) o.jalurBaru = meta.jalurBaru; if (meta.banjir1938) o.banjir1938 = meta.banjir1938; if (L.berat) o.berat = L.berat; if (meta.tambal) o.tambal = meta.tambal; if (meta.jalurTahun) o.jalurTahun = meta.jalurTahun; if (meta.sumber) o.sumber = meta.sumber; return o; }
 
 const setahun = new WeakMap<Dunia, { tahun: number; D: Dunia }>();
 /**
