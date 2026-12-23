@@ -117,7 +117,7 @@ void main(){
     
 #ifdef PULAU
     { float ls=dot(w,vec3(.3,.55,.15)); vec3 rimba=mix(w,vec3(ls)*vec3(.62,1.02,.70),.34)*.74, basah2=mix(w,vec3(ls)*vec3(.50,1.02,1.00),.56)*.62;
-      col=mix(w*1.02,col,.4); col=mix(col,rimba*(1.+tj*1.0*dekat),tutup*k); col=mix(col,w*1.22+vec3(.035,.035,.03),puncak*.42*k); col=mix(col,basah2*(1.-.10*dekat)+rm*rw*vec3(.05,.085,.09),rw*.85*k);
+      col=mix(w*1.02,col,.4); col=mix(col,rimba*(1.+tj*.70*dekat),tutup*k); col=mix(col,w*1.22+vec3(.035,.035,.03),puncak*.42*k); col=mix(col,basah2*(1.-.10*dekat)+rm*rw*vec3(.05,.085,.09),rw*.85*k);
       vec3 padi=mix(w,vec3(ls)*vec3(1.05,1.22,.72),.30)*1.10; col=mix(col,padi*(1.+br*.11*dekat)*(1.-pt0*.15),sh*.85*k); col=mix(col,mix(w,vec3(ls)*vec3(.80,1.08,.74),.28)*(.98-.30*rm*dekat),kb*.7*k); col*=mix(1.,L,.20); }
 #endif
     col*=mix(1.,L,.34); col*=.965+.07*det*dekat; col=mix(col,vec3(dot(col,vec3(.33)))*1.25+vec3(.055,.065,.075),dingin*.42);
@@ -126,7 +126,7 @@ void main(){
     vec3 w=W.rgb; col=mix(dasar,w,.76); col*=mix(1.,L,.22); col*=.985+.03*dt1;
 #ifdef PULAU
     laut=mix(vec3(.700,.775,.860),vec3(.815,.868,.922),papar); laut=mix(laut,vec3(.878,.914,.944),tepian); laut*=1.+.012*alun; laut=mix(laut,vec3(.640,.800,.815),clamp(krg,0.,1.)*.75);
-    { vec3 rimba=mix(w,w*vec3(.80,.90,.78),.85)*(1.+tj*.42*dekat); col=mix(mix(vec3(.95,.935,.885),w,.70)*mix(1.,L,.30),rimba*mix(1.,L,.34),tutup*.72); col=mix(col,vec3(.90,.885,.86)*mix(1.,L,.3),puncak*.34); col=mix(col,mix(w,vec3(.72,.82,.86),.46)-rm*rw*vec3(.17,.13,.09),rw*.72);
+    { vec3 rimba=mix(w,w*vec3(.80,.90,.78),.85)*(1.+tj*.30*dekat); col=mix(mix(vec3(.95,.935,.885),w,.70)*mix(1.,L,.30),rimba*mix(1.,L,.34),tutup*.72); col=mix(col,vec3(.90,.885,.86)*mix(1.,L,.3),puncak*.34); col=mix(col,mix(w,vec3(.72,.82,.86),.46)-rm*rw*vec3(.17,.13,.09),rw*.72);
       col=mix(col,mix(w,vec3(.885,.93,.80),.52)*(1.+br*.035*dekat)*(1.-pt0*.07),sh*.8); col=mix(col,mix(w,vec3(.84,.90,.80),.42)*(1.-.17*rm*dekat),kb*.75); col=mix(col,vec3(.955,.92,.82),kering*.30); }
 #endif
  col=mix(col,mix(col,vec3(.93,.93,.945),.30)+vec3(.035,.0,.02)*(1.-w.g),dingin*.8);

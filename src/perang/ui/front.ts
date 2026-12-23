@@ -36,10 +36,10 @@ export class DaftarFront {
   private susun(L: Baris[]) { const a = new Map(L.map(q => [q, q.e.isConnected ? q.e.offsetTop : -1])); this.el.append(...L.map(q => q.e)); if (this.tenang()) return; for (const q of L) { const d = a.get(q)! < 0 ? 0 : a.get(q)! - q.e.offsetTop; if (d) q.e.animate?.([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.7,.3,1)' }); else if (a.get(q)! < 0) q.e.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); } }
   private ketuk(id: number) {
     const q = this.baris.get(id); if (!q) return; const K = this.K; if (this.asal?.id === id) { const a = this.asal; this.asal = null; K.terbang(a.x, a.y, a.z, .7); this.terbang(true); return; }
-    this.pergi(q.b.x, q.b.y, Math.max(140, q.b.r), id); this.terbang(false);
+    this.pergi(q.b.x, q.b.y, Math.max(120, q.b.r), id); this.terbang(false);
   }
   /** terbang sambil mengingat tempat semula; berpindah dari front ke front tetap kembali ke tempat yang pertama */
-  private pergi(x: number, y: number, r: number, id: number) { const K = this.K, [a, k, b, l] = K.tepi, z = Math.max(.34, Math.min(1.05, Math.min(K.W - k - l, K.H - a - b) * .5 / r)); this.asal = { id, x: this.asal?.x ?? K.x - (k - l) / 2 / K.z, y: this.asal?.y ?? K.y - (b - a) / 2 / K.z, z: this.asal?.z ?? K.z, ke: [x, y] }; K.terbang(x, y, z, .8); }
+  private pergi(x: number, y: number, r: number, id: number) { const K = this.K, [a, k, b, l] = K.tepi, z = Math.max(.34, Math.min(1.5, Math.min(K.W - k - l, K.H - a - b) * .5 / r)); this.asal = { id, x: this.asal?.x ?? K.x - (k - l) / 2 / K.z, y: this.asal?.y ?? K.y - (b - a) / 2 / K.z, z: this.asal?.z ?? K.z, ke: [x, y] }; K.terbang(x, y, z, .8); }
   /** kejadian di luar layar: anak panah dan namanya di tepi, beberapa detik saja. @returns false bila tempatnya sudah terlihat */
   tandai(teks: string, x: number, y: number, kunci = teks): boolean {
     const [px, py] = this.K.kePx(x, y); if (px > 30 && py > 90 && px < this.K.W - 30 && py < this.K.H - 130) return false; const ada = this.tanda.find(q => q.kunci === kunci); if (ada) { ada.sampai = this.t + 8; return true; }
