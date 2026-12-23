@@ -30,7 +30,7 @@ const JARAK_JEJAK = 5, TITIK_JEJAK = 28, SUDUT: P2[] = [[1, -1], [-1, -1], [1, 1
 /** divisi terjauh dari korpsnya yang masih wajar, km (dipakai tes) */
 export const JAUH = 60;
 /** divisi per korps; di peta kota: kompi per batalion, atau peleton tank per skuadron */
-export const jumlahDivisi = (u: Korps) => T.laga ? u.tipe === 'arm' || u.men0 < ISI.inf.men * .8 ? 3 : 4 : u.tipe === 'arm' ? 2 : 3;
+export const jumlahDivisi = (u: Korps) => T.skala?.bawah === 'batalion' && !T.laga ? u.tipe === 'arm' ? 2 : Math.max(1, Math.min(4, Math.round(u.men0 / ISI.inf.men * 3))) : T.laga ? u.tipe === 'arm' || u.men0 < ISI.inf.men * .8 ? 3 : 4 : u.tipe === 'arm' ? 2 : 3;
 const selisih = (a: number, b: number) => { const d = a - b; return d - Math.round(d / (Math.PI * 2)) * Math.PI * 2; };
 const S3 = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
