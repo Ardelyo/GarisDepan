@@ -3,7 +3,7 @@
  * keputusan bertanggal, dan tekanan gerilya di belakang garis. Semua datanya ada di Teater.khusus; teater tanpa
  * bidang itu tidak pernah masuk ke berkas ini, dan tidak ada angka acak yang diambil di sini.
  */
-import { ARMADA, NEGARA, idN, type Khusus, type Peristiwa, type RencanaDarat } from './negara';
+import { ARMADA, NEGARA, T, idN, type Khusus, type Peristiwa, type RencanaDarat } from './negara';
 import type { Dunia, Kota } from './dunia';
 import type { Kejadian, Korps, Negara, Sim, Tipe } from './sim';
 import { jalurLaut } from './npc';
@@ -160,6 +160,7 @@ export class Siasat {
   /** negara yang baru berdiri belum dinilai dari luas tanahnya; pemerintahan bentukan tidak dinilai dari kota inti */
   masihMuda(nat: number) { return s0(this.X.muda[nat], this.s.hari) < 25; }
   pelindungHilang(nat: number) { const p = this.A.bentukan?.[NEGARA[nat].kode]; if (!p) return false; const q = this.s.N[idN(p)]; return !q.hidup || q.lemah > 0; }
+  /** tentara kiriman: negerinya di luar peta, jadi tidak pernah menyerah karena kota */ kiriman(nat: number) { return !!this.A.kiriman?.includes(NEGARA[nat].kode); }
   bentukan(nat: number) { return !!this.A.bentukan?.[NEGARA[nat].kode]; }
 
   // ------------------------------------------------------------ pendaratan yang disiapkan
@@ -199,7 +200,7 @@ export class Siasat {
         const c = s.U.filter(u => (nama(u) ? pesan(u, r) && (!awalan || d(u) < 250) : !tunggu && !awalan && !milikLain(u)) && u.nat === id && u.tipe === t && !u.tugas && !u.op && !u.jalur && u.keadaan === 'garis' && u.org > (r.darat ? .35 : .5) && u.men > u.men0 * .5 && (u.tempur < .06 || (r.darat || nama(u) && u.tempur < .4) && d(u) < 250 || nama(u) && u.tempur < .65 && d(u) < 420) && (nama(u) || !(u.rumah && Math.hypot(u.rumah[0] - e.x, u.rumah[1] - e.y) > u.rumah[2]))).map(u => ({ u, v: d(u) + u.beban * 60 - (bernama(u, r.satuan) ? 1e5 : 0) })).sort((x, y) => x.v - y.v)[0]?.u;
         if (!c) break; const dekat = d(c) < 150; if (!dekat && siap <= 0) break; if (!dekat) siap--; c.tugas = r.nama; z.unit.push(c.id); uu.push(c); s.pindahkan(c, a.x, a.y);
       }
-      const layar = r.darat ? 0 : Math.min(16, Math.hypot(a.x - e.x, a.y - e.y) * 1.25 / 230); if (s.hari < h - layar || !s.musuh(id, milik)) continue; /* berangkat lebih awal supaya tiba pada tanggalnya */ const ada = uu.filter(u => d(u) < 170 && u.keadaan === 'garis' && !u.jalur);
+      const layar = r.darat ? 0 : Math.min(16, Math.hypot(a.x - e.x, a.y - e.y) * 1.25 / (230 * (T.skala?.kapal ?? 1))); if (s.hari < h - layar || !s.musuh(id, milik)) continue; /* berangkat lebih awal supaya tiba pada tanggalnya */ const ada = uu.filter(u => d(u) < 170 && u.keadaan === 'garis' && !u.jalur);
       if (!ada.length || ada.length < Math.ceil((r.inf + (r.arm ?? 0)) * .6) && s.hari < h + (r.darat ? 8 : 25)) continue;
       let jaga = 0; for (const u of s.U) if (s.kawan(u.nat, milik) && u.keadaan !== 'laut' && Math.hypot(u.x - e.x, u.y - e.y) < 115) jaga += s.daya(u) * (1 + .5 * u.parit); let serbu = ada.reduce((q, u) => q + s.daya(u), 0);
       // pendaratan lain pada hari yang sama di dekatnya membagi perhatian penjaga pantai

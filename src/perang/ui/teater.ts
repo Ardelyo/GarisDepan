@@ -2,7 +2,7 @@
 import type { Fokus } from '../render/bola';
 import { NEGARA, T, idN, type IdTeater, type LL, type Skenario } from '../sim/negara';
 
-export const FOKUS: Record<IdTeater, Fokus> = { eropa: { lat: .88, lon: .26, r: .40, kam: .86 }, asia: { lat: .40, lon: 1.94, r: .62, kam: .42 }, surabaya: { lat: -.127, lon: 1.967, r: .16, kam: .1 } };
+export const FOKUS: Record<IdTeater, Fokus> = { eropa: { lat: .88, lon: .26, r: .40, kam: .86 }, asia: { lat: .40, lon: 1.94, r: .62, kam: .42 }, surabaya: { lat: -.127, lon: 1.967, r: .16, kam: .1 }, asteng: { lat: .04, lon: 1.96, r: .34, kam: .2 } };
 
 /** Satu kalimat jujur: siapa memulai, dan untuk apa. */
 export const TENTANG: Record<string, string> = {

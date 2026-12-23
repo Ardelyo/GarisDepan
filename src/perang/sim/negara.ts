@@ -100,7 +100,7 @@ const SKENARIO_EROPA: Skenario[] = [
 ];
 
 // ------------------------------------------------------------ teater
-export type IdTeater = 'eropa' | 'asia' | 'surabaya';
+export type IdTeater = 'eropa' | 'asia' | 'surabaya' | 'asteng';
 export interface Teater {
   id: IdTeater; nama: string; /** subfolder di public/peta, berakhiran garis miring bila ada */ folder: string;
   negara: NegaraMeta[]; ekonomi: Record<string, number>; armada: Record<string, number>; skenario: Skenario[];
@@ -146,6 +146,7 @@ export interface Khusus {
   /** pengali mutu korps yang baru dilatih; bawaan 1 */ mutuBaru?: Record<string, number>;
   /** nilai negeri terendah selama ibu kotanya masih berdiri; bawaan .2 */ batasBawah?: Record<string, number>;
   /** pemerintahan bentukan: tidak punya tanah inti, bubar bila tanahnya habis atau pelindungnya menyerah */ bentukan?: Record<string, string>;
+  /** negara yang tanah airnya di luar peta: tidak menyerah karena kehilangan kota atau tanah di peta ini */ kiriman?: string[];
   /** jangkauan serangan NPC dari ujung rel, sungai, atau pelabuhan, km */ jangkau?: number;
 }
 /** Ongkos suplai per petak 20 km. Suplai penuh sampai 13, habis sekitar 53. */
