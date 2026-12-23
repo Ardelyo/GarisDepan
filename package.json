@@ -1,6 +1,6 @@
 {
   "name": "garis-depan",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "private": true,
   "description": "Garis Depan: strategi perang real-time satu pemain di peta Eropa, Asia, dan Surabaya 1945. Gambar panah, tembus garis, kepung lawan.",
   "type": "module",
