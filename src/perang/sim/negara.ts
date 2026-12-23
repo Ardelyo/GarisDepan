@@ -126,6 +126,7 @@ export interface Khusus {
   /** kekuatan penjaga setempat tanpa korps, terhadap nilai umum; bawaan 1 */ milisi?: Record<string, number>; /** tekanan korps yang tidak sedang menyerang, terhadap nilai umum; kecil = garis lebih beku di luar operasi */ tekan?: number;
   /** Milik negara-negara ini di daratan yang terputus (pulau, semenanjung) menyerah bertahap begitu korps terakhirnya hilang. */ sapu?: string[];
   /** Tanah yang direbut negara kunci dipegang negara nilai, kecuali tanah asalnya sendiri: sekutu kecil tidak menampung wilayah yang jauh. */ penampung?: Record<string, string>;
+  /** kota kunci yang selalu dijaga satu korps NPC selama dipegang, menurut urutan penting */ garnisun?: Record<string, string[]>;
   /** kota yang diutamakan NPC dalam kurun waktu tertentu */ sasaran?: { a: string; kota: string; dari: string; sampai?: string; kali: number }[];
   /** seberapa giat NPC menyerang lawan tertentu dalam kurun waktu tertentu; bawaan 1 */ minat?: { a: string; b: string; dari: string; sampai?: string; kali: number }[];
   /** pengali mutu korps yang baru dilatih; bawaan 1 */ mutuBaru?: Record<string, number>;

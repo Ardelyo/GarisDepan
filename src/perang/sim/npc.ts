@@ -35,7 +35,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   const punya = s.U.filter(u => u.nat === id); const arm = punya.filter(u => u.tipe === 'arm').length;
   if (n.antre.length < s.slot(n) + 1) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
   if (!punya.length) return;
-  garisunPantai(s, n, punya); if (s.siasat) garisunJalur(s, n, punya);
+  garisunPantai(s, n, punya); if (s.siasat) { garisunKota(s, n, punya); garisunJalur(s, n, punya); }
   const S = sektor(s, id); if (!S.length) { invasi(s, n, punya); return; }
   const ops = s.O.filter(o => o.nat === id && o.jenis === 'serang');
   // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
@@ -133,6 +133,16 @@ function garisunPantai(s: Sim, n: Negara, punya: Korps[]) {
   const ib = n.ibu >= 0 ? s.D.kota[n.ibu] : null; if (ib && s.M.milik[ib.s] === id && !jg.some(u => Math.hypot(u.jaga![0] - ib.x, u.jaga![1] - ib.y) < 60)) b = ib;
   if (!b) return; const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && u.tipe === 'inf' && u.tempur < .1 && !u.tugas && !(u.rumah && s.enggan(u, b!.x, b!.y))).sort((x, y) => Math.hypot(x.x - b!.x, x.y - b!.y) - Math.hypot(y.x - b!.x, y.y - b!.y))[0];
   if (c) s.pindahkan(c, b.x, b.y);
+}
+
+/** Kota kunci tidak ditinggal kosong: satu korps menetap di tiap kota dalam daftar, paling banyak seperlima pasukan. */
+function garisunKota(s: Sim, n: Negara, punya: Korps[]) {
+  const L = T.khusus?.garnisun?.[NEGARA[n.id].kode]; if (!L) return; const id = n.id, jg = punya.filter(u => u.tugas === 'kota'); const lepas = (u: Korps) => { u.tugas = undefined; s.bebaskan(u); };
+  for (const u of jg) if (!u.jaga || !s.kawan(id, s.milikDi(u.jaga[0], u.jaga[1]))) { lepas(u); return; } if (jg.length >= punya.length / 5) return;
+  for (const nama of L) {
+    const k = s.siasat!.k(nama); if (!k || s.M.milik[k.s] !== id || jg.some(u => Math.hypot(u.jaga![0] - k.x, u.jaga![1] - k.y) < 40)) continue;
+    const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && u.tipe === 'inf' && u.tempur < .1 && !(u.rumah && s.enggan(u, k.x, k.y))).sort((x, y) => Math.hypot(x.x - k.x, x.y - k.y) - Math.hypot(y.x - k.x, y.y - k.y))[0]; if (!c || Math.hypot(c.x - k.x, c.y - k.y) > 700) continue; s.pindahkan(c, k.x, k.y); c.tugas = 'kota'; return;
+  }
 }
 
 /** Pihak pendudukan menyisihkan sampai sepersembilan korpsnya untuk menjaga rel yang paling sering diputus gerilya. */
