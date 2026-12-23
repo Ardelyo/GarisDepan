@@ -142,6 +142,7 @@ export class Permainan {
   }
 
   // ------------------------------------------------------------ kejadian
+  /** pulau-pulau kecil milik sekutu jatuh beruntun: cukup satu berita tiap dua pekan */ private aSisa = -99;
   /** kabar inisiatif korps dijarangkan supaya kepungan besar tidak membanjiri layar */ private niatTerakhir = -9;
   private kejadian(s: Sim) {
     if (!s.kej.length) return; const p = s.pemain, kej = s.kej.splice(0);
@@ -161,7 +162,7 @@ export class Permainan {
         case 'mendarat': if (s.kawan(e.nat, p) || s.musuh(e.nat, p)) { this.lapis.efek.letus(e.x, e.y, `${NEGARA[e.nat].nama} mendarat`); this.kabar(`${NEGARA[e.nat].nama} mendarat di pantai`, e.x, e.y, s.musuh(e.nat, p)); } break;
         case 'udara': { const u = s.terdekat(e.nat, e.x, e.y, 900)[0]; this.lapis.efek.serbu(u?.x ?? e.x - 300, u?.y ?? e.y - 200, e.x, e.y, NEGARA[e.nat].aksen); if (e.nat === p) this.audio.plane(); break; }
         case 'niat': { if (s.hari - this.niatTerakhir < 1.5) break; const u = s.uMap.get(e.u); if (!u) break; this.niatTerakhir = s.hari; this.kabar(e.niat === 'terobos' ? `${u.nama} menerobos kepungan` : `${u.nama} mundur sebelum terkepung`, e.x, e.y, true); break; }
-        case 'lapor': if (e.nat === p) this.kabar(e.teks, e.x ?? 0, e.y ?? 0, false); break;
+        case 'lapor': if (e.nat !== p) break; if (e.teks.startsWith('Perlawanan ') && !e.teks.includes(NEGARA[p].sifat)) { if (s.hari - this.aSisa < 14 && s.hari >= this.aSisa) break; this.aSisa = s.hari; } this.kabar(e.teks, e.x ?? 0, e.y ?? 0, false); break;
         case 'akhir': this.hasil = e.menang; this.akhirNanti = e.menang ? 2.4 : 4.6; if (!e.menang) this.saksikanKalah(s); break;
         case 'operasi': break;
       }
