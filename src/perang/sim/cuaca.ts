@@ -53,6 +53,8 @@ export class Cuaca {
   basah(i: number) { const D = this.D; return D.hujan && D.muson && D.basah ? this.hujanWil[D.muson[i]] * D.hujan[i] / 255 : this.hujanWil[this.wil[this.z(i)]]; }
   /** 0..1 dinginnya sel ini sekarang */
   dingin(i: number) { if (!this.dinginLat) return 0; const [a, b] = this.A.dingin, t = (this.lat[this.z(i)] - a) / (b - a); return this.dinginLat * Math.max(0, Math.min(1, t)); }
+  /** 0..1 dinginnya puncak pegunungan: lebih jauh ke selatan daripada dataran, tetapi tidak sampai tropis. Hanya untuk warna peta */
+  gunungDingin(i: number) { return this.dinginLat * Math.max(0, Math.min(1, (this.lat[this.z(i)] - 24) / 6)); }
   /** 0..1 sawah tergenang */
   sawah(i: number) { const s = this.D.sawah; return s ? s[i] / 255 * this.genang[this.lat[this.z(i)] >= this.A.sawah.batas ? 0 : 1] : 0; }
   /** pengali laju garis depan di sel ini */

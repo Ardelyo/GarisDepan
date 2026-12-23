@@ -209,6 +209,23 @@ def jalur(C):
     return M1 | M2 | M3, roadm | kar, railm, M2 | M3
 
 
+PETAK = 128           # piksel jalur.webp per petak tambalan
+
+
+def jalur_tahun(C):
+    """Rel yang belum dibuka pada 1937 dan alur Sungai Kuning 1941: petak jalur.webp yang berbeda disimpan berjajar di jalur-<tahun>.webp.
+    Kedua berkas memuat petak yang sama, jadi berganti tahun cukup menimpa petaknya. Daftar petaknya masuk ke dunia.json (jalurTahun)."""
+    r37, j37 = S['awal37']; sg = lambda t: t[0] | t[1] | t[2]; tumpuk = lambda *m: np.stack([C.dist(q & C.landm) for q in m], -1).astype('u1')
+    dasar = tumpuk(C.rivm, C.roadm, C.railm); th = {1937: tumpuk(C.rivm, j37 | S['karavan'], r37), 1941: tumpuk(sg(S['sungai41']), C.roadm, C.railm)}
+    P = PETAK; kol, bar = C.W // P, C.H // P; petak = lambda a, i: a[i // kol * P:(i // kol + 1) * P, i % kol * P:(i % kol + 1) * P]
+    s = [i for i in range(kol * bar) if any(np.abs(petak(v, i).astype(int) - petak(dasar, i)).max() > 6 for v in th.values())]
+    for t, v in th.items():
+        a = np.zeros((-(-len(s) // 8) * P, 8 * P, 3), 'u1')
+        for k, i in enumerate(s): a[k // 8 * P:(k // 8 + 1) * P, k % 8 * P:(k % 8 + 1) * P] = petak(v, i)
+        Image.fromarray(a).save(f'{C.OUT}/jalur-{t}.webp', quality=90, method=6)
+    S['jalurTahun'] = dict(petak=P, tahun=sorted(th), s=s); print('petak jalur per tahun', len(s), 'dari', kol * bar)
+
+
 # ------------------------------------------------------------------------------ pemilik
 _P = None
 def _pemilik():
@@ -431,11 +448,11 @@ def kota(C):
     ex = dict(tahun=list(TAHUN), awal={'1937': '1937-07-07', '1941': '1941-12-08'}, elevMaks=3200, skalaPenduduk=2,
               ibu={'1937': dict(JP='Tokyo', CN='Nanking', CP="Yan'an", MZ='Hsinking', MJ='Jabsar', SU='Khabarovsk', MN='Ulan Bator', UK='Delhi', US='Manila', NL='Batavia', IC='Hanoi', TH='Bangkok', PT='Dili', TB='Lhasa', NP='Kathmandu', BT='Punakha', XJ='Tihwa', GX='Kweilin', YN='Kunming', SX='Taiyuan', MA='Sining', SC='Chengtu', AF='Kabul'),
                    '1941': dict(JP='Tokyo', CN='Chungking', CP="Yan'an", MZ='Hsinking', MJ='Kalgan', NJ='Nanking', SU='Khabarovsk', MN='Ulan Bator', UK='Delhi', US='Manila', NL='Batavia', IC='Hanoi', TH='Bangkok', PT='Dili', TB='Lhasa', NP='Kathmandu', BT='Punakha', XJ='Tihwa', YN='Kunming', SX='Kihsien', MA='Sining', SC='Kangting', AF='Kabul')},
-              muson=muson, sumber=sumber, jalurBaru=baru, tambal=S['tambal'], banjir1938=np.nonzero(bj.ravel())[0].tolist(), huang1938=dict(lama=hl, baru=hb), keterangan=dict(
+              jalurTahun=S['jalurTahun'], muson=muson, sumber=sumber, jalurBaru=baru, tambal=S['tambal'], banjir1938=np.nonzero(bj.ravel())[0].tolist(), huang1938=dict(lama=hl, baru=hb), keterangan=dict(
                   jenis='0 laut, 1 darat, 2 selat sempit/danau (lambat), 3 tidak bisa dimasuki: pulau mungil dan puncak Himalaya-Karakoram', sawah='dataran sawah 0..255; saat basah tank terikat tanggul', hujan='rata-rata tiga bulan terbasah, 255 = 450 mm/bulan',
                   muson='nomor daerah hujan mulai 1, lihat daftar muson; basah[bulan] 0..1 dikali lapisan hujan = kebasahan bulan itu', tinggi='elevasi rata-rata / 25 m', berat='beban medan 0..255 untuk gurun, dataran tinggi, rimba basah, dan rawa; usul laju *= 1 - 0,6*berat/255',
                   rel='keadaan Desember 1941; jalurBaru = ruas yang dibuka sesudah 7 Juli 1937 (buka = tahun, bulan bila diketahui), s hanya sel yang belum punya rel atau jalan lama',
-                  tambal='tambal[tahun][lapisan] = {s: sel, v: nilai}: timpakan ke lapisan sebelum memulai tahun itu; 1937 mencabut rel dan jalan yang belum ada, 1941 memindahkan Sungai Kuning', banjir1938='sel daratan yang tergenang sejak Juni 1938 sampai Maret 1947; pada awal 1941 menjadi penghalang, pada awal 1937 belum ada', sungai='alur sebelum Juni 1938; alur Sungai Kuning 1941 ada di tambal', huang1938='garis dalam km: lama = alur ke Teluk Bohai yang kering 1938-1947, baru = alur banjir ke Sungai Huai; jalur.webp selalu menggambar alur lama', kota='p = 2 x ribu jiwa sekitar 1938; a = arti militer 0..3; k = nama kini bila berbeda; c = ibu kota atau pusat pemerintahan'))
+                  tambal='tambal[tahun][lapisan] = {s: sel, v: nilai}: timpakan ke lapisan sebelum memulai tahun itu; 1937 mencabut rel dan jalan yang belum ada, 1941 memindahkan Sungai Kuning', banjir1938='sel daratan yang tergenang sejak Juni 1938 sampai Maret 1947; pada awal 1941 menjadi penghalang, pada awal 1937 belum ada', sungai='alur sebelum Juni 1938; alur Sungai Kuning 1941 ada di tambal', huang1938='garis dalam km: lama = alur ke Teluk Bohai yang kering 1938-1947, baru = alur banjir ke Sungai Huai; jalur.webp menggambar alur lama', jalurTahun='s = petak jalur.webp (petak piksel, urut baris) yang diganti menurut tahun; isinya berjajar 8 per baris di jalur-1937.webp dan jalur-1941.webp', kota='p = 2 x ribu jiwa sekitar 1938; a = arti militer 0..3; k = nama kini bila berbeda; c = ibu kota atau pusat pemerintahan'))
     miss = [v for d in ex['ibu'].values() for v in d.values() if v not in {k['n'] for k in o}]; print('ibu kota hilang:', miss or 'tidak ada')
     return o, ex
 

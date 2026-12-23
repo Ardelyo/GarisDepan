@@ -3,7 +3,7 @@
  * Murni logika (tanpa DOM) supaya bisa diuji headless. Waktu dalam hari, jarak dalam km.
  */
 import { Acak } from './acak';
-import type { Dunia } from './dunia';
+import { duniaTahun, type Dunia } from './dunia';
 import { Kisi } from './jalur';
 import { Medan } from './medan';
 import { ARMADA, EKONOMI, NEGARA, T, idN, pasangTeater, type Blok, type Letak, type Skenario } from './negara';
@@ -98,7 +98,7 @@ export class Sim {
   /** diisi oleh npc.ts */ pikirNPC: (s: Sim, n: Negara) => void = () => undefined;
 
   constructor(public D: Dunia, public sk: Skenario, benih = 7) {
-    pasangTeater(sk.teater); this.R = new Acak(benih); this.K = new Kisi(D, T.khusus, sk.tahun); this.mulai = new Date(sk.mulai + 'T06:00:00Z');
+    pasangTeater(sk.teater); this.D = D = duniaTahun(D, sk.tahun); this.R = new Acak(benih); this.K = new Kisi(D, T.khusus, sk.tahun); this.mulai = new Date(sk.mulai + 'T06:00:00Z');
     this.M = new Medan(D, sk.tahun, this.perang); this.kosong = new Uint8Array(D.n);
     this.M.padaRebut = (s, d, k) => this.rebut(s, d, k);
     for (let i = 0; i < NEGARA.length; i++) {

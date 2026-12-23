@@ -162,6 +162,7 @@ else:
 def dist(m):
     return np.clip(255 - half(ndi.distance_transform_edt(~m).astype('f4')) / 2 * 24, 0, 255)
 Image.fromarray(np.stack([dist(rivm & landm), dist(roadm & landm), dist(railm & landm)], -1).astype('u1')).save(f'{OUT}/jalur.webp', quality=86, method=6)
+if hasattr(R, 'jalur_tahun'): R.jalur_tahun(SimpleNamespace(**globals()))    # potongan jalur.webp yang berbeda pada tahun tertentu
 
 # ---------------------------------------------------------------- pemilik wilayah per skenario
 CODES = R.KODE
