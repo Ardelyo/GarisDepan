@@ -12,16 +12,17 @@ import { jalurLaut } from './npc';
 export interface Tambahan {
   /** negara yang memberi jalan tanpa ikut berperang */ pasif: number[];
   /** peristiwa yang sudah terjadi */ sudah: string[];
-  rencana: Record<string, { op: number; tunda: number; unit: number[]; usai: boolean; /** berapa kali ditunda karena pantainya dijaga */ mundur: number }>;
+  rencana: Record<string, { op: number; tunda: number; unit: number[]; usai: boolean; /** berapa kali ditunda karena pantainya dijaga */ mundur: number; /** pasukannya mengamankan kota yang baru direbut sampai hari ini */ aman?: number }>;
   /** kekuatan laut hari ini */ laut: number[];
   /** gangguan jalur per petak 80 km, 0..1 */ rusak: Record<number, number>;
   /** jalur bantuan yang sedang terbuka */ buka: string[];
   /** negara yang baru berdiri, dan harinya */ muda: Record<number, number>;
   gerilya: number;
+  /** pekerjaan harian yang belum dikerjakan hari ini */ sisa: number;
   /** kabar perlawanan berakhir yang baru saja dikirim: 'KODE kota|hari' */ sapu: string[];
   /** daerah yang sedang melebur: [dari, ke] */ lebur: [number, number][];
 }
-const baru = (): Tambahan => ({ pasif: [], sudah: [], rencana: {}, laut: [], rusak: {}, buka: [], muda: {}, gerilya: -99, sapu: [], lebur: [] });
+const baru = (): Tambahan => ({ pasif: [], sudah: [], rencana: {}, laut: [], rusak: {}, buka: [], muda: {}, gerilya: -99, sisa: 0, sapu: [], lebur: [] });
 const HARI = 864e5, PETAK = 8; // sel per petak gerilya
 
 /** Kota menurut nama; ejaan lain boleh ditulis dengan garis tegak. */
@@ -42,7 +43,10 @@ export class Siasat {
   private warta(teks: string, x = 0, y = 0) { if (this.s.pemain >= 0) this.s.kej.push({ t: 'lapor', teks, nat: this.s.pemain, x, y } as Kejadian); }
 
   // ------------------------------------------------------------ harian
-  harian() { this.segarLaut(); this.peristiwa(); this.selesaiLebur(); this.bantuan(); this.rencana(); this.gerilya(); this.sapuPulau(); this.rumah(); }
+  harian() { this.mulaiHari(); while (this.X.sisa > 0) this.cicil(); }
+  /** pergantian hari: hanya yang murah; sisanya dicicil satu per langkah supaya tidak ada bingkai yang tersendat */
+  mulaiHari() { while (this.X.sisa > 0) this.cicil(); this.segarLaut(); this.peristiwa(); this.selesaiLebur(); this.bantuan(); this.X.sisa = 4; }
+  cicil() { switch (this.X.sisa) { case 4: this.rencana(); break; case 3: this.gerilya(); break; case 2: this.sapuPulau(); break; case 1: this.rumah(); break; default: return; } this.X.sisa--; }
 
   // ------------------------------------------------------------ laut
   /** kekuatan laut menurut tanggal, dipotong bila pangkalannya jatuh */
@@ -153,6 +157,13 @@ export class Siasat {
   // ------------------------------------------------------------ pendaratan yang disiapkan
   /** Rencana untuk satu negara, untuk ditampilkan atau dijalankan pemain. */
   daftarRencana(nat: number): { r: RencanaDarat; hari: number; usai: boolean; berlayar: boolean }[] { return (this.A.rencana ?? []).filter(r => idN(r.nat) === nat).map(r => { const z = this.X.rencana[r.nama]; return { r, hari: this.hari(r.tgl), usai: !!z?.usai, berlayar: !!z?.op }; }); }
+  /** satuan bernama yang rencananya sudah dekat: tidak dipakai NPC untuk serbuan atau penjagaan lain */
+  dipesan(u: Korps) { const h = this.s.hari; return (this.A.rencana ?? []).some(q => bernama(u, q.satuan) && idN(q.nat) === u.nat && !this.X.rencana[q.nama]?.usai && h > this.hari(q.tgl) - 120 && h < this.hari(q.tgl) + (q.batas ?? 70)); }
+  private berbekal?: RencanaDarat[];
+  bekal(u: Korps, sup: number) {
+    if (sup < .08) return sup; this.berbekal ??= (this.A.rencana ?? []).filter(r => r.bekal);
+    for (const r of this.berbekal) if (r.bekal! > sup && idN(r.nat) === u.nat && bernama(u, r.satuan)) { const h = this.s.hari - this.hari(r.tgl); if (h > -5 && h < (r.batas ?? 70)) return r.bekal!; } return sup;
+  }
   private rencana() {
     const s = this.s; let siap = 1; const pesan = (u: Korps, r: RencanaDarat) => (this.A.rencana ?? []).find(q => bernama(u, q.satuan) && !this.X.rencana[q.nama]?.usai) === r; // paling banyak satu korps diberangkatkan ke pelabuhan tiap hari
     for (const r of this.A.rencana ?? []) {
@@ -160,7 +171,8 @@ export class Siasat {
       const z = this.X.rencana[r.nama] ??= { op: 0, tunda: 0, unit: [], usai: false, mundur: 0 }; if (z.usai) continue;
       const a = this.k(r.dari), e = this.k(r.ke), lepas = () => { for (const i of z.unit) { const u = s.uMap.get(i); if (u && u.tugas === r.nama) { u.tugas = undefined; if (!u.op) s.bebaskan(u); } } z.unit = []; }; if (!a || !e) { z.usai = true; continue; }
       const milik = this.pemilik(e);
-      if (z.op) { if (s.O.some(o => o.id === z.op)) continue; z.op = 0; lepas(); if (s.kawan(id, milik)) z.usai = true; else z.tunda = s.hari + 14; continue; }
+      if (z.op) { if (s.O.some(o => o.id === z.op)) continue; z.op = 0; if (s.kawan(id, milik)) { z.aman = s.hari + 10; for (const i of z.unit) { const u = s.uMap.get(i); if (u && !u.op && Math.hypot(u.x - e.x, u.y - e.y) < 90) u.jaga = [e.x, e.y]; } } else { lepas(); z.tunda = s.hari + 14; } continue; }
+      if (z.aman) { if (s.hari < z.aman && s.kawan(id, milik)) continue; z.aman = undefined; lepas(); if (s.kawan(id, milik)) z.usai = true; else z.tunda = s.hari + 5; continue; }
       if (s.hari > h + (r.batas ?? 70)) { z.usai = true; lepas(); continue; }
       if (s.kawan(id, milik) && s.hari >= h) { // tujuannya sudah di tangan kawan: cukup diantar
         if (r.antar) { const uu = z.unit.map(i => s.uMap.get(i)).filter((u): u is Korps => !!u && u.tugas === r.nama); if (!uu.length && s.hari < h + 6) { /* menunggu korpsnya dipilih di bawah */ } else { const u = uu.find(q => Math.hypot(q.x - e.x, q.y - e.y) > 120 && !q.jalur); if (u) { if (s.hari < h + 20 && !s.kirim(u, e.x, e.y, true, 2e5)) continue; u.jaga = null; u.tugas = undefined; z.unit = z.unit.filter(i => i !== u.id); continue; } z.usai = true; lepas(); continue; } }
@@ -174,11 +186,11 @@ export class Siasat {
         const nama = (u: Korps) => bernama(u, r.satuan), milikLain = (u: Korps) => (this.A.rencana ?? []).some(q => q !== r && bernama(u, q.satuan) && !this.X.rencana[q.nama]?.usai && this.hari(q.tgl) + (q.batas ?? 70) > s.hari);
         // satuan yang disebut namanya hanya untuk rencananya sendiri, yang paling awal dulu; pengganti baru dicari bila satuannya sudah tidak ada atau terlambat
         const tunggu = t === 'inf' && !!r.satuan && s.hari < h + 20 && s.U.some(u => u.nat === id && nama(u)), awalan = s.hari < h - 50;
-        const c = s.U.filter(u => (nama(u) ? pesan(u, r) && (!awalan || d(u) < 250) : !tunggu && !awalan && !milikLain(u)) && u.nat === id && u.tipe === t && !u.tugas && !u.op && !u.jalur && u.keadaan === 'garis' && u.org > .5 && u.men > u.men0 * .5 && u.tempur < .06 && !(u.rumah && Math.hypot(u.rumah[0] - e.x, u.rumah[1] - e.y) > u.rumah[2])).map(u => ({ u, v: d(u) + u.beban * 60 - (bernama(u, r.satuan) ? 1e5 : 0) })).sort((x, y) => x.v - y.v)[0]?.u;
+        const c = s.U.filter(u => (nama(u) ? pesan(u, r) && (!awalan || d(u) < 250) : !tunggu && !awalan && !milikLain(u)) && u.nat === id && u.tipe === t && !u.tugas && !u.op && !u.jalur && u.keadaan === 'garis' && u.org > (r.darat ? .35 : .5) && u.men > u.men0 * .5 && (u.tempur < .06 || r.darat && d(u) < 200) && !(u.rumah && Math.hypot(u.rumah[0] - e.x, u.rumah[1] - e.y) > u.rumah[2])).map(u => ({ u, v: d(u) + u.beban * 60 - (bernama(u, r.satuan) ? 1e5 : 0) })).sort((x, y) => x.v - y.v)[0]?.u;
         if (!c) break; const dekat = d(c) < 150; if (!dekat && siap <= 0) break; if (!dekat) siap--; c.tugas = r.nama; z.unit.push(c.id); uu.push(c); s.pindahkan(c, a.x, a.y);
       }
       const layar = r.darat ? 0 : Math.min(16, Math.hypot(a.x - e.x, a.y - e.y) * 1.25 / 230); if (s.hari < h - layar || !s.musuh(id, milik)) continue; /* berangkat lebih awal supaya tiba pada tanggalnya */ const ada = uu.filter(u => d(u) < 170 && u.keadaan === 'garis' && !u.jalur);
-      if (!ada.length || ada.length < Math.ceil((r.inf + (r.arm ?? 0)) * .6) && s.hari < h + 25) continue;
+      if (!ada.length || ada.length < Math.ceil((r.inf + (r.arm ?? 0)) * .6) && s.hari < h + (r.darat ? 8 : 25)) continue;
       let jaga = 0; for (const u of s.U) if (s.kawan(u.nat, milik) && u.keadaan !== 'laut' && Math.hypot(u.x - e.x, u.y - e.y) < 115) jaga += s.daya(u) * (1 + .5 * u.parit); let serbu = ada.reduce((q, u) => q + s.daya(u), 0);
       // pendaratan lain pada hari yang sama di dekatnya membagi perhatian penjaga pantai
       for (const q of this.A.rencana ?? []) { const y = q !== r && q.tgl === r.tgl && q.nat === r.nat ? this.X.rencana[q.nama] : undefined, k = y && !y.usai ? this.k(q.ke) : undefined; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 700) for (const i of y!.unit) { const u = s.uMap.get(i); if (u?.tugas === q.nama) serbu += s.daya(u) * .6; } }
