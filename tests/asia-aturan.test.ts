@@ -119,6 +119,24 @@ describe('keputusan bertanggal', () => {
   it('bantuan dari luar berhenti bila jalurnya jatuh ke tangan lawan', () => { const s = buat({ bantuan: [{ nama: 'Jalan', untuk: 'AA', lewat: ['A tiga'], dari: '1937-07-01', industri: 5 }] }), t = buat(); maju(s, 6); maju(t, 6); expect(s.N[AA].industri).toBeGreaterThan(t.N[AA].industri + 20); duduki(s, 2, 10, 20, 30, BB); maju(s, 1.1); expect(s.siasat!.X.buka).toEqual([]); });
 });
 
+describe('daratan yang kehilangan pasukannya', () => {
+  const siap = (sapu?: string[]) => { const s = buat({ sapu }, { letak: { BB: [{ kota: 'Ibu B', inf: 2 }], AA: [{ kota: 'A tiga', inf: 1 }] }, perang: [['BB', 'AA'], ['BB', 'CC']] }); s.N[CC].ibu = 0; duduki(s, 116, 38, 120, 50, BB); const u = s.buat(BB, 'inf', 1175, 445); u.jaga = [1175, 445]; return s; };
+  /** sel yang tidak punya satu pun tetangga sekubu di pulau */
+  const bercak = (s: Sim) => { let n = 0; for (let y = 38; y < 50; y++) for (let x = 116; x < 126; x++) { const i = y * GW + x; let t = 0; for (const d of s.M.d8) if (s.D.walk[i + d] && s.M.milik[i + d] === s.M.milik[i]) t++; if (!t) n++; } return n; };
+  it('garisnya berjalan sampai ke pantai tanpa satu bercak pun', () => { const s = siap(['CC']); let b = 0; for (let i = 0; i < 24; i++) { maju(s, .5); if (s.M.luas[CC] > 3) b += bercak(s); /* sel terakhir di pantai memang sendirian */ } expect(b).toBe(0); expect(s.M.luas[CC]).toBe(0); });
+  it('tidak berlaku selama masih ada satu korps pembela, atau bagi negara di luar daftar', () => { const s = siap(['CC']); s.buat(CC, 'inf', 1235, 445); s.siasat!.harian(); expect(s.siasat!.tersapu!.some(v => v > 0)).toBe(false); const t = siap(['DD']); t.siasat!.harian(); expect(t.siasat!.tersapu!.some(v => v > 0)).toBe(false); });
+});
+
+describe('arah dan giatnya serangan menurut waktu', () => {
+  it('NPC yang tidak berminat hampir tidak mendorong garisnya, pemain tidak pernah dibatasi', () => {
+    const m = [{ a: 'BB', b: 'AA', dari: '1937-07-01', kali: .3 }], s = buat({ minat: m, tekan: .8 }); expect(s.siasat!.tekan()[BB * 64 + AA]).toBeLessThan(.4); expect(s.siasat!.tekan()[AA * 64 + BB]).toBeCloseTo(.8); const t = buat({ minat: m, tekan: .8 }); t.pemain = BB; t.N[BB].pemain = true; expect(t.siasat!.tekan()[BB * 64 + AA]).toBeCloseTo(.8);
+  });
+  it('kota sasaran hanya berlaku pada kurun waktunya', () => { const s = buat({ sasaran: [{ a: 'BB', kota: 'A dua', dari: '1937-07-10', sampai: '1937-07-15', kali: 3 }] }); expect(s.siasat!.sasaran(BB, 'A dua')).toBe(1); s.hari = 5; expect(s.siasat!.sasaran(BB, 'A dua')).toBe(3); expect(s.siasat!.sasaran(AA, 'A dua')).toBe(1); s.hari = 9; expect(s.siasat!.sasaran(BB, 'A dua')).toBe(1); });
+  it('serbuan darat bertanggal berangkat dari kota sendiri', () => { const s = buat({ rencana: [{ nama: 'Gerak', nat: 'BB', tgl: '1937-07-10', dari: 'Ibu B', ke: 'Ibu A', inf: 2, darat: true }] }, { letak: { BB: [{ kota: 'Ibu B', inf: 3 }], AA: [{ kota: 'A tiga', inf: 1 }] } }); maju(s, 5); expect(s.O.some(o => o.nama === 'Gerak' && o.jenis === 'serang')).toBe(true); });
+  it('tanah yang direbut sekutu kecil dipegang negara penampungnya, kecuali tanah asalnya', () => { const s = buat({ penampung: { DD: 'AA' } }); expect(s.siasat!.penampung(45 * GW + 70, DD)).toBe(AA); expect(s.siasat!.penampung(80 * GW + 8, DD)).toBe(DD); expect(s.siasat!.penampung(45 * GW + 70, AA)).toBe(AA); });
+  it('konvoi yang sudah berlayar saat skenario mulai tiba di kotanya', () => { const s = buat({}, { letak: { BB: [{ kota: 'Ibu B', inf: 1, laut: { di: [9, 30], tuju: 'Pelabuhan B' } }], AA: [{ kota: 'A tiga', inf: 1 }] } }), u = s.U.find(q => q.nat === BB)!; expect(s.D.walk[s.sel(u.x, u.y)]).toBe(0); const k = cariKota(s.D, 'Pelabuhan B')!; let d = 1e9; for (let i = 0; i < 12; i++) { maju(s, .5); d = Math.min(d, Math.hypot(u.x - k.x, u.y - k.y)); } expect(d).toBeLessThan(60); });
+});
+
 describe('tujuan perang tertulis', () => {
   it('memegang kota sasaran cukup lama memenangkan perang; negara netral tidak menang begitu saja', () => {
     const s = buat({}, { menang: { AA: { teks: '', kota: ['Ibu A'], hari: 5 } } }); s.pemain = AA; s.N[AA].pemain = true; maju(s, 4); expect(s.usai).toBe(null); maju(s, 4); expect(s.usai).toBe(true); const t = buat(); t.pemain = CC; t.N[CC].pemain = true; maju(t, 4); expect(t.usai).toBe(null);
