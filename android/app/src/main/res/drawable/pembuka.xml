@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar pembuka: pion yang sama dengan ikon, tepat di tengah (gambar depan ikon sengaja tidak di tengah). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFB3BDBA" android:pathData="M77.20,48.57L85.64,48.57L85.64,59.43L77.20,59.43zM69.27,63.48L73.77,67.98L67.98,73.77L63.48,69.27zM59.43,77.20L59.43,85.64L48.57,85.64L48.57,77.20zM44.52,69.27L40.02,73.77L34.23,67.98L38.73,63.48zM30.80,59.43L22.36,59.43L22.36,48.57L30.80,48.57zM38.73,44.52L34.23,40.02L40.02,34.23L44.52,38.73zM48.57,30.80L48.57,22.36L59.43,22.36L59.43,30.80zM63.48,38.73L67.98,34.23L73.77,40.02L69.27,44.52z" />
+    <path android:fillColor="#FF152A2E" android:strokeColor="#FFE6EBE7" android:strokeWidth="2.6" android:pathData="M54.00,29.36L78.64,54.00L54.00,78.64L29.36,54.00z" />
+    <path android:strokeColor="#FF4FA39D" android:strokeWidth="3.3" android:pathData="M41.68,54.00a12.32,7.48 0 1,0 24.64,0a12.32,7.48 0 1,0 -24.64,0z" />
+</vector>

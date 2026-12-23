@@ -17,7 +17,7 @@ function createWindow() {
     minWidth: 800,
     minHeight: 500,
     title: 'Garis Depan',
-    backgroundColor: '#05080e',
+    backgroundColor: '#000000',
     icon: path.join(DIST, 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
     webPreferences: { contextIsolation: true, sandbox: true },
@@ -34,7 +34,12 @@ function createWindow() {
   });
 }
 
+// Dua jendela dari dua proses berebut kunci basis data simpanan: yang kedua tidak akan bisa menyimpan. Cukup munculkan yang sudah ada.
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if (w) { if (w.isMinimized()) w.restore(); w.focus(); } });
+
 app.whenReady().then(() => {
+  if (!app.hasSingleInstanceLock()) return;
   Menu.setApplicationMenu(null);
   protocol.handle('app', (req) => {
     const { pathname } = new URL(req.url);

@@ -49,6 +49,7 @@ export const ICONS = {
   hangus: '<path d="M5 5 L19 19 M19 5 L5 19"/>',
   undo: '<path d="M9 14 L4 9 L9 4"/><path d="M4 9 H14 A6 6 0 0 1 14 21 H10"/>',
   redo: '<path d="M15 14 L20 9 L15 4"/><path d="M20 9 H10 A6 6 0 0 0 10 21 H14"/>',
+  kembali: '<path d="M10 5 L3 12 L10 19 M3.5 12 H21"/>',
   menu: '<path d="M4 7 H20 M4 12 H20 M4 17 H20"/>',
   play: '<path d="M7 4 L19 12 L7 20 Z" fill="currentColor"/>',
   pause: '<path d="M7 4 V20 M17 4 V20" stroke-width="3.5"/>',

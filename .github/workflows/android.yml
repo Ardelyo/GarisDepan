@@ -23,7 +23,12 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx cap sync android
-      # Tanpa secret GD_KEYSTORE_B64, APK ditandatangani kunci debug (tetap bisa dipasang manual).
+      # Tanpa secret GD_KEYSTORE_B64, APK ditandatangani kunci debug (tetap bisa dipasang manual). Kuncinya disimpan antar-jalan:
+      # kunci debug yang baru dibuat tiap kali membuat Android menolak pembaruan, dan mencopot aplikasi berarti kehilangan simpanan perang.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: kunci-debug-v1
       - name: Siapkan kunci rilis
         env:
           KUNCI: ${{ secrets.GD_KEYSTORE_B64 }}
@@ -31,6 +36,8 @@ jobs:
           if [ -n "$KUNCI" ]; then
             echo "$KUNCI" | base64 -d > "$RUNNER_TEMP/rilis.jks"
             echo "GD_KEYSTORE=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GD_KEYSTORE_B64 belum diisi: APK ditandatangani kunci debug. Isi sebelum rilis untuk umum, karena kunci tidak bisa diganti tanpa pemain mencopot aplikasi."
           fi
       - name: Rakit APK
         working-directory: android
