@@ -3,7 +3,7 @@
  * memilih niat, lalu bertindak dalam batas perintahnya. Niat dan alasannya ditampilkan ke pemain.
  * Murni logika dan deterministik: tidak memakai angka acak, jadi dua kali memuat simpanan yang sama memberi hasil yang sama.
  */
-import { NEGARA } from './negara';
+import { NEGARA, T } from './negara';
 import type { Korps, Sim } from './sim';
 
 export type Niat = 'tahan' | 'sayap' | 'bantu' | 'istirahat' | 'lentur' | 'lolos' | 'terobos' | 'kejar';
@@ -13,7 +13,7 @@ export interface Sadar {
   /** sayap kiri/kanan (dilihat dari arah hadap) tanpa korps kawan padahal ada lawan */ kiri: boolean; kanan: boolean;
   /** lebar tersempit koridor suplai yang diapit musuh, km; 999 = lapang */ leher: number;
   /** berapa hari ancaman terkepung sudah disadari */ cemas: number;
-  /** titik tujuan niat, dan korps yang dibantu */ x: number; y: number; untuk: number; /** jeda sebelum boleh mundur lentur lagi */ jeda: number;
+  /** titik tujuan niat, dan korps yang dibantu */ x: number; y: number; untuk: number; /** jeda sebelum boleh mundur lentur lagi */ jeda: number; /** mundur karena suplai habis, bukan karena lawan */ lapar?: boolean;
   /** penilaian berturut-turut dengan sayap yang sama terbuka: negatif kiri, positif kanan */ buka?: number;
 }
 const SELANG = .5;
@@ -68,7 +68,10 @@ export function nilai(s: Sim, u: Korps) {
     if (u.tempur > .08 && Math.hypot(z.x - u.x, z.y - u.y) < 45) { const t = belakang(s, u, 90, true); if (t) { z.x = t[0]; z.y = t[1]; } } return;
   }
   if (z.niat === 'bantu') { const v = s.uMap.get(z.untuk); if (v && v.sadar?.niat === 'istirahat' && u.org > .4) return; }
-  if (z.niat === 'lentur' && (umur < 2.5 || u.org < .6 && umur < 7 && s.own(z.x, z.y, u.nat))) return;
+  if (z.niat === 'lentur' && (z.lapar ? u.sup < .55 && umur < 16 : umur < 2.5 || u.org < .6 && umur < 7 && s.own(z.x, z.y, u.nat))) return;
+  // terlalu jauh dari rel, sungai, dan pelabuhan: kembali ke tempat yang masih terjangkau gudang
+  if (T.khusus?.logistik && u.sup < .33 && s.M.inti[s.sel(u.x, u.y)] !== u.nat) { const t = terjangkau(s, u); if (t) { z.x = t[0]; z.y = t[1]; z.lapar = true; ubah(s, u, 'lentur'); return; } }
+  if (z.lapar) z.lapar = undefined;
   if (u.org < .46 && u.tempur > .12 && segar) { // bertukar dengan tetangga yang masih segar
     const v = segar as Korps, t = belakang(s, u, 90, true), q = v.sadar ??= baru(s.hari, v.id);
     if (t) { z.x = t[0]; z.y = t[1]; z.untuk = v.id; q.x = u.x; q.y = u.y; q.untuk = u.id; ubah(s, u, 'istirahat'); ubah(s, v, 'bantu'); return; }
@@ -83,7 +86,7 @@ function ubah(s: Sim, u: Korps, n: Niat) { const z = u.sadar!; if (z.niat === n)
 const dekatSerangan = (s: Sim, u: Korps) => s.O.some(o => o.jenis === 'serang' && s.kawan(o.nat, u.nat) && o.sudahMaju && Math.hypot(o.ux - u.x, o.uy - u.y) < 170);
 
 /** Perintah baru menghapus niat lama saat itu juga, juga ketika permainan dijeda. */
-export function lupakan(u: Korps) { const z = u.sadar; if (!z) return; z.niat = 'tahan'; z.nanti = 0; z.untuk = 0; z.buka = 0; }
+export function lupakan(u: Korps) { const z = u.sadar; if (!z) return; z.niat = 'tahan'; z.nanti = 0; z.untuk = 0; z.buka = 0; z.lapar = undefined; }
 /** ada garis depan dalam 98 km, yaitu di dalam jangkauan tempur */
 function dekatGaris(s: Sim, x: number, y: number) { const g = s.D.gw, c = s.sel(x, y), d = s.M.diFront; for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) { if (a * a + b * b > 96) continue; const j = c + b * g + a; if (j > 0 && j < s.D.n && d[j] >= 0) return true; } return false; }
 /** titik di jalur suplai sejauh km di belakang korps; `aman`: diteruskan sampai keluar dari jangkauan garis depan */
@@ -91,6 +94,12 @@ function belakang(s: Sim, u: Korps, km: number, aman = false): [number, number] 
   const a = s.jarakSup[u.nat], K = s.K, w = K.w; if (!a?.length) return null; let j = K.idx(u.x, u.y); if (!(a[j] < 1e8)) return null; let jauh = 0;
   while (jauh < km || aman && jauh < 300 && dekatGaris(s, (j % w + .5) * 20, (((j / w) | 0) + .5) * 20)) { let b = j; for (const d of [1, -1, w, -w, w + 1, w - 1, 1 - w, -w - 1]) if (a[j + d] < a[b]) b = j + d; if (b === j) break; j = b; jauh += 22; }
   const x = (j % w + .5) * 20, y = (((j / w) | 0) + .5) * 20; return jauh > 30 && s.own(x, y, u.nat) ? [x, y] : null;
+}
+/** titik terdekat ke belakang yang suplainya cukup */
+function terjangkau(s: Sim, u: Korps): [number, number] | null {
+  const a = s.jarakSup[u.nat], K = s.K, w = K.w; if (!a?.length) return null; let j = K.idx(u.x, u.y), n = 0; if (!(a[j] < 1e8)) return null;
+  while (a[j] > 27 && n < 40) { let b = j; for (const d of [1, -1, w, -w, w + 1, w - 1, 1 - w, -w - 1]) if (a[j + d] < a[b]) b = j + d; if (b === j) break; j = b; n++; }
+  const x = (j % w + .5) * 20, y = (((j / w) | 0) + .5) * 20; return n > 1 && s.own(x, y, u.nat) ? [x, y] : null;
 }
 /** medan terbaik untuk bertahan 25-65 km di belakang: sungai, pegunungan, hutan, kota */
 function pertahanan(s: Sim, u: Korps): [number, number] | null {
@@ -123,7 +132,7 @@ export function laporan(s: Sim, u: Korps): string {
   switch (z.niat) {
     case 'terobos': return 'Kami terputus. Kami menerobos ke arah kawan terdekat.';
     case 'lolos': return sempit ? `Koridor suplai kami tinggal ${koridor}. Kami keluar sebelum tertutup.` : 'Kami keluar dari jepitan sebelum tertutup.';
-    case 'lentur': return r >= 1.2 ? `Lawan ${kali} lebih kuat. Kami mundur ke medan yang lebih baik.` : 'Kami terlalu lelah untuk bertahan di sini. Kami mundur ke medan yang lebih baik.';
+    case 'lentur': return z.lapar ? 'Suplai tidak sampai ke sini. Kami mundur mendekati rel.' : r >= 1.2 ? `Lawan ${kali} lebih kuat. Kami mundur ke medan yang lebih baik.` : 'Kami terlalu lelah untuk bertahan di sini. Kami mundur ke medan yang lebih baik.';
     case 'istirahat': return v?.sadar?.niat === 'bantu' && v.sadar.untuk === u.id ? 'Kami kelelahan. Korps tetangga menggantikan kami di garis.' : 'Kami memulihkan diri di belakang garis.';
     case 'bantu': return Math.hypot(z.x - u.x, z.y - u.y) > 40 ? 'Kami menuju garis korps yang kelelahan.' : 'Kami memegang garis korps yang kelelahan.';
     case 'kejar': return 'Lawan di depan kami tipis. Kami ikut maju di samping serangan.';

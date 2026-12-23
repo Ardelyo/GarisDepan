@@ -13,6 +13,8 @@ export interface Dunia {
   walk: Uint8Array;
   gunung: Uint8Array; hutan: Uint8Array; jalan: Uint8Array; rel: Uint8Array; sungai: Uint8Array; kering: Uint8Array;
   pantai: Uint8Array;
+  /** hanya di peta yang membawanya: sawah, kuat musim hujan, dan nomor wilayah hujannya */ sawah?: Uint8Array; hujan?: Uint8Array; /** nomor daerah hujan per sel, mulai 1 */ muson?: Uint8Array;
+  /** kebasahan 0..1 tiap bulan untuk tiap daerah hujan */ basah?: number[][]; /** rel dan jalan yang baru ada sejak tahun `buka` */ jalurBaru?: { jenis: string; buka: number; s: number[] }[]; /** sel yang terendam banjir Sungai Kuning 1938 */ banjir1938?: number[];
   /** pengali kecepatan medan 0..1.3, dipanggang sekali */
   laju: Float32Array;
   /** pengali pertahanan medan >= 1 */
@@ -24,7 +26,7 @@ export interface Dunia {
   bayang: Int32Array; bayangSumber: Int32Array;
 }
 
-interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[] }
+interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[]; muson?: { n: string; basah: number[] }[]; jalurBaru?: Dunia['jalurBaru']; banjir1938?: number[] }
 
 function hash2(x: number, y: number) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -46,6 +48,8 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
   for (let x = 0; x < gw; x++) { walk[x] = 0; walk[(gh - 1) * gw + x] = 0; }
   for (let y = 0; y < gh; y++) { walk[y * gw] = 0; walk[y * gw + gw - 1] = 0; }
   const kotaDi = new Uint16Array(n);
+  // kota pantai yang titik aslinya jatuh di laut digeser ke dalam selnya sendiri: kalau tidak, serangan ke Singapura dikira berakhir di air
+  if (L.berat) for (const k of meta.kota) { const X = (k.s % gw) * 10, Y = ((k.s / gw) | 0) * 10; k.x = Math.min(X + 9, Math.max(X + 1, k.x)); k.y = Math.min(Y + 9, Math.max(Y + 1, k.y)); }
   meta.kota.forEach((k, i) => { if (!kotaDi[k.s]) kotaDi[k.s] = i + 1; });
   for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
     const i = y * gw + x; if (!walk[i]) continue;
@@ -53,7 +57,8 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
     const g = L.gunung[i] / 255, h = L.hutan[i] / 255, s = L.sungai[i] / 255, j = Math.max(L.jalan[i], L.rel[i]) / 255;
     let v = (1 - .78 * Math.min(1, g * 1.25)) * (1 - .38 * h) * (1 - .55 * Math.min(1, s * 1.3));
     v *= 1 + .38 * j; if (L.jenis[i] === 2) v = .16; if (kotaDi[i]) v *= .42;
-    laju[i] = Math.max(.1, v);
+    if (L.berat) v *= 1 - .6 * L.berat[i] / 255; // gurun, dataran tinggi, rimba basah, rawa
+    laju[i] = Math.max(L.berat ? .06 : .1, v);
     tahan[i] = 1 + .95 * Math.min(1, g * 1.2) + .28 * h + .42 * Math.min(1, s * 1.3) + (kotaDi[i] ? .8 : 0) + (L.jenis[i] === 2 ? 1 : 0);
     const a = noise(x / 5.2, y / 5.2), b = noise(x / 2.1 + 40, y / 2.1), c = noise(x / 13 + 9, y / 13 + 70);
     // rata-ratanya tetap 1; kontrasnya dibuat tinggi supaya garis tidak maju serempak lurus mengikuti baris petak
@@ -72,11 +77,14 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
   }
   return {
     gw, gh, n, km: meta.km, sel: meta.sel, kode: meta.negara, kota: meta.kota, kotaDi, jenis: L.jenis, walk,
-    gunung: L.gunung, hutan: L.hutan, jalan: L.jalan, rel: L.rel, sungai: L.sungai, kering: L.kering, pantai, laju, tahan, riak,
+    gunung: L.gunung, hutan: L.hutan, jalan: L.jalan, rel: L.rel, sungai: L.sungai, kering: L.kering, pantai, laju, tahan, riak, ...musimDari(meta, L),
     awal: Object.fromEntries(meta.lapisan.filter(k => /^o\d{4}$/.test(k)).map(k => [+k.slice(1), { milik: L[k], utuh: L['i' + k.slice(1)] }])),
     bayang: Int32Array.from(by), bayangSumber: Int32Array.from(bs),
   };
 }
+
+/** lapisan dan daftar yang hanya dimiliki sebagian peta */
+function musimDari(meta: Meta, L: Record<string, Uint8Array>): Partial<Dunia> { const o: Partial<Dunia> = {}; if (L.sawah) o.sawah = L.sawah; if (L.hujan) o.hujan = L.hujan; if (L.muson && meta.muson) { o.muson = L.muson; o.basah = meta.muson.map(m => m.basah); } if (meta.jalurBaru) o.jalurBaru = meta.jalurBaru; if (meta.banjir1938) o.banjir1938 = meta.banjir1938; return o; }
 
 /** folder: subfolder teater di dalam peta/ */
 export async function muatDunia(base: string, folder = ''): Promise<Dunia> {

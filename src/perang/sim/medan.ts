@@ -41,7 +41,8 @@ export class Medan {
     const n = D.n, a = D.awal[tahun];
     this.milik = a.milik.slice(); this.inti = a.milik.slice();
     // skenario belakangan: tanah pendudukan tetap berinti negara asalnya, kecuali negara penerus (Vichy) yang mewarisinya
-    if (tahun !== T.tahunAsli) { const o = D.awal[T.tahunAsli].milik, waris = new Set(T.penerus.map(p => idN(p[1]))), ganti = NEGARA.map((q, i) => T.lebur[q.kode] ? idN(T.lebur[q.kode]) : i); for (let i = 0; i < n; i++) this.inti[i] = waris.has(a.milik[i]) ? a.milik[i] : ganti[o[i]]; }
+    if (tahun !== T.tahunAsli) { const o = D.awal[T.tahunAsli].milik, waris = new Set(T.penerus.map(p => idN(p[1]))), ganti = NEGARA.map((q, i) => T.lebur[q.kode] ? idN(T.lebur[q.kode]) : i); for (let i = 0; i < n; i++) this.inti[i] = waris.has(a.milik[i]) ? a.milik[i] : ganti[o[i]];
+      if (T.rumpun) { const r = NEGARA.map(q => T.rumpun!.findIndex(l => l.includes(q.kode))); for (let i = 0; i < n; i++) if (r[a.milik[i]] >= 0 && r[a.milik[i]] === r[this.inti[i]]) this.inti[i] = a.milik[i]; } }
     this.utuh = new Float32Array(n); for (let i = 0; i < n; i++) this.utuh[i] = a.utuh[i] / 255;
     this.direbut = new Float32Array(n).fill(-999); this.panas = new Float32Array(n);
     this.laju = new Float32Array(n); this.penyerang = new Uint8Array(n);
@@ -100,6 +101,7 @@ export class Medan {
   }
 
   serahkan(i: number, ke: number, tunda: number) { if (!this.alih.has(i) && this.milik[i] !== ke) this.alih.set(i, { ke, tunda }); }
+  /** sel ini sedang menunggu giliran diserahkan */ berpindah(i: number) { return this.alih.has(i); }
   /** negara yang menyerah tidak lagi menerima tanah */
   batalSerah(ke: number) { for (const [i, q] of this.alih) if (q.ke === ke) { this.alih.delete(i); if (this.diFront[i] < 0) this.pulih.add(i); } }
   /** Majukan medan sebesar dt hari. */
