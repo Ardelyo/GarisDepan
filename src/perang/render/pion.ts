@@ -50,7 +50,7 @@ export function lukisPion(c: CanvasRenderingContext2D, r: number, nat: number, b
 const TINGKAT = [4, 6.4, 8.5, 11.8, 16, 22];
 /** jari-jari papan nomor markas saat korps terurai penuh (diameter 27 px) */
 export const R_RINGKAS = 13.5;
-export type JenisRinci = 'inf' | 'arm' | 'lelah' | 'meriam';
+export type JenisRinci = 'inf' | 'arm' | 'lelah' | 'meriam' | 'tank' | 'baris';
 /**
  * Satu divisi (muka ke atas, lebar w, tinggi .66w) atau satu meriam, di titik asal.
  * Lelah = tepi putus-putus, badan kosong, tanpa lambang cabang: terbaca dari bentuknya untuk negara mana pun.
@@ -61,13 +61,20 @@ export function lukisRinci(c: CanvasRenderingContext2D, jenis: JenisRinci, w: nu
     const k = w * .54, bagian = (t: number) => { c.lineWidth = g * 1.45 + t; c.beginPath(); c.moveTo(0, k * .2); c.lineTo(0, -k); c.stroke(); c.lineWidth = g * 1.9 + t; c.beginPath(); c.moveTo(-k * .4, -k * .2 - t * .2); c.lineTo(-k * .4, k * .34 + t * .2); c.moveTo(k * .4, -k * .2 - t * .2); c.lineTo(k * .4, k * .34 + t * .2); c.stroke(); c.lineWidth = g * .95 + t; c.beginPath(); c.moveTo(-k * .4, k * .07); c.lineTo(k * .4, k * .07); c.moveTo(0, k * .1); c.lineTo(-k * .26, k); c.moveTo(0, k * .1); c.lineTo(k * .26, k); c.stroke(); };
     c.lineCap = 'butt'; c.strokeStyle = tepi; bagian(2); c.strokeStyle = badan; bagian(0); return;
   }
+  if (jenis === 'tank') { // tank ringan dari atas: dua rantai, badan, kubah, dan laras
+    const a = w * .29, b = w * .42; c.fillStyle = tepi; c.fillRect(-a - 1, -b - 1, a * 2 + 2, b * 2 + 2); c.fillStyle = badan; c.fillRect(-a, -b, a * 2, b * 2); c.fillStyle = tinta; c.globalAlpha = .55; c.fillRect(-a, -b, a * .42, b * 2); c.fillRect(a * .58, -b, a * .42, b * 2); c.globalAlpha = 1;
+    c.strokeStyle = tepi; c.lineWidth = g * 1.5 + 1.6; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -w * .66); c.stroke(); c.strokeStyle = badan; c.lineWidth = g * 1.1; c.stroke(); c.fillStyle = badan; c.strokeStyle = tinta; c.lineWidth = Math.max(1, g * .8); c.beginPath(); c.arc(0, w * .05, a * .62, 0, 7); c.fill(); c.stroke(); return;
+  }
+  if (jenis === 'baris') { // kompi berjalan: dua lajur orang di kiri dan kanan jalan
+    const n = 5, r = Math.max(1, w * .085); for (const [t, isi_] of [[1.1, tepi], [0, badan]] as [number, string][]) { c.fillStyle = isi_; c.beginPath(); for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const x = s * w * .19, y = (i - (n - 1) / 2 + s * .13) * w * .22; c.moveTo(x + r + t, y); c.arc(x, y, r + t, 0, 7); } c.fill(); } return;
+  }
   if (jenis === 'lelah') { c.fillStyle = tepi; c.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); c.strokeStyle = badan; c.lineWidth = g * 1.35; c.setLineDash([w * .19, w * .13]); c.strokeRect(-w / 2 + g * .7, -h / 2 + g * .7, w - g * 1.4, h - g * 1.4); c.setLineDash([]); return; }
   c.fillStyle = tepi; c.fillRect(-w / 2 - 1, -h / 2 - 1, w + 2, h + 2); c.fillStyle = badan; c.fillRect(-w / 2, -h / 2, w, h); c.strokeStyle = tinta; c.lineWidth = g; c.beginPath();
   if (jenis === 'arm') c.ellipse(0, 0, w * .33, h * .28, 0, 0, 7); else { c.rect(-w / 2, -h / 2, w, h); c.save(); c.clip(); c.beginPath(); c.moveTo(-w / 2, -h / 2); c.lineTo(w / 2, h / 2); c.moveTo(w / 2, -h / 2); c.lineTo(-w / 2, h / 2); c.stroke(); c.restore(); return; } c.stroke();
 }
 /** banyaknya arah sprite divisi dan meriam: selangkah 4 derajat, sudut kotak bergeser kurang dari satu piksel */
 export const PUTAR = 90;
-const JENIS: Record<JenisRinci, number> = { inf: 0, arm: 1, lelah: 2, meriam: 3 };
+const JENIS: Record<JenisRinci, number> = { inf: 0, arm: 1, lelah: 2, meriam: 3, tank: 4, baris: 5 };
 interface Sprite { k: HTMLCanvasElement; r: number; px: number; pakai: number }
 /**
  * Atlas sprite pion supaya ratusan korps murah digambar, juga selama mencubit.
@@ -100,8 +107,8 @@ export class AtlasPion {
    * delapan kali lebih mahal pada kanvas tanpa GPU. @param arah nomor arah 0..PUTAR-1, searah jarum jam dari atas @param x titik tengah, piksel CSS
    */
   rinci(c: CanvasRenderingContext2D, jenis: JenisRinci, w: number, nat: number, tema: number, arah: number, x: number, y: number) {
-    const a = jenis === 'meriam' ? arah : arah % (PUTAR / 2), k = (((nat * 3 + tema) * 4 + JENIS[jenis]) * PUTAR + a) * 64 + w, d = this.d; let v = this.r.get(k);
-    if (!v) { if (this.r.size > 900) this.r.clear(); const C = Math.cos(a * Math.PI * 2 / PUTAR) * d, S = Math.sin(a * Math.PI * 2 / PUTAR) * d, [lw, lh] = jenis === 'meriam' ? [w * .58 + 2, w * 1.1 + 3] : [w + 2, w * .66 + 2], pas = (p: number, q: number) => Math.ceil((Math.abs(p * C) + Math.abs(q * S)) / 2) * 2 + 2; v = document.createElement('canvas'); v.width = pas(lw, lh); v.height = pas(lh, lw); /* sepas mungkin: piksel kosong pun ikut dibayar */ const q = v.getContext('2d')!; q.setTransform(C, S, -S, C, v.width / 2, v.height / 2); lukisRinci(q, jenis, w, nat, tema); this.r.set(k, v); }
+    const a = jenis === 'meriam' || jenis === 'tank' ? arah : arah % (PUTAR / 2), k = (((nat * 3 + tema) * 8 + JENIS[jenis]) * PUTAR + a) * 64 + w, d = this.d; let v = this.r.get(k);
+    if (!v) { if (this.r.size > 900) this.r.clear(); const C = Math.cos(a * Math.PI * 2 / PUTAR) * d, S = Math.sin(a * Math.PI * 2 / PUTAR) * d, [lw, lh] = jenis === 'meriam' ? [w * .58 + 2, w * 1.1 + 3] : jenis === 'tank' ? [w * .66 + 3, w * 1.3 + 3] : jenis === 'baris' ? [w * .6 + 3, w * 1.1 + 3] : [w + 2, w * .66 + 2], pas = (p: number, q: number) => Math.ceil((Math.abs(p * C) + Math.abs(q * S)) / 2) * 2 + 2; v = document.createElement('canvas'); v.width = pas(lw, lh); v.height = pas(lh, lw); /* sepas mungkin: piksel kosong pun ikut dibayar */ const q = v.getContext('2d')!; q.setTransform(C, S, -S, C, v.width / 2, v.height / 2); lukisRinci(q, jenis, w, nat, tema); this.r.set(k, v); }
     c.drawImage(v, Math.round(x * d - v.width / 2), Math.round(y * d - v.height / 2));
   }
   private r = new Map<number, HTMLCanvasElement>();

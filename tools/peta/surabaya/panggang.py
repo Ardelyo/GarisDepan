@@ -17,12 +17,13 @@ J = 4096 / TW      # mesin membaca jarak di pantai.webp dan jalur.webp dalam km[
 E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r))
 
 def baca_tempat():
-    o = dict(kota=[], kampung=[], air=[], jembatan=[], gerbang=[], milik=[]); u = lambda t: [((float(a) - 45.5) * 100, (89 - float(b)) * 100) for a, b in (q.split() for q in t.split(','))]
+    o = dict(kota=[], kampung=[], air=[], jembatan=[], gerbang=[], milik=[], jalan={}); u = lambda t: [((float(a) - 45.5) * 100, (89 - float(b)) * 100) for a, b in (q.split() for q in t.split(','))]
     for b in open(f'{DI}/tempat.txt', encoding='utf8'):
         b = b.strip()
         if not b or b[0] == '#': continue
         f = [q.strip() for q in b.split('|')]
-        if f[0] in o: o[f[0]].append((f[1:], u(f[2] if f[0] != 'milik' else f[3])))
+        if f[0] == 'jalan': o['jalan'][f[1]] = f[2], u(f[3]) if len(f) > 3 else None
+        elif f[0] in o: o[f[0]].append((f[1:], u(f[2] if f[0] != 'milik' else f[3])))
         else: o['kota'].append((f, u(f[3])))
     return o
 
@@ -50,6 +51,19 @@ class Kanvas:
     @property
     def f(s): return s.m.astype('f4') / 255
 
+def siku(p):
+    """Tapak gedung dilacak dari raster sehingga membulat: yang kecil dikembalikan ke persegi yang luasnya sama, yang besar ke sudut-sudut pokoknya."""
+    q = np.asarray(p, 'f4'); luas = cv2.contourArea(q); (x, y), (w, h), a = cv2.minAreaRect(q)
+    if luas < 45 and w * h < luas * 2.1: k = np.sqrt(max(luas, 1.4) / max(w * h, .1)); return cv2.boxPoints(((x, y), (w * k, h * k), a)).tolist()
+    r = cv2.approxPolyDP(q[:, None], .75, True)[:, 0]; return (r if len(r) > 2 else q).tolist()
+
+def bantalan(L, jarak, lebar, tebal):
+    """garis-garis pendek melintang, berjarak tetap sepanjang alur: bantalan rel, tiang viaduk"""
+    K = Kanvas(); o = []
+    for p in L:
+        p = np.asarray(p, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.arange(jarak / 2, d[-1], jarak); a, b = (np.c_[np.interp(t + e, d, p[:, 0]), np.interp(t + e, d, p[:, 1])] for e in (-.6, .6)); h = b - a; h = np.c_[-h[:, 1], h[:, 0]] / np.maximum(np.hypot(*h.T), 1e-6)[:, None] * lebar / 2; o += [((x - w).tolist(), (x + w).tolist()) for x, w in zip((a + b) / 2, h)]
+    return K.garis(o, tebal).f
+
 def acak(*k):
     """bilangan tetap 0..1 dari bilangan bulat"""
     h = np.zeros(np.broadcast(*k).shape, 'u4')
@@ -60,14 +74,46 @@ def acak(*k):
 def riak(h, w, s, benih):
     r = np.random.default_rng(benih).random((int(h / s) + 3, int(w / s) + 3), 'f4'); return cv2.resize(r, (w, h), interpolation=cv2.INTER_CUBIC) - .5
 
-def rumah(m, sudut, baris, muka, sela):
-    """Isi blok dengan deret rumah: tiap blok punya arah dan titik mulai sendiri, mengikuti jalan di tepinya. Mengembalikan terang rumah, 0 = gang."""
+def halus(p, s=2.2):
+    """garis lebih mulus tanpa memindahkan ujungnya; hanya untuk gambar, lapisan sel memakai garis aslinya"""
+    p = np.asarray(p, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    if d[-1] < 6: return p
+    t = np.linspace(0, d[-1], int(d[-1]) + 2); q = np.c_[np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1])]; n = len(t); w = np.minimum(np.arange(n), np.arange(n)[::-1]) / (2 * s); w = np.clip(w, 0, 1)[:, None]
+    return q * (1 - w) + ndi.gaussian_filter1d(q, s, axis=0, mode='nearest') * w
+
+def rapikan(K, tetap):
+    """Jalan kecil dilacak mesin dari lembar: buang simpul mungil dan ranting buntu yang terlalu pendek untuk sebuah jalan. `tetap` = garis yang tidak dibuang."""
+    K = [np.asarray(p, float) for p in K]; panjang = lambda p: np.hypot(*np.diff(p, axis=0).T).sum()
+    for _ in range(12):
+        m = Kanvas().garis(tetap, 2.0).garis(K, .8).m > 90; n, lab, st, _ = cv2.connectedComponentsWithStats((~m).astype('u1'), connectivity=4); kecil = np.nonzero(st[1:, 4] < 46 * S * S)[0] + 1; buang = set()
+        mungil = np.zeros(n, 'u1'); mungil[kecil] = 1; luas = cv2.dilate(mungil[lab], E(9)) > 0
+        # sisi terpanjang dari tiap simpul mungil dilepas dulu, satu per simpul
+        tepi = {}
+        for i, p in enumerate(K):
+            q = np.round(np.concatenate([np.linspace(a, b, max(2, int(np.hypot(*(b - a)) * 2))) for a, b in zip(p, p[1:])]) * S).astype(int); q = q[(q >= 5).all(1) & (q[:, 0] < TW - 5) & (q[:, 1] < TH - 5)]; q = q[luas[q[:, 1], q[:, 0]]] if len(q) else q
+            if len(q) < 3: continue
+            for z in {int(lab[y + dy, x + dx]) for x, y in q[::3] for dx, dy in ((5, 0), (-5, 0), (0, 5), (0, -5))}:
+                if z and st[z, 4] < 46 * S * S and (z not in tepi or panjang(K[tepi[z]]) < panjang(p)): tepi[z] = i
+        buang |= set(tepi.values()); ujung = {}
+        for i, p in enumerate(K):
+            for e in (p[0], p[-1]): ujung.setdefault(tuple(np.round(e, 1)), []).append(i)
+        dasar = Kanvas().garis(tetap, 3.4).m > 127
+        for i, p in enumerate(K):
+            mati = [len(ujung[tuple(np.round(e, 1))]) < 2 and not dasar[min(TH - 1, max(0, int(e[1] * S))), min(TW - 1, max(0, int(e[0] * S)))] for e in (p[0], p[-1])]
+            if (any(mati) and panjang(p) < 9) or (all(mati) and panjang(p) < 16): buang.add(i)
+        if not buang: break
+        K = [p for i, p in enumerate(K) if i not in buang]
+    return [halus(p, 1.5) for p in K]
+
+def rumah(m, sudut, baris, muka, sela, kosong_=.10, lengkung=0):
+    """Isi blok dengan deret rumah: tiap blok punya arah dan titik mulai sendiri, mengikuti jalan di tepinya. Mengembalikan terang rumah, 0 = gang. lengkung: simpangan baris, satuan; kampung lama tidak berderet lurus."""
     n, lab, st, pus = cv2.connectedComponentsWithStats((m > .5).astype('u1'), connectivity=4); y, x = np.nonzero(lab); b = lab[y, x]
     c, s = np.bincount(b, np.cos(sudut[y, x]), n), np.bincount(b, np.sin(sudut[y, x]), n); a = (np.arctan2(s, c) / 4).astype('f4')[b]; ca, sa = np.cos(a), np.sin(a)
     X, Y = (x - pus[b, 0].astype('f4')) / S, (y - pus[b, 1].astype('f4')) / S; u, v = X * ca + Y * sa, -X * sa + Y * ca
+    if lengkung: u = u + riak(*m.shape, 40, 31)[y, x] * lengkung * 2; v = v + riak(*m.shape, 40, 32)[y, x] * lengkung * 2 + riak(*m.shape, 13, 33)[y, x] * lengkung * .45
     r = np.floor(v / baris); fv = v / baris - r; lebar = muka * (.75 + .6 * acak(b, r, 3)); g = u + acak(b, r, 1) * 40; k = np.floor(g / lebar); fu = g / lebar - k
     punggung = np.where(fv < .5, 0, 1); t = .72 + .5 * acak(b, r * 2 + punggung, k, 7); tepi = np.minimum(np.minimum(fu, 1 - fu) * lebar, np.minimum(fv, 1 - fv) * baris) * S; isi_ = np.clip((tepi - sela * S * .5) * 1.1 + .5, 0, 1)
-    kosong = acak(b, r * 2 + punggung, k, 11) < .10; o = np.zeros(m.shape, 'f4'); o[y, x] = np.where(kosong, 0, t * isi_); return o
+    kosong = acak(b, r * 2 + punggung, k, 11) < kosong_; o = np.zeros(m.shape, 'f4'); o[y, x] = np.where(kosong, 0, t * isi_); return o
 
 def utama(keluar, lihat):
     V = json.load(open(f'{DI}/vektor.json', encoding='utf8')); P = baca_tempat(); L = lambda *j: [f['p'] for f in V['garis'] if f['j'] in j]; os.makedirs(keluar, exist_ok=True)
@@ -80,9 +126,11 @@ def utama(keluar, lihat):
     darat = cv2.resize(tanah.astype('f4'), (TW, TH), interpolation=cv2.INTER_AREA)
     # ------------------------------------------------------------ bidang
     padat, kebun, tambak, sawah, petak, gedung = [Kanvas().isi([[p] for p in V[q]] if q == 'gedung' else V[q]).f for q in ('padat', 'kebun', 'tambak', 'sawah', 'petak', 'gedung')]
+    atap = Kanvas().isi([[siku(p)] for p in V['gedung']]).f
     pusat, vila = (cv2.GaussianBlur(Kanvas().isi([[p] for p in V[q]]).f, (0, 0), 3) for q in ('pusat', 'vila')); padat *= darat; sawah *= darat; tambak *= darat; kebun *= darat
     landas = Kanvas(); [landas.garis([f['p']], f['l'][0]) for f in V['garis'] if f['j'] == 'landas']; landas = landas.f
-    j_besar, j_kecil, setapak = Kanvas().garis(besar, 2.5).f, Kanvas().garis(V['kecil'], 1.45).f, Kanvas().garis(V['setapak'], .85).f; rel, trem = Kanvas().garis(L('rel'), 1.5).f, Kanvas().garis(L('trem'), .5).f
+    besar_ = [halus(p) for p in besar]; kecil_ = rapikan(V['kecil'], besar_)
+    j_besar, j_kecil, setapak = Kanvas().garis(besar_, 2.15).f, Kanvas().garis(kecil_, 1.15).f, Kanvas().garis(V['setapak'], .85).f; rel, trem = Kanvas().garis(L('rel'), 1.5).f, Kanvas().garis(L('trem'), .5).f
     pematang = np.maximum(Kanvas().garis(V['pematang'], .8).f, (1 - petak)) * tambak; jalan = np.maximum(j_besar, j_kecil); bebas = 1 - np.clip(np.maximum(cv2.dilate(jalan, E(3)), cv2.dilate(rel, E(5))), 0, 1)
     # arah jalan terdekat, dikali empat supaya jalan melintang dan membujur dianggap searah
     cs, sn, ad = (np.zeros((TH // 4, TW // 4), 'f4') for _ in range(3))
@@ -97,17 +145,20 @@ def utama(keluar, lihat):
     g_ = np.clip(1.15 - np.minimum(np.minimum(fu, 1 - fu) * w, np.minimum(fv, 1 - fv) * 5.4) * S, 0, 1); q = .86 + .13 * acak(r, k, 23) + .20 * g_; T[y, x] += (q - T[y, x]) * sawah[y, x]
     #   tambak: air gelap, pematang terang
     q = .60 + riak(TH, TW, 60, 8) * .16; q += (1.22 - q) * pematang; T += (q - T) * tambak
-    #   kebun dan kampung hijau: tajuk pohon bergerombol
-    q = .88 + riak(TH, TW, 5, 9) * .50 + riak(TH, TW, 14, 10) * .22; q += (1.26 - q) * np.clip(setapak, 0, 1) * .85; T += (q - T) * kebun
+    #   kampung hijau: rumah kecil berderet melengkung dengan pohon di selanya. Bukan hutan: atapnya yang harus terbaca lebih dulu daripada tajuknya
+    kg = rumah(np.where(kebun > .5, 1 - np.clip(np.maximum(jalan, setapak * 1.2), 0, 1), 0) * (atap < .5), sudut, 4.4, 1.9, .62, .30, 3.2)
+    q = .97 + riak(TH, TW, 6, 9) * .16 + riak(TH, TW, 18, 10) * .12; q = np.where(kg > 0, .84 - .34 * kg, q); q += (1.24 - q) * np.clip(setapak, 0, 1) * .8; T += (q - T) * kebun
     #   blok terbangun
-    blok = padat * bebas * (gedung < .5); kp = rumah(blok * (pusat < .5) * (vila < .5), sudut, 4.6, 1.75, .42); pt = rumah(blok * (pusat >= .5), sudut, 6.4, 3.1, .40); vl = rumah(blok * (vila >= .5) * (pusat < .5), sudut, 5.4, 2.9, 1.15)
+    blok = padat * bebas * (atap < .5); kp = rumah(blok * (pusat < .5) * (vila < .5), sudut, 4.6, 1.75, .42); pt = rumah(blok * (pusat >= .5), sudut, 6.4, 3.1, .40); vl = rumah(blok * (vila >= .5) * (pusat < .5), sudut, 5.4, 2.9, 1.15)
     q = np.where(kp > 0, .92 - .30 * kp, .92); a = (pusat < .5) & (vila < .5); T = np.where(a, T + (q - T) * padat, T)
     q = np.where(pt > 0, .84 - .38 * pt, .84); T = np.where(pusat >= .5, T + (q - T) * padat, T); q = np.where(vl > 0, .98 - .30 * vl, .98) + riak(TH, TW, 6, 12) * .16; T = np.where((vila >= .5) & (pusat < .5), T + (q - T) * padat, T)
     #   gedung di lembar: atap gelap dengan bayangan di tenggaranya
-    by = cv2.warpAffine(gedung, np.float32([[1, 0, 1.2], [0, 1, 1.2]]), (TW, TH)); T += (.62 - T) * by * .55; T += (.40 - T) * gedung
-    T += (1.42 - T) * landas * .9; T += (1.40 - T) * j_kecil * .95; T += (1.62 - T) * j_besar; T += (.52 - T) * rel * .85; T += (.62 - T) * trem * .7
+    by = cv2.warpAffine(atap, np.float32([[1, 0, 1.2], [0, 1, 1.2]]), (TW, TH)); T += (.62 - T) * by * .55; T += (.40 - T) * atap
+    T += (1.42 - T) * landas * .9; T += (1.40 - T) * j_kecil * .95; T += (1.62 - T) * j_besar; T += (.46 - T) * trem * .5
+    #   rel: sepasang batang di atas bantalan, bukan garis penuh
+    T += (.96 - T) * Kanvas().garis(L('rel'), 3.0).f * .8; T += (.60 - T) * bantalan(L('rel'), 1.15, 2.6, .5) * .9; T += (.42 - T) * Kanvas().garis(L('rel'), .7).f
     #   viaduk: tembok gelap berpinggir terang, dan jembatan sebagai palang terang di atas kali
-    vd = [f['p'] for f in V['garis'] if f['n'].startswith('Viaduk')]; T += (1.5 - T) * Kanvas().garis(vd, 3.4).f; T += (.34 - T) * Kanvas().garis(vd, 1.7).f
+    vd = [f['p'] for f in V['garis'] if f['n'].startswith('Viaduk')]; T += (.50 - T) * Kanvas().garis([np.asarray(p) + (.5, 1.3) for p in vd], 3.4).f * .8; T += (1.5 - T) * Kanvas().garis(vd, 3.2).f; T += (.30 - T) * Kanvas().garis(vd, 2.0).f; T += (.80 - T) * bantalan(vd, 1.6, 1.5, .5)
     jem = []; tk = [(np.asarray(f['p']), f['n']) for f in V['garis'] if f['j'] in ('kali', 'selokan')]
     for (n, _, j, y_), ((X, Y),) in P['jembatan']:
         z = min(((np.hypot(*(a + (b - a) * t - (X, Y))), a + (b - a) * t, b - a, m) for p, m in tk for a, b in zip(p, p[1:]) for t in [np.clip(((X, Y) - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1)]), key=lambda c: c[0]); f = next(f for f in V['garis'] if f['n'] == z[3])
@@ -115,12 +166,12 @@ def utama(keluar, lihat):
     jb = Kanvas().garis([q['garis'] for q in jem], 2.4).f; T += (1.7 - T) * jb; z = Kanvas().garis([q['garis'] for q in jem], 2.0).f; jr = np.where(z > 0, np.maximum(jr, (z - .5) * 2.4), jr)      # jembatan adalah darat sempit di atas kali
     #   air: datar, dengan tepi dermaga
     T = 1 + (T - 1) * 1.2 * np.clip(np.maximum(darat, jb), 0, 1); relief = np.clip(T * 128, 0, 255).astype('u1')
-    # ------------------------------------------------------------ jalur: 255 - 24 x jarak ke kali, jalan utama, rel
+    # ------------------------------------------------------------ jalur: 255 - 25 x jarak (satuan) ke kali, jalan utama, rel; habis di 10,2 satuan, setengah ukuran lembar lain
     def jauh(K):
         a = np.full((TH, TW), 255, 'u1')
         for p in K: cv2.polylines(a, [np.round((np.asarray(p) * S - .5) * 16).astype('i4')], False, 0, 1, 8, 4)
-        return np.clip(255 - 24 * J * cv2.distanceTransform(a, cv2.DIST_L2, 5), 0, 255).astype('u1')
-    jalur = np.dstack([jauh([f['p'] for f in kali] + selokan), jauh(besar), jauh(L('rel'))])
+        return cv2.resize(np.clip(255 - 25 / S * cv2.distanceTransform(a, cv2.DIST_L2, 5), 0, 255), (TW // 2, TH // 2), interpolation=cv2.INTER_AREA).astype('u1')
+    jalur = np.dstack([jauh([f['p'] for f in kali] + selokan), jauh(besar_), jauh(L('rel'))])
     # ------------------------------------------------------------ lapisan sel
     sl = lambda a: cv2.resize(a, (GW, GH), interpolation=cv2.INTER_AREA); u8 = lambda a: np.clip(np.round(a), 0, 255).astype('u1')
     jenis = (sel_darat >= .5).astype('u1'); lab, n = ndi.label(jenis); jenis = (lab == np.bincount(lab.ravel())[1:].argmax() + 1).astype('u1')
@@ -168,12 +219,23 @@ def utama(keluar, lihat):
             bangunan='0..255 rapatnya bangunan: pusat 255, kampung 180, vila 107', tambak='0..255 bagian sel berupa tambak', sawah='0..255 bagian sel berupa sawah', berat='beban gerak: tambak, sawah, kawasan rapat; berkurang di jalan', kota='penting 1..5; yakin 0 = letaknya dugaan; p hanya untuk urutan label',
             tekstur='kota.webp (tambahan): R bangunan, G air tambak, B sawah. Empat tekstur lain sama maknanya dengan peta Eropa', sumber='Army Map Service, Soerabaja 54/XL-D & 55/XL-C, 1:50.000, edisi AMS 4, 1945; garis kuasa dari Kirby, The War against Japan V, hlm. 334-335'))
     json.dump(meta, open(f'{keluar}/dunia.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    # ------------------------------------------------------------ rupa.json: hanya untuk gambar, tidak dibaca mesin
+    bul = lambda p, k=1: [round(float(v), k) for q in p for v in q]; jd = {}
+    for f in V['garis']:
+        if f['n'] not in P['jalan']: continue
+        n, k = P['jalan'][f['n']]; p = halus(f['p'], 5).astype('f4')
+        if k: a, b = np.min(k, 0), np.max(k, 0); p = p[((p >= a) & (p <= b)).all(1)]
+        jd[n] = bul(cv2.approxPolyDP(p[:, None], .5, False)[:, 0])
+    assert len(jd) == len(P['jalan']), {n for n, _ in P['jalan'].values()} - set(jd)
+    rupa = dict(nama=meta['nama'], jembatan=[{k: q[k] for k in ('n', 'x', 'y', 'j', 'arah', 'l')} for q in jem], gerbang=[{k: q[k] for k in ('n', 'x', 'y', 'arah', 'jenis')} for q in meta['gerbang']], jalan=[dict(n=n, p=p) for n, p in jd.items()], kali=[dict(n=f['n'].replace(' hilir', ''), p=bul(cv2.approxPolyDP(halus(f['p'], 5).astype('f4')[:, None], .6, False)[:, 0])) for f in kali if f['n'] in ('Kali Mas hilir', 'Kali Mas', 'Kali Surabaya', 'Kanal Wonokromo', 'Kali Pegirian')],
+        raya=[bul(cv2.approxPolyDP(np.asarray(p, 'f4')[:, None], .6, False)[:, 0]) for p in besar_], kota={k['n']: [k['penting'], k['jenis']] for k in kota})
+    json.dump(rupa, open(f'{keluar}/rupa.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     # ------------------------------------------------------------ tekstur
     simpan = lambda n, a, **k: Image.fromarray(a).save(f'{keluar}/{n}.webp', method=6, **k)
     pantai = np.clip(128 + 8 * J * jr, 0, 255).astype('u1'); kecil = lambda a, w, h: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
     lahan = np.dstack([np.zeros((TH // 4, TW // 4), 'f4'), kecil(kebun, TW // 4, TH // 4) * 76, cv2.resize(cv2.GaussianBlur(terbuka.astype('f4'), (0, 0), 1.2), (TW // 4, TH // 4), interpolation=cv2.INTER_CUBIC) * 150])
-    rapat = padat * np.where(pusat >= .5, .82, np.where(vila >= .5, .36, .62)); rapat = np.maximum(rapat, gedung); rapat *= 1 - .75 * jalan
-    simpan('pantai', pantai, quality=82); simpan('relief', relief, quality=60); simpan('jalur', jalur, quality=82); simpan('lahan', np.clip(lahan, 0, 255).astype('u1'), quality=70)
+    rapat = padat * np.where(pusat >= .5, .82, np.where(vila >= .5, .36, .62)); rapat = np.maximum(np.maximum(rapat, atap), kebun * .20); rapat *= 1 - .75 * jalan
+    simpan('pantai', pantai, quality=82); simpan('relief', relief, quality=60); simpan('jalur', jalur, quality=90); simpan('lahan', np.clip(lahan, 0, 255).astype('u1'), quality=70)
     simpan('kota', np.dstack([kecil(a, TW // 2, TH // 2) * 255 for a in (rapat, tambak * (1 - pematang), sawah)]).clip(0, 255).astype('u1'), quality=48)
     uk = {f: os.path.getsize(f'{keluar}/{f}') // 1024 for f in sorted(os.listdir(keluar))}; print(uk, 'jumlah', sum(uk.values()), 'kB; geser jembatan maks', max(q['geser'] for q in jem), 'satuan; sel darat', int(jenis.sum()), 'milik IN', {k: int((v == 2).sum()) for k, v in lapis.items() if k[0] == 'o'})
     if lihat:

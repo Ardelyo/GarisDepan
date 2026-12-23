@@ -25,6 +25,8 @@ import { isiHasil, jadwalLaga, kabarLaga, namaDukungan, sisaDukungan } from './u
 
 type Alat = 'geser' | 'serang' | 'tahan' | 'udara';
 const LAJU = [0, .62, 1.35, 3];
+/** peta satu kota boleh didekati lebih jauh: kompinya menjaga ruas jalan, bukan provinsi */
+const zoomMaks = () => T.laga ? 3.3 : 2.6;
 /** detik antar simpanan otomatis: saat perang berjalan, dan saat harinya diam (dijeda) */
 const SIMPAN = 15, SIMPAN_DIAM = 45;
 /** kotak kendali di atas peta, piksel CSS kanvas */
@@ -57,7 +59,7 @@ export class Permainan {
       const cg = el('canvas', 'peta'), cl = el('canvas', 'lapis'); this.ui = el('div', 'hud'); { // peta yang paling mungkin dipakai langsung dimuat: milik perang yang tersimpan, atau yang terakhir dipilih
         const f = await lihatSimpanan(), id = (f && cariSkenario(f.sk)?.teater) ?? simp.get('gd-teater', 'eropa') as IdTeater; this.teater = TEATER[id] ? id : 'eropa'; }
       let t = pasangTeater(this.teater); try { this.D = await muatDunia(import.meta.env.BASE_URL, t.folder); } catch (e) { if (this.teater === 'eropa') throw e; console.error(e); t = pasangTeater(this.teater = 'eropa'); this.D = await muatDunia(import.meta.env.BASE_URL, t.folder); } this.skPilih = t.skenario[0]; maju(.35);
-      this.K = new Kamera(this.D.km[0], this.D.km[1]); this.peta = new PetaGL(cg, this.D, import.meta.env.BASE_URL, t.folder); this.lapis = new Lapis(cl, this.K); this.lapis.gantiPeta(this.D); await this.peta.muat(n => maju(.35 + n * .65));
+      this.K = new Kamera(this.D.km[0], this.D.km[1]); this.peta = new PetaGL(cg, this.D, import.meta.env.BASE_URL, t.folder); this.lapis = new Lapis(cl, this.K); this.lapis.gantiPeta(this.D); this.K.zMaks = zoomMaks(); await this.peta.muat(n => maju(.35 + n * .65));
       Object.assign(this.peta, { padaHilang: () => this.petaHilang(), padaPulih: () => this.petaPulih(), padaGagal: () => this.petaGagal() });
       this.akar.prepend(cg, cl, this.ui); this.pasangInput(cl);
     } catch (e) {
@@ -140,7 +142,7 @@ export class Permainan {
 
   private api(s: Sim, dt: number) {
     if (this.jeda) return; const a = s.api; const n = a.length / 3; if (!n) { this.audio.setIntensity(0); return; } const D = this.lapis.skala; let k = 0;
-    for (let i = 0; i < n && k < 3; i++) { const x = a[i * 3], y = a[i * 3 + 1], e = a[i * 3 + 2]; const [px, py] = this.K.kePx(x, y); const lihat = px > 0 && py > 0 && px < this.K.W && py < this.K.H; if (Math.random() > (lihat ? .5 : 0) * Math.min(1, 14 / n) * dt * 26) continue; k++; const jx = x + (Math.random() - .5) * 34, jy = y + (Math.random() - .5) * 34; if (Math.random() < .68 || D < 9) this.lapis.efek.artileri(jx, jy); else { this.lapis.efek.ledak(jx, jy, .55 + .5 * e); if (Math.random() < .5) this.audio.boom(.12 + .3 * e * Math.min(1, D / 30)); } }
+    for (let i = 0; i < n && k < 3; i++) { const x = a[i * 3], y = a[i * 3 + 1], e = a[i * 3 + 2]; const [px, py] = this.K.kePx(x, y); const lihat = px > 0 && py > 0 && px < this.K.W && py < this.K.H; if (Math.random() > (lihat ? .5 : 0) * Math.min(1, 14 / n) * dt * 26) continue; k++; const sebar = s.laga ? 14 : 34, jx = x + (Math.random() - .5) * sebar, jy = y + (Math.random() - .5) * sebar; if (Math.random() < .68 || D < 9) this.lapis.efek.artileri(jx, jy); else { this.lapis.efek.ledak(jx, jy, .55 + .5 * e); if (Math.random() < .5) this.audio.boom(.12 + .3 * e * Math.min(1, D / 30)); } }
     a.length = 0; this.audio.setIntensity(Math.min(1, n / 30));
   }
 
@@ -178,7 +180,7 @@ export class Permainan {
   private kejadianLaga(s: Sim, e: KejadianLaga) {
     const k = kabarLaga(s, e), E = this.lapis.efek; if (k) this.kabar(k.teks, e.x, e.y, k.genting);
     if (e.t === 'garis') { E.letus(e.x, e.y, k!.teks, k!.genting ? '#ffc0b2' : '#fff', false, 3.4); this.audio.sting(k!.genting ? 'moment' : 'capture'); getar(24); }
-    else if (e.t === 'tembak') { if (e.jenis === 'udara') { E.serbu(e.dari[0], e.dari[1], e.x, e.y, NEGARA[e.nat].aksen); this.audio.plane(); } else for (let i = 0; i < 7; i++) { const w = i * 2.4, r = e.r * .75 * Math.sqrt(i / 7); setTimeout(() => { if (this.sim !== s || this.jeda) return; E.artileri(e.x + Math.cos(w) * r, e.y + Math.sin(w) * r); if (i % 2 === 0) E.ledak(e.x + Math.cos(w) * r, e.y + Math.sin(w) * r, .9); }, 260 + i * 230); } }
+    else if (e.t === 'tembak') { this.lapis.rupa.medan.tembakan(e); if (e.jenis === 'udara') this.audio.plane(); else this.audio.boom(.3); }
   }
   /** semua kendali disingkirkan sebelum layar akhir */
   private tutupKendali() { this.batalSketsa(); this.tutupKartu(); this.kelompok = []; this.segarBilah(); this.alat = 'geser'; this.contoh = null; this.latih = 0; this.lapis.hantu = null; this.petunjuk(''); this.ui.classList.add('usai'); this.ukurHalangan(); }
@@ -240,7 +242,7 @@ export class Permainan {
     if (id === this.teater) return; const t = TEATER[id]!, lama = this.teater; this.sim = null; const u = el('u'), layar = el('div', 'muat ganti', [el('b', '', t.nama), el('i', '', [u]), el('span', '', 'Membuka lembar peta')]); this.akar.append(layar);
     try {
       const D = await muatDunia(import.meta.env.BASE_URL, t.folder); u.style.width = '35%'; pasangTeater(id); await this.peta.ganti(D, t.folder, n => { u.style.width = `${35 + n * 65}%`; });
-      this.teater = id; simp.set('gd-teater', id); this.D = D; this.K.KW = D.km[0]; this.K.KH = D.km[1]; this.lapis.gantiPeta(D); this.K.henti(); this.K.x = D.km[0] / 2; this.K.y = D.km[1] / 2; this.aWarna = 0; this.kamLama = '';
+      this.teater = id; simp.set('gd-teater', id); this.D = D; this.K.KW = D.km[0]; this.K.KH = D.km[1]; this.K.zMaks = zoomMaks(); this.lapis.gantiPeta(D); this.K.henti(); this.K.x = D.km[0] / 2; this.K.y = D.km[1] / 2; this.aWarna = 0; this.kamLama = '';
     } catch (e) { pasangTeater(lama); throw e; } finally { layar.classList.add('pergi'); setTimeout(() => layar.remove(), 420); }
   }
   /** pilih skenario, memuat petanya dulu bila teaternya lain */

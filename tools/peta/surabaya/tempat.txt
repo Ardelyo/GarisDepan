@@ -240,3 +240,60 @@ gerbang | Rungkut | 55.55 73.15 | selatan | jalan
 milik | 1110 | Perimeter pelabuhan dan Morokrembangan | 48.95 84.42, 49.55 84.40, 50.45 84.50, 51.05 84.72, 51.55 84.82, 52.20 84.92, 52.62 85.00, 52.98 85.25, 53.10 85.80, 53.08 86.50, 52.95 87.00, 53.00 87.45, 53.60 87.60, 53.60 88.60, 48.60 88.60, 48.60 84.90
 # 15 November: garis timur-barat lewat Gedung Pengadilan, kanan di emplasemen di baratnya, kiri di Kali Mas; di timur sudah memegang Pabrik Gas dan emplasemen Sidotopo (Kirby V hlm. 335). Sisi barat laut dan timur laut dugaan.
 milik | 1115 | Garis Gedung Pengadilan | 48.95 84.42, 49.60 84.25, 50.35 83.95, 50.85 83.20, 51.05 82.70, 51.20 82.20, 51.75 82.25, 52.17 82.24, 52.70 82.28, 53.30 82.42, 53.95 82.70, 54.45 82.95, 54.55 83.60, 54.55 84.40, 54.70 85.10, 54.90 86.10, 54.75 86.90, 54.60 88.60, 48.60 88.60, 48.60 84.90
+
+# Jalan yang namanya ditulis di peta: jalan | nama alur di jejak.txt | tulisan | (dua sudut kotak bila hanya sebagian alurnya). Hanya nama kampung, pasar, dan tujuan yang sudah lazim pada 1945;
+# alur bernama pahlawan atau nama sesudah merdeka (Diponegoro, Ahmad Yani, Mayjen Sungkono, ...) sengaja tidak ditulis.
+jalan | Raya Darmo | Raya Darmo
+jalan | Kaliasin | Kaliasin
+jalan | Pasar Kembang | Pasar Kembang
+jalan | Kedungdoro | Kedungdoro
+jalan | Genteng | Genteng
+jalan | Jalan Raya Gubeng | Raya Gubeng
+jalan | Simpang Dukuh | Simpang Dukuh
+jalan | Ngemplak | Ngemplak
+jalan | Undaan | Undaan
+jalan | Peneleh | Peneleh
+jalan | Praban | Praban
+jalan | Bubutan | Bubutan
+jalan | Tembaan | Tembaan
+jalan | Kebonrojo | Kebonrojo
+jalan | Kembang Jepun | Kembang Jepun
+jalan | Karet | Karet
+jalan | Pabean | Pabean
+jalan | Panggung | Panggung
+jalan | Nyamplungan | Nyamplungan
+jalan | Pegirian | Pegirian
+jalan | Pesapen | Pesapen
+jalan | Kalimas Barat | Kalimas Barat
+jalan | Kalimas Timur | Kalimas Timur
+jalan | Krembangan | Krembangan
+jalan | Perak Timur | Perak Timur
+jalan | Tanjung Perak Barat | Perak Barat
+jalan | Jalan Jakarta | Jalan Jakarta
+jalan | Prapat Kurung | Prapat Kurung
+jalan | Kapasari | Kapasari
+jalan | Ngaglik | Ngaglik
+jalan | Tambaksari | Tambaksari
+jalan | Pacar Keling | Pacar Keling
+jalan | Kalibokor | Kalibokor
+jalan | Ngagel | Ngagel
+jalan | Keputran | Keputran
+jalan | Jalan Pandegiling | Pandegiling
+jalan | Arjuno | Arjuno
+jalan | Banyu Urip | Banyu Urip
+jalan | Trem Embong Malang | Embong Malang | 51.45 80.40, 52.25 81.20
+jalan | Trem Tunjungan | Tunjungan | 51.90 80.45, 52.45 81.45
+jalan | Jalan Raya Gresik pantai | Jalan Raya Gresik
+jalan | Jalan Tandes | Jalan Tandes
+jalan | Jalan Menganti | Jalan Menganti
+jalan | Jalan Wiyung | Jalan Wiyung
+jalan | Jalan Karah | Jalan Karah
+jalan | Jalan Jagir | Jalan Jagir
+jalan | Jalan Rungkut | Jalan Rungkut
+jalan | Jalan Manyar | Jalan Manyar
+jalan | Jalan Klampis | Jalan Klampis
+jalan | Jalan Kenjeran | Jalan Kenjeran
+jalan | Jalan Kedung Cowek | Jalan Kedung Cowek
+jalan | Jalan Sidotopo | Jalan Sidotopo
+jalan | Jalan Karangtembok | Karang Tembok
+jalan | Jalan Wonokusumo | Wonokusumo
