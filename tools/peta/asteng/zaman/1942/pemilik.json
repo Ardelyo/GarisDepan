@@ -1,0 +1,13 @@
+{"_":"Pemilik wilayah. provinsi diambil dari tools/peta/asia/pemilik.json (kolom 1941). Lapisan 1941 = 8 Desember 1941 pagi, sebelum serangan. Lapisan 1942 = 10 Januari 1942 malam. Poligon (bujur, lintang) digambar berurutan di atasnya; dari = hanya mengubah tanah milik negara itu.",
+"kode":["--","NL","UK","US","JP","TH","IC","PT"],
+"1941":[
+ {"n":"Kepulauan Spratly dan Paracel","milik":"IC","dari":"JP","titik":[[105,18],[118,18],[118,5],[111,5],[105,12]]}],
+"1942":[
+ {"n":"Malaya utara sampai garis Kuala Selangor-Serendah-Jerantut-Kuantan","milik":"JP","dari":"UK","yakin":"baik","sumber":"Sungai Slim ditembus 7 Januari; Kuala Lumpur dan Port Swettenham jatuh 10-11 Januari; Kuantan ditinggalkan 3 Januari","titik":[[99.5,6.9],[99.5,4.6],[100.9,3.55],[101.20,3.31],[101.45,3.34],[101.62,3.40],[101.80,3.58],[102.20,3.78],[102.60,3.74],[103.05,3.66],[103.30,3.70],[103.60,3.66],[104.6,4.0],[103.6,6.0],[102.0,7.2]]},
+ {"n":"Victoria Point","milik":"JP","dari":"UK","yakin":"baik","sumber":"diduduki 14-16 Desember 1941","titik":[[98.2,10.35],[98.2,9.8],[98.75,9.8],[98.85,10.1],[98.80,10.35]]},
+ {"n":"Sarawak, Brunei, Labuan","milik":"JP","dari":"UK","yakin":"kira-kira","sumber":"Miri 16 Desember, Kuching 24 Desember, Brunei 22 Desember, Labuan 3 Januari. Pedalaman belum diduduki, tetapi pemerintahannya sudah bubar; disederhanakan jadi satu","titik":[[109.3,2.2],[109.4,0.5],[112,0.7],[114.6,1.2],[115.75,2.6],[115.85,4.2],[115.55,4.9],[115.45,5.6],[114.8,5.6],[112.8,4.2]]},
+ {"n":"Residen Pantai Barat Borneo Utara","milik":"JP","dari":"UK","yakin":"kira-kira","sumber":"Jesselton 8-9 Januari; Sandakan baru 19 Januari","titik":[[115.0,4.9],[115.85,4.2],[116.0,4.9],[116.15,5.6],[116.30,6.15],[116.20,6.45],[115.6,6.3]]},
+ {"n":"Luzon","milik":"JP","dari":"US","yakin":"baik","sumber":"Lingayen 22 Desember, Lamon 24 Desember, Manila 2 Januari","titik":[[119.4,18.6],[119.5,15.0],[120.05,14.72],[120.6,14.0],[120.3,13.75],[121.1,13.55],[122.3,13.28],[122.8,12.9],[123.55,12.88],[123.85,12.62],[124.2,12.68],[124.35,13.15],[123.8,13.95],[123.2,14.6],[122.3,15.2],[122.8,18.6]]},
+ {"n":"Bataan di selatan garis Abucay","milik":"US","dari":"JP","yakin":"baik","sumber":"garis Mauban-Abucay, diserang 9-10 Januari","titik":[[120.05,14.70],[120.30,14.725],[120.42,14.72],[120.62,14.75],[120.68,14.60],[120.68,14.30],[120.35,14.30],[120.05,14.50]]},
+ {"n":"Davao","milik":"JP","dari":"US","yakin":"kira-kira","sumber":"20 Desember; garis Digos masih dipertahankan","titik":[[125.30,7.50],[125.36,6.86],[125.55,6.80],[125.85,6.85],[125.95,7.20],[125.85,7.55]]},
+ {"n":"Jolo","milik":"JP","dari":"US","yakin":"baik","sumber":"25 Desember 1941","titik":[[120.7,6.2],[120.7,5.8],[121.45,5.8],[121.45,6.2]]}]}
