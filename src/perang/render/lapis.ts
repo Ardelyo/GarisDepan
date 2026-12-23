@@ -253,7 +253,13 @@ export class Lapis {
     c.restore();
   }
   /** Panah contoh latihan: di atas pion, isi terang bertepi gelap, jari yang berjalan, dan nama kota sasaran yang selalu terbaca. */
+  /** contoh garis pertahanan: garis putus yang berjalan, tanpa kepala panah */ hantuTahan = false;
+  private contohTahan(km: P2[], D: number) {
+    const { c, K } = this; c.save(); c.lineJoin = c.lineCap = 'round'; const jalur = () => { c.beginPath(); km.forEach((q, i) => { const [x, y] = K.kePx(q[0], q[1]); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); c.stroke(); }; const w = Math.max(5, D * .2);
+    c.globalAlpha = .92 + .08 * Math.sin(this.t * 4); c.strokeStyle = 'rgba(7,13,14,.7)'; c.lineWidth = w + 4; jalur(); c.setLineDash([w * 2, w * 1.7]); c.lineDashOffset = -this.t * 22; c.strokeStyle = '#f6f2e4'; c.lineWidth = w; jalur(); c.restore();
+  }
   private contoh(s: Sim, km: P2[], D: number) {
+    if (this.hantuTahan) { this.contohTahan(km, D); return; }
     const { c, K } = this, e = km[km.length - 1], [x, y] = K.kePx(e[0], e[1]), [x0, y0] = K.kePx(km[km.length - 2][0], km[km.length - 2][1]), g = Math.hypot(x - x0, y - y0) || 1, ux = (x - x0) / g, uy = (y - y0) / g; let kota = '', bd = 45; for (const k of s.D.kota) { const d = Math.hypot(k.x - e[0], k.y - e[1]); if (d < bd) { bd = d; kota = k.n; } }
     this.panah(km, Math.max(9, D * .4), '#f6f2e4', 1, .92 + .08 * Math.sin(this.t * 4), (this.t * .55) % 1.25);
     c.save(); const q = (this.t * .8) % 1; c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.globalAlpha = 1 - q; c.beginPath(); c.arc(x, y, 9 + 20 * q, 0, 7); c.stroke(); c.globalAlpha = 1;
@@ -299,6 +305,8 @@ export class Lapis {
     for (let k = 0; k < P.length; k += 2) { if (Math.abs(P[k] - T[0]) > tw + r || Math.abs(P[k + 1] - T[1]) > tw + r) continue; let m = 1e9; for (let i = 0; i < T.length; i += 2) m = Math.min(m, Math.hypot(P[k] - T[i], P[k + 1] - T[i + 1])); if (m < r) v += Math.min(1, (r - m) / r * 2.2); }
     for (const q of this.kotakNama) { let m = 0; for (let i = 0; i < T.length; i += 2) if (T[i] > q[0] - fs * .4 && T[i] < q[2] + fs * .4 && T[i + 1] > q[1] - fs * .4 && T[i + 1] < q[3] + fs * .4) m++; v += Math.min(1.4, m * .6); }
     for (const q of this.tirai) { if (q.a < .5 || !q.ada) continue; let m = 0; for (let i = 0; i < T.length; i += 2) if (T[i] > q.x - fs * .6 && T[i] < q.x + q.w + fs * .6 && T[i + 1] > q.y - fs * .6 && T[i + 1] < q.y + q.h + fs * .6) m++; if (m) v += 1.4 + m; }
+    // angka yang terpotong tepi layar terbaca sebagai angka lain: tempat seperti itu tidak dipakai
+    { const W = this.K.W, H = this.K.H, r = fs * .5; for (let i = 0; i < T.length; i += 2) if (T[i] < r || T[i] > W - r || T[i + 1] < r || T[i + 1] > H - r) { v += 5; break; } }
     for (const o of this.terisi) { if (o.q === pemilik) continue; let m = 0; for (let i = 0; i < T.length; i += 2) for (let k = 0; k < o.p.length; k += 2) if (Math.hypot(T[i] - o.p[k], T[i + 1] - o.p[k + 1]) < o.r + fs * .5) { m++; break; } v += Math.min(2.4, m); }
     return v;
   }
@@ -332,7 +340,7 @@ export class Lapis {
       const n = q.n, pts = new Float32Array(n * 2); let pj = 0; for (let i = 0; i < n; i++) { const p = K.kePx(q.pts[i * 2], q.pts[i * 2 + 1]); pts[i * 2] = p[0]; pts[i * 2 + 1] = p[1]; if (i) pj += Math.hypot(p[0] - pts[i * 2 - 2], p[1] - pts[i * 2 - 1]); } const mun = Math.max(0, Math.min(1, (pj - 58) / 24)); if (mun <= 0) continue;
       const fs = Math.max(12.5, Math.min(27, 11 + pj * .028)), jr = Math.max(fs * .9 + 10, 78 * K.z + fs * .75 + D * .3), gl = this.tema === 1 ? 'rgba(50,36,28,.62)' : 'rgba(6,12,13,.72)';
       // A di kanan arah rantai = sisi positif
-      this.label(pts, n, q.ta, rapi(q.vl), fs, jr, campurPutih(NEGARA[q.aNat].aksen), gl, a * q.hidup * mun, 700, dt); this.label(pts, n, q.tb, rapi(q.vr), fs, jr, campurPutih(NEGARA[q.bNat].aksen), gl, a * q.hidup * mun, 700, dt);
+      if (q.vl >= 1000) this.label(pts, n, q.ta, rapi(q.vl), fs, jr, campurPutih(NEGARA[q.aNat].aksen), gl, a * q.hidup * mun, 700, dt); if (q.vr >= 1000) this.label(pts, n, q.tb, rapi(q.vr), fs, jr, campurPutih(NEGARA[q.bNat].aksen), gl, a * q.hidup * mun, 700, dt);
     }
   }
   private susunAngka(s: Sim) {

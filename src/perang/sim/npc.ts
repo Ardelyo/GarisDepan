@@ -33,10 +33,10 @@ export function pikirNPC(s: Sim, n: Negara) {
   if (!n.ikut) { diplomasi(s, n); return; }
   // produksi: campuran sesuai sifat, cadangan dulu bila garis tipis
   const punya = s.U.filter(u => u.nat === id); const arm = punya.filter(u => u.tipe === 'arm').length;
-  const batasK = T.khusus?.batasKorps?.[NEGARA[id].kode]; if (n.antre.length < s.slot(n) + 1 && (batasK === undefined || punya.reduce((a, u) => a + u.men0, 0) / 45000 + n.antre.length < batasK)) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
+  const batasK = s.siasat?.batasKorps(id); if (n.antre.length < s.slot(n) + 1 && (batasK === undefined || punya.reduce((a, u) => a + u.men0, 0) / 45000 + n.antre.length < batasK)) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
   if (!punya.length) return;
   garisunPantai(s, n, punya); if (s.siasat) { garisunKota(s, n, punya); garisunJalur(s, n, punya); }
-  const S = sektor(s, id); if (!S.length) { invasi(s, n, punya); return; }
+  if (s.siasat) usirPijakan(s, n, punya); const S = sektor(s, id); if (!S.length) { invasi(s, n, punya); return; }
   const ops = s.O.filter(o => o.nat === id && o.jenis === 'serang');
   // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
   for (const o of ops) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean); if (uu.length && uu.reduce((a, u) => a + u.sup, 0) / uu.length < (T.khusus?.logistik ? .4 : .3)) s.batalkan(o.id); }
@@ -133,6 +133,19 @@ function garisunPantai(s: Sim, n: Negara, punya: Korps[]) {
   const ib = n.ibu >= 0 ? s.D.kota[n.ibu] : null; if (ib && s.M.milik[ib.s] === id && !jg.some(u => Math.hypot(u.jaga![0] - ib.x, u.jaga![1] - ib.y) < 60)) b = ib;
   if (!b) return; const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && u.tipe === 'inf' && u.tempur < .1 && !u.tugas && !s.siasat?.dipesan(u) && !(u.rumah && s.enggan(u, b!.x, b!.y))).sort((x, y) => Math.hypot(x.x - b!.x, x.y - b!.y) - Math.hypot(y.x - b!.x, y.y - b!.y))[0];
   if (c) s.pindahkan(c, b.x, b.y);
+}
+
+/** Pasukan musuh yang mendarat tidak dibiarkan: sesudah seminggu, korps bebas terdekat digerakkan ke pijakan yang masih kecil bila bersama-sama cukup kuat. */
+function usirPijakan(s: Sim, n: Negara, punya: Korps[]) {
+  const id = n.id, g = s.D.gw, M = s.M; if (s.O.some(o => o.nat === id && o.nama?.startsWith('Usir'))) return;
+  for (const k of s.D.kota) {
+    if (!s.musuh(id, M.milik[k.s]) || !s.kawan(id, M.inti[k.s]) || !s.dekatLaut(k.s)) continue; const umur = s.hari - M.direbut[k.s]; if (umur < 7 || umur > 120) continue;
+    let kita = 0, dia = 0; for (let y = -8; y <= 8; y += 2) for (let x = -8; x <= 8; x += 2) { const j = k.s + y * g + x; if (x * x + y * y > 70 || !s.D.walk[j]) continue; if (s.musuh(id, M.milik[j])) dia++; else kita++; } if (dia > kita * .8) continue;
+    let jaga = .1; for (const u of s.U) if (s.musuh(id, u.nat) && u.keadaan !== 'laut' && Math.hypot(u.x - k.x, u.y - k.y) < 110) jaga += s.daya(u) * (1 + .4 * u.parit);
+    const d = (u: Korps) => Math.hypot(u.x - k.x, u.y - k.y), siap = punya.filter(u => !u.op && !u.jalur && !u.tugas && !u.jaga && u.keadaan === 'garis' && u.org > .6 && u.sup > .3 && d(u) < 400 && !s.siasat!.dipesan(u)).sort((a, b) => d(a) - d(b)).slice(0, 3); let kuat = 0, m = 0; for (const u of siap) { kuat += s.daya(u); m++; if (kuat > jaga * 1.3) break; } if (kuat < jaga * 1.3) continue;
+    const u = siap[0], r = s.K.cari(u.x, u.y, k.x, k.y, q => !s.M.milik[q] || s.kawan(id, s.M.milik[q]) || s.musuh(id, s.M.milik[q]), false); if (!r || r.p.length < 1) continue; const p: [number, number][] = [[u.x, u.y], ...r.p, [k.x, k.y]]; if (lewatAir(s, p)) continue;
+    const o = s.serang(id, p, siap.slice(0, m).map(q => q.id)); if (o) o.nama = `Usir dari ${k.n}`; return;
+  }
 }
 
 /** Kota kunci tidak ditinggal kosong: satu korps menetap di tiap kota dalam daftar, paling banyak seperlima pasukan. */

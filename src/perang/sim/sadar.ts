@@ -71,7 +71,7 @@ export function nilai(s: Sim, u: Korps) {
   if (z.niat === 'bantu') { const v = s.uMap.get(z.untuk); if (v && v.sadar?.niat === 'istirahat' && u.org > .4) return; }
   if (z.niat === 'lentur' && (z.lapar ? u.sup < .55 && umur < 16 : umur < 2.5 || u.org < .6 && umur < 7 && s.own(z.x, z.y, u.nat))) return;
   // terlalu jauh dari rel, sungai, dan pelabuhan: kembali ke tempat yang masih terjangkau gudang
-  if (T.khusus?.logistik && u.sup < .33 && s.M.inti[s.sel(u.x, u.y)] !== u.nat) { const t = terjangkau(s, u); if (t) { z.x = t[0]; z.y = t[1]; z.lapar = true; ubah(s, u, 'lentur'); return; } }
+  if (T.khusus?.logistik && (u.sup < .33 && s.M.inti[s.sel(u.x, u.y)] !== u.nat || u.sup < .18 && u.org < .5)) { const t = terjangkau(s, u); if (t) { z.x = t[0]; z.y = t[1]; z.lapar = true; ubah(s, u, 'lentur'); return; } }
   if (z.lapar) z.lapar = undefined;
   if (u.org < .46 && u.tempur > .12 && segar) { // bertukar dengan tetangga yang masih segar
     const v = segar as Korps, t = belakang(s, u, 90, true), q = v.sadar ??= baru(s.hari, v.id);
