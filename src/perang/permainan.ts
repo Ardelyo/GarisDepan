@@ -595,7 +595,7 @@ export class Permainan {
   /** Akhir pertempuran kota: garis demi garis terhadap sejarah, dan berapa yang selamat keluar. Tidak ada yang menyerah. */
   private layarLaga(s: Sim) {
     const M = NEGARA[s.pemain], h = s.laga!.X.hasil ?? s.laga!.hitungHasil(), I = isiHasil(h, M.nama), dulu = this.rekor(M.kode); this.tutupKartu(); this.perisai(); void hapusSimpanan(); if (I.hari > dulu) simp.set(this.kunciRekor(M.kode), String(I.hari)); this.mode = 'akhir'; this.petunjuk(''); this.audio.setIntensity(0); this.audio.tidur();
-    const gr = el('div', 'ukur garis-kota'), uk = el('div', 'ukur'); for (const [a, b, c] of I.garis) gr.append(el('span', '', a), el('span', '', c), el('span', '', b)); for (const [a, b] of I.angka) uk.append(el('span', '', a), el('span'), el('span', '', b));
+    const gr = el('div', 'ukur garis-kota'), uk = el('div', 'ukur'); for (const [a, b, c] of I.garis) gr.append(el('span', '', a), el('span', '', c), el('span', '', b)); uk.style.marginTop = '14px'; for (const [a, b] of I.angka) uk.append(el('span', '', a), el('span'), el('span', '', b));
     const w = el('div', 'akhir kota', [el('div', 'akhir-isi', [el('div', 'akhir-kepala', [el('h2', '', I.judul), el('div', 'bertahan', [el('b', '', ribu(I.hari)), el('span', '', 'hari bertahan')]), el('p', '', I.kisah)]), el('div', 'lembar', [gr, uk, el('div', 'aksi', [tombol('isi', 'Ke menu', () => this.keMenu())])])])]); this.akar.append(w); this.audio.sting('curtain');
   }
 }
