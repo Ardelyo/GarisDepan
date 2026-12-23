@@ -15,12 +15,17 @@ void main(){ vec2 p=(vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)-uC)/uR; float r2
   float a=smoothstep(1.0,1.-3./uR,sqrt(r2)); c*=a*mix(.55,1.,smoothstep(0.,.5,z)); }
  c+=(h(gl_FragCoord.xy+fract(uT))-.5)*.014; o=vec4(c*uMuncul,1.); }`;
 export class Bola {
-  private gl: WebGL2RenderingContext; private p: WebGLProgram; private u: Uni; private t: WebGLTexture[] = []; lon = -.35; lat = .62; private v = 0; r = 1; private tarik = false; private muncul = 0; siap = false; masuk = 0;
+  private gl: WebGL2RenderingContext; private p: WebGLProgram; private u: Uni; private t: WebGLTexture[] = []; lon = -.35; lat = .62; private v = 0; r = 1; private tarik = false; private muncul = 0; siap = false; masuk = 0; private giliran = 0; private dibuang = false;
   constructor(private cv: HTMLCanvasElement, base: string) {
-    const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('WebGL2 tidak tersedia'); this.gl = gl; this.p = program(gl, FS); this.u = new Uni(gl, this.p); gl.bindVertexArray(gl.createVertexArray());
-    void Promise.all([gambar(base + 'peta/bola.webp'), gambar(base + 'peta/bola-darat.webp')]).then(b => { this.t = b.map(x => tekstur(gl, x, gl.R8, gl.RED, true, 0, 0, gl.REPEAT)!); this.siap = true; });
+    const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('WebGL2 tidak tersedia'); this.gl = gl; this.p = null!; this.u = null!; this.bangun();
+    void this.muat(base).catch(e => console.warn('Bola tidak termuat', e));
+    // tanpa preventDefault peramban menolak mengembalikan konteks, dan menu menampilkan sisa gambar lama selamanya
+    cv.addEventListener('webglcontextlost', e => { if (this.dibuang) return; e.preventDefault(); this.siap = false; this.giliran++; });
+    cv.addEventListener('webglcontextrestored', async () => { for (let k = 0, g = this.giliran; k < 4 && !this.dibuang && g === this.giliran && !this.siap; k++) { try { this.bangun(); await this.muat(base); } catch (e) { console.warn('Bola belum pulih', e); await new Promise(r => setTimeout(r, 300 * 2 ** k)); } } });
     let lx = 0, ly = 0; cv.addEventListener('pointerdown', e => { this.tarik = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (!this.tarik) return; const k = 1 / (cv.clientWidth * .55); this.v = -(e.clientX - lx) * k * 60; this.lon -= (e.clientX - lx) * k; this.lat = Math.max(-.5, Math.min(1.1, this.lat + (e.clientY - ly) * k)); lx = e.clientX; ly = e.clientY; }); const up = () => { this.tarik = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   }
+  private bangun() { const gl = this.gl; this.p = program(gl, FS); this.u = new Uni(gl, this.p); gl.bindVertexArray(gl.createVertexArray()); }
+  private async muat(base: string) { const g = this.giliran, b = await Promise.all([gambar(base + 'peta/bola.webp'), gambar(base + 'peta/bola-darat.webp')]); if (this.dibuang || g !== this.giliran) return; const gl = this.gl; this.t = b.map(x => tekstur(gl, x, gl.R8, gl.RED, true, 0, 0, gl.REPEAT)!); b.forEach(x => x.close()); this.siap = true; }
   gambar(dt: number, t: number) {
     const cv = this.cv, d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (!this.siap) return; const gl = this.gl;
     this.muncul = Math.min(1, this.muncul + dt / .9); if (!this.tarik) { this.v *= Math.exp(-dt * 2.2); this.lon += (this.v + (this.masuk ? 0 : .018)) * dt; }
@@ -28,5 +33,5 @@ export class Bola {
     const luas = W > H; const R = (luas ? H * .62 : W * .62) * k, cx = luas ? W * .68 : W * .5, cy = luas ? H * .52 : H * .45;
     gl.viewport(0, 0, w, h); gl.useProgram(this.p); this.t.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); this.u.i('tR', 0); this.u.i('tD', 1); this.u.f('uRes', w, h); this.u.f('uC', (cx + (W / 2 - cx) * (k - 1) / 3.2) * d, (cy + (H / 2 - cy) * (k - 1) / 3.2) * d); this.u.f('uR', R * d); this.u.f('uT', t); this.u.f('uRot', this.lon, this.lat); this.u.f('uMuncul', this.muncul * (this.masuk ? 1 - Math.max(0, this.masuk - .6) / .4 : 1)); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  buang() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.cv.remove(); }
+  buang() { this.dibuang = true; this.siap = false; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.cv.remove(); }
 }

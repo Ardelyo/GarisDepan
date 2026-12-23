@@ -2,7 +2,7 @@
 import { NEGARA } from '../sim/negara';
 import type { Tipe } from '../sim/sim';
 export type Bentuk = 'bulat' | 'belah' | 'kotak';
-const KHUSUS: Record<string, [string, string]> = { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#235e5e', '#4f9490'] };
+const KHUSUS: Record<string, [string, string]> = { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] };
 function campur(a: string, b: string, t: number) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16); const f = (s: number) => Math.round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t); return `rgb(${f(16)},${f(8)},${f(0)})`; }
 export function warnaPion(nat: number): [string, string] { const n = NEGARA[nat]; return KHUSUS[n.kode] ?? [campur(n.w[0], '#0c1213', .28), campur(n.w[0], n.aksen, .42)]; }
 
@@ -31,13 +31,33 @@ export function lukisPion(c: CanvasRenderingContext2D, r: number, nat: number, b
   c.restore();
 }
 
-/** Atlas sprite pion supaya ratusan korps murah digambar. */
+/** jari-jari tetap (piksel CSS) tempat sprite dibuat; ukuran di antaranya cukup diskalakan drawImage. Batas 6.5 dan 12 mengikuti ambang rincian di lukisPion. */
+const TINGKAT = [4, 6.4, 8.5, 11.8, 16, 22];
+interface Sprite { k: HTMLCanvasElement; r: number; px: number; pakai: number }
+/**
+ * Atlas sprite pion supaya ratusan korps murah digambar, juga selama mencubit.
+ * Sprite baru dijatah per bingkai; selama belum jadi, dipakai sprite ukuran terdekat yang bernomor, atau dilukis polos langsung. Dibuang menurut yang paling lama tidak dipakai, dihitung dari piksel.
+ */
 export class AtlasPion {
-  private m = new Map<string, HTMLCanvasElement>();
-  ambil(r: number, dpr: number, nat: number, bentuk: Bentuk, tipe: Tipe, no: string, redup: boolean): HTMLCanvasElement {
-    const q = Math.max(3, Math.round(r * 2) / 2), k = `${q}|${dpr}|${nat}|${bentuk}|${tipe}|${no}|${redup ? 1 : 0}`; let v = this.m.get(k);
-    if (!v) { if (this.m.size > 1400) this.m.clear(); const s = Math.ceil(q * 3.4 * dpr); v = document.createElement('canvas'); v.width = v.height = s; const c = v.getContext('2d')!; c.setTransform(dpr, 0, 0, dpr, s / 2, s / 2); lukisPion(c, q, nat, bentuk, tipe, no, { redup }); this.m.set(k, v); }
-    return v;
+  private m = new Map<number, Sprite>(); private px = 0; private jam = 0; private mulai = 0; private baru = 0; /** ketajaman mengikuti layar, bukan resolusi adaptif: kalau tidak, tiap penyesuaian membuat ulang semuanya */ private d = 1;
+  /** batas piksel tersimpan (4 juta = 16 MB) */
+  batas = 4e6;
+  constructor() { if (typeof document !== 'undefined') void document.fonts?.load('700 20px "Barlow Condensed"').then(() => this.bersih(), () => undefined); }
+  mulaiBingkai() { const d = Math.max(1, Math.min(2.5, (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1)); if (Math.abs(d - this.d) > .01) { this.bersih(); this.d = d; } this.jam++; this.baru = 0; this.mulai = performance.now(); if (this.px > this.batas) this.pangkas(); }
+  private pangkas() { for (const [k, v] of [...this.m].sort((a, b) => a[1].pakai - b[1].pakai)) { if (this.px <= this.batas * .8 || v.pakai >= this.jam - 2) break; this.px -= v.px; v.k.width = v.k.height = 0; this.m.delete(k); } }
+  gambar(c: CanvasRenderingContext2D, x: number, y: number, r: number, nat: number, bentuk: Bentuk, tipe: Tipe, no: number, redup: boolean) {
+    let t = 0; while (t < TINGKAT.length - 1 && TINGKAT[t] < r * .97) t++;
+    const dasar = ((nat << 1 | (tipe === 'arm' ? 1 : 0)) << 2 | (bentuk === 'bulat' ? 0 : bentuk === 'belah' ? 1 : 2)) * 65536 + (no & 0xfff) * 16, kunci = (q: number, d: boolean) => (q < 2 ? dasar - (no & 0xfff) * 16 : dasar) + q * 2 + (d ? 1 : 0);
+    let v = this.m.get(kunci(t, redup));
+    if (!v && this.baru < 12 && (this.baru < 4 || performance.now() - this.mulai < 4)) v = this.buat(kunci(t, redup), TINGKAT[t], nat, bentuk, tipe, no, redup);
+    if (!v) for (let j = 1; j < TINGKAT.length && !v; j++) for (const q of [t + j, t - j]) if (q >= (t < 2 ? 0 : 2) && q < TINGKAT.length && (v = this.m.get(kunci(q, redup)) ?? this.m.get(kunci(q, !redup)))) break;
+    if (!v) { c.save(); c.translate(x, y); lukisPion(c, r, nat, bentuk, tipe, '', { redup, polos: true });
+      if (r >= 6.5) { c.fillStyle = '#f0f2ee'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = `700 ${r * (no > 99 ? .86 : 1.06)}px "Barlow Condensed"`; if (tipe === 'arm') { bentukJalur(c, bentuk, r * .7); c.fillStyle = warnaPion(nat)[0]; c.fill(); c.fillStyle = '#f0f2ee'; } c.fillText(String(no), 0, r * (r > 12 ? .5 : .36)); } c.restore(); return; }
+    v.pakai = this.jam; const w = v.k.width / this.d * r / v.r; c.drawImage(v.k, x - w / 2, y - w / 2, w, w);
   }
-  bersih() { this.m.clear(); }
+  private buat(k: number, r: number, nat: number, bentuk: Bentuk, tipe: Tipe, no: number, redup: boolean): Sprite {
+    this.baru++; const d = this.d, s = Math.ceil(r * (tipe === 'arm' ? 3.4 : 3) * d / 2) * 2, v = document.createElement('canvas'); v.width = v.height = s; const c = v.getContext('2d')!; c.setTransform(d, 0, 0, d, s / 2, s / 2); lukisPion(c, r, nat, bentuk, tipe, String(no), { redup });
+    const q = { k: v, r, px: s * s, pakai: this.jam }; this.m.set(k, q); this.px += q.px; return q;
+  }
+  bersih() { this.m.clear(); this.px = 0; }
 }
