@@ -36,10 +36,11 @@ export class Geografi {
     taruh(LAUT, true); taruh(DARAT, false); for (const q of D.sumber ?? []) this.sumber.push({ j: KELOMPOK[q.jenis] ?? 'mineral', x: (q.s % D.gw + .5) * 10, y: (((q.s / D.gw) | 0) + .5) * 10, besar: q.skala >= .2, buka: q.buka ?? 0 });
   }
   /** Laut miring berwarna air, daratan tegak dan redup: keduanya di bawah nama negara dan kota. Tidak menimpa kotak yang sudah terisi. */
-  tulis(c: CanvasRenderingContext2D, K: Kamera, tema: number, isi: Kotak[], teduh: Teduh) {
+  tulis(c: CanvasRenderingContext2D, K: Kamera, tema: number, isi: Kotak[], teduh: Teduh, negara: string[]) {
     if (!this.nama.length) return; const z = K.z; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
     for (const q of this.nama) {
-      const a = Math.min(1, (z - q.a) / Math.max(.03, q.a * .22), (q.b - z) / (q.b * .16)); if (a <= .02) continue; const [x, y] = K.kePx(q.x, q.y); if (x < -120 || y < -60 || x > K.W + 120 || y > K.H + 60) continue;
+      const a = Math.min(1, (z - q.a) / Math.max(.03, q.a * .22), (q.b - z) / (q.b * .16)); if (a <= .02 || (z < .62 && !q.laut && negara.includes(q.t))) continue; // provinsi yang sedang berdiri sendiri sudah tertulis sebagai nama negara
+      const [x, y] = K.kePx(q.x, q.y); if (x < -120 || y < -60 || x > K.W + 120 || y > K.H + 60) continue;
       const fs = Math.max(10.5, Math.min(q.u * 1.7, q.u * Math.pow(Math.max(z, .12) / .3, .5))), jarak = fs * (q.laut ? .14 : .2); c.font = q.laut ? `italic 500 ${fs}px Barlow, sans-serif` : `600 ${fs}px "Barlow Condensed"`; c.letterSpacing = `${jarak}px`; const w = c.measureText(q.t).width / 2 + 3, C = Math.abs(Math.cos(q.r)), S = Math.abs(Math.sin(q.r)), hw = w * C + fs * .5 * S, hh = w * S + fs * .5 * C;
       const b: Kotak = [x - hw, y - hh, x + hw, y + hh], td = teduh(...b); if (td < .05) continue;
       // nama miring diperiksa di beberapa titik sepanjang tulisannya, bukan dengan kotak besar yang mengelilinginya
