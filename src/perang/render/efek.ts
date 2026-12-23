@@ -1,6 +1,6 @@
 /** Efek pertempuran: anatomi ledakan mengikuti video A (inti gumpal, cincin, duri asap, hangus) dan kilat artileri video B. */
 interface Ledak { x: number; y: number; t: number; d: number; r: number; s: number; j: 0 | 1 }
-interface Letus { x: number; y: number; t: number; d: number; teks: string; w: string; semburan: boolean }
+interface Letus { x: number; y: number; t: number; d: number; teks: string; w: string; semburan: boolean; naik: number }
 interface Terbang { a: [number, number]; b: [number, number]; t: number; d: number; w: string; bom: boolean; sudah: boolean }
 const h = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 
@@ -15,7 +15,9 @@ export class Efek {
   }
   ledak(x: number, y: number, besar = 1) { if (this.l.length < 46 * this.hemat) this.l.push({ x, y, t: 0, d: 2.6, r: besar, s: this.benih++, j: 0 }); }
   artileri(x: number, y: number) { if (this.l.length < 46 * this.hemat) this.l.push({ x, y, t: 0, d: .42, r: .8 + h(this.benih) * .5, s: this.benih++, j: 1 }); }
-  letus(x: number, y: number, teks: string, w = '#fff', semburan = true, d = 2.6) { if (this.p.some(q => q.teks === teks && q.t < 1)) return; this.p.push({ x, y, t: 0, d, teks, w, semburan }); }
+  /** jarak di peta yang membuat dua tulisan bertumpuk; 0 = tidak dijaga. Di kota beberapa hal terjadi di tempat yang sama. */
+  rapat = 0;
+  letus(x: number, y: number, teks: string, w = '#fff', semburan = true, d = 2.6) { if (this.p.some(q => q.teks === teks && q.t < 1)) return; const dekat = this.rapat ? this.p.filter(q => q.teks && q.t < q.d * .7 && Math.abs(q.x - x) < this.rapat && Math.abs(q.y - y) < this.rapat * .35).map(q => q.naik) : []; this.p.push({ x, y, t: 0, d, teks, w, semburan, naik: dekat.length ? Math.max(...dekat) + 20 : 0 }); }
   serbu(ax: number, ay: number, bx: number, by: number, w: string) { for (let i = 0; i < 5; i++) { const o = (i - 2) * 16, dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1; this.f.push({ a: [ax - dy / L * o - dx / L * Math.abs(i - 2) * 14, ay + dx / L * o - dy / L * Math.abs(i - 2) * 14], b: [bx - dy / L * o, by + dx / L * o], t: -i * .08, d: 1.7 + L / 900, w, bom: true, sudah: false }); } }
   langkah(dt: number) {
     for (const e of this.l) e.t += dt; for (const e of this.p) e.t += dt; for (const e of this.f) { e.t += dt; if (e.bom && !e.sudah && e.t / e.d > .5) { e.sudah = true; for (let i = 0; i < 3; i++) this.l.push({ x: e.b[0] + (h(this.benih) - .5) * 60, y: e.b[1] + (h(this.benih + 9) - .5) * 60, t: -i * .13, d: 2.6, r: 1.15, s: this.benih++, j: 0 }); } }
@@ -41,7 +43,7 @@ export class Efek {
     for (const e of this.p) {
       const [x, y] = px(e.x, e.y); const a = Math.min(1, e.t / .12, (e.d - e.t) / .35);
       if (e.semburan) { const b = Math.min(1, e.t / .35), f = Math.max(0, 1 - e.t / 1.1); c.globalAlpha = f; c.strokeStyle = '#fff1dc'; c.lineWidth = 1.6; c.beginPath(); for (let i = 0; i < 20; i++) { const g = i / 20 * 6.283, r0 = (6 + 10 * b) * u, r1 = r0 + (i % 2 ? 9 : 5) * u; c.moveTo(x + Math.cos(g) * r0, y + Math.sin(g) * r0); c.lineTo(x + Math.cos(g) * r1, y + Math.sin(g) * r1); } c.stroke(); }
-      c.globalAlpha = a; c.font = '700 16px "Barlow Condensed"'; const yy = y - 26 * u - 6 * Math.min(1, e.t); c.lineWidth = 3.5; c.strokeStyle = 'rgba(8,14,15,.8)'; c.lineJoin = 'round'; c.strokeText(e.teks, x, yy); c.fillStyle = e.w; c.fillText(e.teks, x, yy);
+      c.globalAlpha = a; c.font = '700 16px "Barlow Condensed"'; const yy = y - 26 * u - 6 * Math.min(1, e.t) - e.naik; c.lineWidth = 3.5; c.strokeStyle = 'rgba(8,14,15,.8)'; c.lineJoin = 'round'; c.strokeText(e.teks, x, yy); c.fillStyle = e.w; c.fillText(e.teks, x, yy);
     }
     c.globalAlpha = 1;
   }

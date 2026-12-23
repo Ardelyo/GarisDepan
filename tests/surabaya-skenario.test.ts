@@ -13,6 +13,8 @@ import { Sim } from '../src/perang/sim/sim';
 const P = new URL('../public/peta/surabaya/', import.meta.url).pathname, J = JSON.parse(readFileSync(`${P}dunia.json`, 'utf8')) as { negara: string[]; kota: { n: string; s: number }[] }, D = rakitDunia(J as never, new Uint8Array(gunzipSync(readFileSync(`${P}sel.dat`)))), A = T.laga!, ID = 1, IN = 2;
 const buat = (id: string, benih: number, pemain = false) => { pasangTeater('surabaya'); const s = new Sim(D, T.skenario.find(k => k.id === id)!, benih); s.pikirNPC = pikirNPC; if (pemain) { s.pemain = ID; s.N[ID].pemain = true; } return s; };
 const tuntas = (s: Sim, tiap?: () => void) => { while (s.usai === null && !s.laga!.X.hasil && s.hari < 160) { s.langkah(.05); tiap?.(); s.kej.length = 0; } return s.laga!.X.hasil!; };
+/** beri kesempatan pekerja uji melapor di antara pertempuran yang panjang */
+const jeda = () => new Promise(r => setTimeout(r));
 /** tanggal November garis terakhir lepas; 31 = 1 Desember */
 const lepas = (s: Sim) => { const h = s.laga!.X.jatuh.Wonokromo ?? s.hari; return (s.mulai.getTime() + h * s.msHari - Date.UTC(1945, 10, 1)) / 864e5 + 1; };
 afterAll(() => { pasangTeater('eropa'); });
@@ -52,10 +54,10 @@ describe('siang, malam, dan tonjolan garis', () => {
 });
 
 describe('jalannya pertempuran', () => {
-  it('jenderal lawan jenderal: Wonokromo lepas di sekitar 28 November, dan kontak pertama segera', () => { const w = [1, 2, 3, 4, 5, 6].map(b => { const s = buat('sby45', b); let k = -1; tuntas(s, () => { if (k < 0 && s.U.some(u => u.tempur > .1)) k = s.hari; }); expect(k).toBeLessThan(1); return lepas(s); }); expect(w.filter(q => q >= 25 && q < 33).length).toBeGreaterThanOrEqual(4); });
-  it('memimpin dengan mundur garis demi garis mengalahkan diam, dalam hari dan satuan yang selamat', () => {
-    let a = 0, b = 0, sa = 0, sb = 0; for (const k of [1, 2, 3, 4]) { const d = buat('sby45', k, true); sa += tuntas(d).satuanSelamat / 4; a += lepas(d) / 4; const r = buat('sby45', k, true); let t = 0; sb += tuntas(r, () => { if ((t -= .05) <= 0) { t = 1; r.laga!.pikirTahan(ID); } }).satuanSelamat / 4; b += lepas(r) / 4; }
-    expect(b - a).toBeGreaterThan(1); expect(sb).toBeGreaterThan(sa + 5);
+  it('jenderal lawan jenderal: Wonokromo lepas di sekitar 28 November, dan kontak pertama segera', async () => { const w: number[] = []; for (const b of [1, 2, 3, 4, 5, 6]) { await jeda(); const s = buat('sby45', b); let k = -1; tuntas(s, () => { if (k < 0 && s.U.some(u => u.tempur > .1)) k = s.hari; }); expect(k).toBeLessThan(1); w.push(lepas(s)); } expect(w.filter(q => q >= 25 && q < 33).length).toBeGreaterThanOrEqual(4); });
+  it('memimpin dengan mundur garis demi garis mengalahkan diam, dalam hari dan satuan yang selamat', async () => {
+    let a = 0, b = 0, sa = 0, sb = 0; for (const k of [1, 2, 3, 4]) { await jeda(); const d = buat('sby45', k, true); sa += tuntas(d).satuanSelamat / 4; a += lepas(d) / 4; await jeda(); const r = buat('sby45', k, true); let t = 0; sb += tuntas(r, () => { if ((t -= .05) <= 0) { t = 1; r.laga!.pikirTahan(ID); } }).satuanSelamat / 4; b += lepas(r) / 4; }
+    expect(b - a).toBeGreaterThan(2); expect(sb).toBeGreaterThan(sa + 5);
   });
   it('mulai dari 15 November: viaduk sudah lepas dan tidak dihitung lagi, bala bantuan yang lewat tidak datang dua kali', () => { const s = buat('sby45b', 2); expect(s.laga!.X.jatuh.Viaduk).toBe(0); const h = tuntas(s); expect(s.U.filter(u => u.nama === 'Hizbullah Jombang').length + s.laga!.X.selamat.filter(u => u.nama === 'Hizbullah Jombang').length).toBeLessThanOrEqual(1); expect(h.garis.find(g => g.nama === 'Viaduk')!.selisih).toBe(0); expect(lepas(s)).toBeGreaterThan(22); });
   it('siang dan malam ikut tersimpan lewat jamnya, dan muat simpanan meneruskan perang yang sama', () => { const s = buat('sby45', 3, true); while (s.hari < 11) s.langkah(.05); s.laga!.X.surut = { 7: 1, 9: 99 }; const b = bungkus(s), r = pulihkan(D, 'sby45', b.json, b.medan); r.pikirNPC = pikirNPC; expect(r.laga!.X.sudah).toEqual(s.laga!.X.sudah); for (let i = 0; i < 40; i++) { s.langkah(.05); r.langkah(.05); } expect(r.laga!.gelap).toBe(s.laga!.gelap); expect(r.laga!.X.surut).toHaveProperty('9'); expect(r.laga!.X.surut).not.toHaveProperty('7'); expect(r.U.length).toBe(s.U.length); });

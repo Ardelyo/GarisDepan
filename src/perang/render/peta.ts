@@ -10,7 +10,7 @@ import type { Kamera } from './kamera';
 import { buka, gambar, program, tekstur, Uni } from './gl';
 
 export type Tema = 0 | 1 | 2;
-export interface Suasana { tema: Tema; dingin: number; rencana: number; pilih: number; tebal: number; t: number; dalam: number }
+export interface Suasana { tema: Tema; dingin: number; rencana: number; pilih: number; tebal: number; t: number; dalam: number; /** 0..1 malam di peta kota */ malam?: number }
 
 /** Riak garis depan dalam km. Bersama kisi 18 dan 36 km, determinan pembengkokannya tetap positif di seluruh peta: tanpa itu akan muncul pulau dan lubang palsu. */
 const A_SEDANG = 3, A_LEBAR = 6, glsl = (n: number) => n.toFixed(2), RIAK = glsl(A_SEDANG + A_LEBAR), LENGKUNG = glsl(8);
@@ -26,7 +26,7 @@ float ns(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h2
 vec4 bs(float t){ float a=1.-t; return vec4(a*a*a, 3.*t*t*t-6.*t*t+4., 3.*a*a*a-6.*a*a+4., t*t*t)/6.; }
 vec4 dbs(float t){ float a=1.-t; return vec4(-a*a, 3.*t*t-4.*t, -(3.*a*a-4.*a), t*t)*.5; }
 #ifdef KOTA
-uniform sampler2D tKota; // r bangunan, g air tambak, b sawah
+uniform sampler2D tKota; uniform float uMalam; // r bangunan, g air tambak, b sawah
 const float JK=10.2; // jangkauan jarak di jalur.webp kota, satuan
 float jSungai(vec2 p){ vec2 q=textureLod(tJalur,p/uKm,0.).xy; return min(9.6,(1.-max(q.x,q.y*.985))*JK*1.15); } // garis depan kota menempel ke kali dan jalan besar
 #else
@@ -108,7 +108,7 @@ void main(){
     float bg=smoothstep(.10,.55,kt.r), rapat=smoothstep(.42,.86,kt.r), kp=smoothstep(.05,.2,hutan)*(1.-bg), air=smoothstep(.30,.70,kt.g), sw=smoothstep(.25,.75,kt.b)*(1.-air); vec3 w=W.rgb; float ls=dot(w,vec3(.3,.55,.15));
     float at=smoothstep(1.02,.60,rl)*max(bg,kp*.9), jln=smoothstep(1.27,1.52,rl)*darat, raya=smoothstep(1.62,1.80,rl)*darat; wj=raya; float ra=clamp(rl,.3,1.3); float jauh=1.-smoothstep(.55,1.3,zu), rek=smoothstep(.93,.55,rl)*(1.-max(bg,kp))*(1.-air);
     if(uTema==0){
-      vec3 tn=mix(w,vec3(ls),.10)*(.93+.10*dt1); col=tn*mix(1.,ra,.30+.42*rek); col=mix(col,tn*1.05+vec3(.012,.016,.012),kp*.7); vec3 bl=mix(w,vec3(ls)*vec3(1.16,1.04,.92),.46)*1.08+vec3(.046,.042,.034); bl=mix(bl,bl*1.18+vec3(.018,.016,.012),rapat);
+      vec3 tn=mix(w,vec3(ls),mix(.36,.10,max(bg,kp)))*(.93+.10*dt1); col=tn*mix(1.,ra,.30+.42*rek); col=mix(col,tn*1.05+vec3(.012,.016,.012),kp*.7); vec3 bl=mix(w,vec3(ls)*vec3(1.16,1.04,.92),.46)*1.08+vec3(.046,.042,.034); bl=mix(bl,bl*1.18+vec3(.018,.016,.012),rapat);
       col=mix(col,tn*.80,max(bg,kp*.35)*.85*(1.-jauh*.5)); col=mix(col,bl*(1.22-.40*ra),mix(at,max(bg,kp*.45)*.75,jauh*.55)); col=mix(col,mix(w*.55,vec3(.165,.315,.345),.82)*(.84+.24*ra),air*.94); col=mix(col,mix(w,vec3(ls)*vec3(.86,1.10,1.06),.42)*(.30+.72*ra),sw*.85);
       col=mix(col,tn*1.22+vec3(.05,.047,.04),jln*(1.-air)*.62); col=mix(col,vec3(.60,.565,.49)*(.72+ls*.9),raya*.74);
     } else if(uTema==1){
@@ -116,7 +116,7 @@ void main(){
       col=mix(col,mix(tn,bl,.35),max(bg,kp*.3)*.8); col=mix(col,bl*(1.16-.30*ra),mix(at,max(bg,kp*.35)*.62,jauh*.5)); col=mix(col,mix(vec3(.735,.825,.885),w,.09)*(.82+.18*ra),air*.92); col=mix(col,mix(kr,w,.50)*vec3(.965,1.,.985)*(.50+.50*ra)*1.05,sw*.8);
       col=mix(col,mix(vec3(.985,.975,.945),w,.16),jln*(1.-air)*.88); col=mix(col,vec3(1.,.99,.965),raya*.9);
     } else {
-      vec3 tanah=vec3(.40,.39,.345)*(.80+.40*dt1), genteng=mix(vec3(.62,.60,.57),vec3(.60,.47,.40),smoothstep(.42,.72,ra)); vec3 q=tanah*mix(1.,ra,.55); q=mix(q,vec3(.245,.285,.225)*(.70+.40*ra),kp*.85); q=mix(q,vec3(.285,.275,.262),bg*.85); q=mix(q,genteng*(1.22-.50*ra),at*mix(.92,.66,kp)); q=mix(q,mix(vec3(.13,.17,.18),vec3(.30,.36,.38),smoothstep(.45,.9,ns(km*.045+7.)))*(.7+.4*ra),air*.95); q=mix(q,mix(vec3(.36,.40,.33),vec3(.50,.50,.42),ns(km*.07))*(.35+.65*ra),sw*.85); q=mix(q,vec3(.60,.585,.55),jln*(1.-air)*.7); q=mix(q,vec3(.74,.72,.68),raya*.8);
+      vec3 tanah=vec3(.40,.39,.345)*(.80+.40*dt1), genteng=mix(vec3(.62,.58,.54),vec3(.63,.46,.37),smoothstep(.42,.72,ra)); vec3 q=tanah*mix(1.,ra,.55); q=mix(q,mix(vec3(.265,.270,.215),vec3(.345,.272,.225),jauh*.8)*(.70+.40*ra),kp*.85); q=mix(q,vec3(.285,.275,.262),bg*.85); q=mix(q,genteng*(1.22-.50*ra),at*mix(.92,.72,kp)); q=mix(q,mix(vec3(.105,.205,.225),vec3(.24,.36,.38),smoothstep(.45,.9,ns(km*.045+7.)))*(.7+.4*ra),air*.95); q=mix(q,mix(vec3(.36,.40,.33),vec3(.50,.50,.42),ns(km*.07))*(.35+.65*ra),sw*.85); q=mix(q,vec3(.60,.585,.55),jln*(1.-air)*.7); q=mix(q,vec3(.74,.72,.68),raya*.8);
       float l=dot(q,vec3(.33)); col=mix(q,l*mix(vec3(.66),w*1.5,.70)+w*.06,.46)*1.02;
     }
   }
@@ -147,6 +147,10 @@ void main(){
   // garis pantai
   float pt=smoothstep(1.7*uDpr,0.,abs(sd)*uZ); vec3 hsl=mix(laut,col,darat);
   if(uTema==1) hsl=mix(hsl,vec3(.40,.43,.39),pt*.65); else if(uTema==2) hsl=mix(hsl,vec3(.78,.80,.83),pt*.42); else { hsl=mix(hsl,hsl*.72,pt*.5); hsl+=(1.-darat)*vec3(.05,.085,.09)*smoothstep(-16.,0.,sd)*.7; }
+#ifdef KOTA
+  if(uTema==2) hsl=mix(hsl,vec3(.082,.180,.205)*(.9+.2*ns(km*.03+uT*.02)),(1.-darat)*.8);
+  if(uMalam>0.) hsl=mix(hsl,uTema==1?hsl*vec3(.700,.765,.880)+vec3(.0,.006,.02):uTema==0?hsl*vec3(.68,.68,.82)+vec3(0.,.004,.018):hsl*vec3(.74,.66,.76)+vec3(0.,.003,.012),uMalam); // garis depan dan pasukan digambar sesudahnya, tetap terang
+#endif
   // ---- garis depan
   if(H>0.){
     float hot=clamp(panas*1.6,0.,1.); float lb=uTebal*(uTema==1?.62:1.)*(1.+hot*(uTema==1?.75:.22)); float tepi=max(smoothstep(-1.2,.6,sd*uZ),.7*smoothstep(-6.5,-.5,sd)*smoothstep(.8,.45,basah))*smoothstep(1.,.88,basah); // menyambung samar di atas danau dan selat sempit, tetapi tidak menyeberangi laut atau memotong pulau di tengahnya
@@ -336,7 +340,7 @@ export class PetaGL {
   gambar(K: Kamera, s: Suasana, skala: number) {
     if (!this.siap || this.hilang) return; const gl = this.gl, u = this.u, w = Math.max(1, Math.round(K.W * skala)), h = Math.max(1, Math.round(K.H * skala)); if (this.cv.width !== w || this.cv.height !== h) { this.cv.width = w; this.cv.height = h; }
     gl.viewport(0, 0, w, h); gl.useProgram(this.p); [...this.tx, this.tMedan, this.tWarna, this.tPerang, this.tRiak, this.tCuaca, ...(this.tKota ? [this.tKota] : [])].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); u.i(SAMPEL[i], i); });
-    u.f('uRes', w, h); u.f('uCam', K.x, K.y); u.f('uKm', this.D.km[0], this.D.km[1]); gl.uniform2i(this.u.l('G'), this.D.gw, this.D.gh); u.f('uZ', K.z * w / K.W); u.f('uDpr', skala); u.f('uTebal', s.tebal * skala); u.f('uT', s.t % 1000); u.f('uTgl', this.hari * 4 % 254); u.f('uDingin', s.dingin); u.f('uPx', this.D.km[0] / 4096); u.f('uCuaca', this.cuaca?.C ? 1 : 0); u.f('uKilau', ...(KILAU[T.iklim] ?? [this.D.km[0] * .82, this.D.km[1] * .06])); u.f('uRencana', s.rencana); u.f('uCA', s.tema === 1 ? 0 : 3.4 * skala); u.i('uTema', s.tema); u.i('uPilih', s.pilih);
+    u.f('uRes', w, h); u.f('uCam', K.x, K.y); u.f('uKm', this.D.km[0], this.D.km[1]); gl.uniform2i(this.u.l('G'), this.D.gw, this.D.gh); u.f('uZ', K.z * w / K.W); u.f('uDpr', skala); u.f('uTebal', s.tebal * skala); u.f('uT', s.t % 1000); u.f('uTgl', this.hari * 4 % 254); u.f('uDingin', s.dingin); u.f('uMalam', s.malam ?? 0); u.f('uPx', this.D.km[0] / 4096); u.f('uCuaca', this.cuaca?.C ? 1 : 0); u.f('uKilau', ...(KILAU[T.iklim] ?? [this.D.km[0] * .82, this.D.km[1] * .06])); u.f('uRencana', s.rencana); u.f('uCA', s.tema === 1 ? 0 : 3.4 * skala); u.i('uTema', s.tema); u.i('uPilih', s.pilih);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 }
