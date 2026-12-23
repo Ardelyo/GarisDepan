@@ -27,6 +27,14 @@ const terlihat = (s: Sim, K: Kamera, L: Lapis) => s.U.filter(u => { const [x, y]
 const jauh = (L: Lapis, u: Korps) => { const p = L.satuan.rincian(u)!.p, [x, y] = L.posisi(u); let m = 0; for (let i = 0; i < p.length; i += 3) m = Math.max(m, Math.hypot(p[i] - x, p[i + 1] - y)); return m; };
 
 describe('divisi di layar', () => {
+  it('pada kecepatan 4x barisan yang terlihat tidak pernah berkedip atau tertinggal dari korpsnya', () => {
+    const { s, K, L, bingkai } = siap(1.5); bingkai(30); const dulu = new Map<number, number>(); let kedip = 0, terjauh = 0, jalan = 0;
+    for (let i = 0; i < 240; i++) {
+      bingkai(1, .1); const ada = new Set<number>();
+      for (const u of terlihat(s, K, L)) { const r = L.satuan.rincian(u)!; ada.add(u.id); if (r.muncul < (dulu.get(u.id) ?? 0) - .001) kedip++; if (r.kolom > .9 && r.muncul >= 1) { jalan++; terjauh = Math.max(terjauh, jauh(L, u)); } dulu.set(u.id, r.muncul); } for (const k of dulu.keys()) if (!ada.has(k)) dulu.delete(k);
+    }
+    expect(jalan).toBeGreaterThan(100); expect(kedip).toBe(0); expect(terjauh).toBeLessThan(75);
+  });
   it('sesudah 20 hari dilihat dari jauh, divisi sudah berada di dekat korpsnya pada bingkai pertama saat diperbesar', () => {
     const { s, K, L, bingkai } = siap(1.6); bingkai(30); expect(terlihat(s, K, L).length).toBeGreaterThan(20); K.z = .8; bingkai(400, .05); K.z = 1.6; bingkai(1);
     const uu = terlihat(s, K, L); expect(uu.length).toBeGreaterThan(20); for (const u of uu) expect(jauh(L, u), u.nama).toBeLessThan(46);
