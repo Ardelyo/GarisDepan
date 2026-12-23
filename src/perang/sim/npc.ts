@@ -1,0 +1,120 @@
+/**
+ * Jenderal NPC. Berpikir per sektor garis depan: di mana kami unggul, apa yang layak direbut, mana yang bisa dijepit.
+ * Memakai perintah yang sama persis dengan pemain; tidak punya sumber daya tersembunyi.
+ */
+import { NEGARA, idN } from './negara';
+import type { Korps, Negara, Sim } from './sim';
+import { halus } from './garis';
+
+interface Sektor { x: number; y: number; /** arah ke musuh */ nx: number; ny: number; kami: number; mereka: number; panjang: number; musuh: number; tahan: number; milikKami: boolean }
+
+/** potong garis depan jadi sektor ~170 km dilihat dari negara n */
+export function sektor(s: Sim, n: number): Sektor[] {
+  const out: Sektor[] = [];
+  for (const r of s.rantai) {
+    if (r.n < 4) continue; const h = halus(r.p, r.n, 6, 2);
+    for (let i = 0; i < r.n - 1; i += 17) {
+      const e = Math.min(r.n - 1, i + 17); if (e - i < 4) break; const m = (i + e) >> 1; const A = r.a[Math.min(m, r.n - 2)], B = r.b[Math.min(m, r.n - 2)];
+      const kiri = s.kawan(n, A); if (!kiri && !s.kawan(n, B)) continue; const lawan = kiri ? B : A;
+      const x = h[m * 2], y = h[m * 2 + 1]; let tx = h[e * 2] - h[i * 2], ty = h[e * 2 + 1] - h[i * 2 + 1]; const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+      // sisi A ada di kanan arah jalan (y ke bawah), jadi musuh A di kiri: (ty,-tx)
+      const nx = kiri ? ty : -ty, ny = kiri ? -tx : tx; let kami = 0, mereka = 0;
+      for (const u of s.U) { const d = (u.x - x) ** 2 + (u.y - y) ** 2; if (d > 190 * 190) continue; if (s.kawan(n, u.nat)) kami += s.daya(u); else if (s.musuh(n, u.nat)) mereka += s.daya(u) * (1 + .4 * u.parit); }
+      let tahan = 0; for (let q = i; q < e; q++) tahan += s.D.tahan[kiri ? r.sb[q] : r.sa[q]]; tahan /= e - i;
+      out.push({ x, y, nx, ny, kami, mereka, panjang: (e - i) * 10, musuh: lawan, tahan, milikKami: (kiri ? A : B) === n });
+    }
+  }
+  return out;
+}
+
+export function pikirNPC(s: Sim, n: Negara) {
+  const id = n.id;
+  if (!n.ikut) { diplomasi(s, n); return; }
+  // produksi: campuran sesuai sifat, cadangan dulu bila garis tipis
+  const punya = s.U.filter(u => u.nat === id); const arm = punya.filter(u => u.tipe === 'arm').length;
+  if (n.antre.length < s.slot(n) + 1) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
+  if (!punya.length) return;
+  const S = sektor(s, id); if (!S.length) { invasi(s, n, punya); return; }
+  const ops = s.O.filter(o => o.nat === id && o.jenis === 'serang');
+  // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
+  for (const o of ops) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean); if (uu.length && uu.reduce((a, u) => a + u.sup, 0) / uu.length < .3) s.batalkan(o.id); }
+  const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55);
+  const batas = Math.max(1, Math.min(id === 1 || id === 2 ? 5 : 2, Math.round(punya.length / 11))) + (s.sulit > 1.2 ? 1 : 0);
+  if (ops.length < batas && siap.length > 2) {
+    const agresif = id === idN('DE') ? 1.25 : id === idN('SU') ? (s.hari > 150 ? 1.15 : .62) : ['UK', 'FI', 'IT', 'RO'].includes(NEGARA[id].kode) ? .95 : .8;
+    const musim = s.musim() > .5 && id === 1 ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;
+    for (const k of S) {
+      if (ops.some(o => Math.hypot(o.ux - k.x, o.uy - k.y) < 230)) continue;
+      const bisa = siap.filter(u => Math.hypot(u.x - k.x, u.y - k.y) < 330).sort((a, b) => s.daya(b) - s.daya(a)).slice(0, 9).reduce((a, u) => a + s.daya(u), 0);
+      const rasio = (bisa * .9 + .2) / ((k.mereka * .62 + .2) * Math.sqrt(k.tahan)); if (rasio * agresif * musim < 1.0) continue;
+      const t = tujuan(s, id, k); if (!t) continue;
+      const v = Math.min(3, rasio) * t.nilai * s.R.r(.7, 1.3); if (!best || v > best.v) best = { k, v, p: t.p, kuat: bisa };
+    }
+    if (best) {
+      const k = best.k; const perlu = Math.max(2, Math.min(9, Math.ceil(k.mereka * .62 * Math.sqrt(k.tahan) * 1.9 / .95)));
+      const pil = siap.filter(u => Math.hypot(u.x - k.x, u.y - k.y) < 380).sort((a, b) => Math.hypot(a.x - k.x, a.y - k.y) - (a.tipe === 'arm' ? 190 : 0) - Math.hypot(b.x - k.x, b.y - k.y) + (b.tipe === 'arm' ? 190 : 0)).slice(0, perlu);
+      const o = s.serang(id, best.p, pil.map(u => u.id));
+      if (o && n.industri > 40 && n.udara < s.hari && s.R.f() < .55) s.udara(id, k.x + k.nx * 45, k.y + k.ny * 45);
+      // jepitan: sektor lain ~250-480 km jauhnya menuju kota yang sama
+      if (o && ops.length + 1 < batas && siap.length > pil.length + 3) {
+        const e = best.p[best.p.length - 1]; const l = S.filter(q => { const d = Math.hypot(q.x - k.x, q.y - k.y); return d > 220 && d < 520 && q.nx * k.nx + q.ny * k.ny < .92; }).sort((a, b) => a.mereka / (a.kami + .1) - b.mereka / (b.kami + .1))[0];
+        if (l && l.kami > l.mereka * .75) { const sisa = siap.filter(u => !u.op && Math.hypot(u.x - l.x, u.y - l.y) < 340).slice(0, perlu); if (sisa.length > 1) s.serang(id, lengkung([l.x - l.nx * 30, l.y - l.ny * 30], [l.nx, l.ny], [e[0] - k.nx * 20, e[1] - k.ny * 20]), sisa.map(u => u.id)); }
+      }
+    }
+  }
+  // kantong: garis sendiri yang hampir terputus ditarik keluar
+  for (const u of punya) if (s.apakahTerkepung(u) && !u.op && u.org > .3 && s.R.f() < .4) { const t = s.terdekat(id, u.x, u.y, 260).find(q => !s.apakahTerkepung(q)); if (t) { const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 40) s.serang(id, [[u.x, u.y], [t.x, t.y]], s.terdekat(id, u.x, u.y, 110).filter(q => s.apakahTerkepung(q) && !q.op).map(q => q.id)); break; } }
+  if (s.R.f() < .12) invasi(s, n, punya); if (s.R.f() < .25) diplomasi(s, n);
+}
+
+/** jalur melengkung alami dari sektor menuju kota bernilai di belakang garis musuh */
+function tujuan(s: Sim, id: number, k: Sektor): { p: [number, number][]; nilai: number } | null {
+  let b: [number, number] | null = null, bv = 0;
+  for (const c of s.D.kota) {
+    const o = s.M.milik[c.s]; if (!s.musuh(id, o)) continue; const dx = c.x - k.x, dy = c.y - k.y, d = Math.hypot(dx, dy); if (d < 30 || d > 460) continue;
+    const cs = (dx * k.nx + dy * k.ny) / d; if (cs < .35) continue; const v = (Math.sqrt(c.p) * (s.N[o].ibu >= 0 && s.D.kota[s.N[o].ibu] === c ? 2.4 : 1) + 12) * cs / (1 + d / 260); if (v > bv) { bv = v; b = [c.x, c.y]; }
+  }
+  if (!b) { for (const d of [240, 150, 90]) { const x = k.x + k.nx * d, y = k.y + k.ny * d; if (s.D.walk[s.sel(x, y)] && s.musuh(id, s.milikDi(x, y))) { b = [x, y]; bv = 9; break; } } }
+  if (!b) return null; const p = lengkung([k.x - k.nx * 30, k.y - k.ny * 30], [k.nx, k.ny], b);
+  // tolak jalur yang menyeberang laut
+  for (let i = 1; i < p.length; i++) for (let q = 0; q < 1; q += .25) { const c = s.sel(p[i - 1][0] + (p[i][0] - p[i - 1][0]) * q, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * q); if (!s.D.walk[c] && s.D.jenis[c] === 0) return null; } return { p, nilai: bv };
+}
+export function lengkung(a: [number, number], arah: [number, number], b: [number, number]): [number, number][] {
+  const d = Math.hypot(b[0] - a[0], b[1] - a[1]), c: [number, number] = [a[0] + arah[0] * d * .45, a[1] + arah[1] * d * .45], n = Math.max(3, Math.round(d / 28)), o: [number, number][] = [];
+  for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t; o.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+  return o;
+}
+
+const SELERA: Record<string, [string, number][]> = {
+  DE: [['DK', 40], ['NO', 60], ['NL', 95], ['BE', 95], ['YU', 170], ['GR', 200], ['SU', 330]], SU: [['EE', 50], ['LV', 60], ['LT', 70], ['FI', 80], ['RO', 210]],
+  IT: [['GR', 150], ['YU', 170], ['FR', 120]], UK: [], FR: [], HU: [['YU', 190]], BG: [['GR', 210]], RO: [], TR: [],
+};
+function diplomasi(s: Sim, n: Negara) {
+  if (s.sk.tahun !== 1939 || s.R.f() > .3) return; const l = SELERA[NEGARA[n.id].kode]; if (!l) return;
+  for (const [k, h] of l) {
+    const t = idN(k); if (s.hari < h || !s.N[t].hidup || s.musuh(n.id, t) || s.kawan(n.id, t)) continue;
+    const kami = kuat(s, n.id), beban = s.N.filter(q => q.hidup && s.musuh(n.id, q.id)).reduce((a, q) => a + kuat(s, q.id), 0); if (kami < (beban * .45 + kuat(s, t)) * 1.02) continue;
+    s.nyatakan(n.id, t); return;
+  }
+}
+const kuat = (s: Sim, n: number) => s.U.reduce((a, u) => a + (u.nat === n ? s.daya(u) : 0), 0);
+
+/** pendaratan: cari pantai musuh yang kosong */
+function invasi(s: Sim, n: Negara, punya: Korps[]) {
+  const id = n.id; if (!['UK', 'IT', 'DE', 'FR'].includes(NEGARA[id].kode) || s.O.some(o => o.nat === id && o.jenis === 'darat') || s.hari < 70 || s.armada(id) < s.armadaMusuh(id) * .8) return;
+  const siap = punya.filter(u => !u.op && !u.jalur && u.org > .8 && u.tempur < .05 && u.men > u.men0 * .8 && u.keadaan === 'garis'); if (siap.length < 4) return;
+  const p = s.D.kota.filter(k => s.M.milik[k.s] === id && laut(s, k.s) >= 0), t = s.D.kota.filter(k => s.musuh(id, s.M.milik[k.s]) && laut(s, k.s) >= 0);
+  let b: { a: [number, number]; e: [number, number]; m: [number, number]; v: number } | null = null;
+  for (let q = 0; q < 24 && p.length && t.length; q++) {
+    const a = s.R.pilih(p), e = s.R.pilih(t), d = Math.hypot(a.x - e.x, a.y - e.y); if (d < 60 || d > 900) continue; const uu = siap.filter(u => Math.hypot(u.x - a.x, u.y - a.y) < 420).length; if (uu < 4) continue;
+    let j = 0; for (const u of s.U) if (s.musuh(id, u.nat) && Math.hypot(u.x - e.x, u.y - e.y) < 160) j += s.daya(u); if (j > 1.3) continue;
+    const la = laut(s, a.s), le = laut(s, e.s); const v = Math.sqrt(e.p) / (1 + j * 2) / (1 + d / 700); if (!b || v > b.v) b = { a: [a.x, a.y], e: [e.x, e.y], m: [la, le], v };
+  }
+  if (!b) return; const g = s.D.gw, P = (i: number): [number, number] => [(i % g + .5) * 10, (((i / g) | 0) + .5) * 10];
+  const r = jalurLaut(s, b.a, P(b.m[0]), P(b.m[1]), b.e); if (!r) return;
+  s.serang(id, r, siap.sort((x, y) => Math.hypot(x.x - b!.a[0], x.y - b!.a[1]) - Math.hypot(y.x - b!.a[0], y.y - b!.a[1])).slice(0, 5).map(u => u.id));
+}
+function laut(s: Sim, c: number) { const g = s.D.gw; let b = -1, bd = 99; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const j = c + y * g + x; if (s.D.jenis[j] === 0 && x * x + y * y < bd) { bd = x * x + y * y; b = j; } } return b; }
+export function jalurLaut(s: Sim, a: [number, number], l1: [number, number], l2: [number, number], e: [number, number]): [number, number][] | null {
+  const r = s.K.cari(l1[0], l1[1], l2[0], l2[1], () => false, true); if (!r) return null; return [a, l1, ...r.p, e];
+}

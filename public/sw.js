@@ -1,7 +1,7 @@
 /* Garis Depan service worker: installable + works offline after the first visit.
    - pages: network first, cached copy when offline (so a new deploy shows up immediately)
    - hashed build files and everything else same-origin: cache first, refreshed in the background */
-const VERSION = 'gd-v1';
+const VERSION = 'gd-v2';
 
 self.addEventListener('install', () => self.skipWaiting());
 

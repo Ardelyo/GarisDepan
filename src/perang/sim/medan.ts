@@ -1,0 +1,122 @@
+/**
+ * Medan kendali kontinu.
+ *
+ * Tiap sel menyimpan pemilik + keutuhan (0..1). Serangan menggerus keutuhan sel di tepi; saat habis,
+ * sel berpindah ke penyerang dengan keutuhan mendekati 0 lalu tumbuh. Kontur yang digambar GPU adalah
+ * titik imbang keutuhan itu, sehingga garis bergeser sub-piksel, bukan melompat.
+ *
+ * Aturan anti-bolong: sel hanya bisa berpindah bila bertetangga dengan sel milik penyerang yang sudah mapan.
+ */
+import type { Dunia } from './dunia';
+
+export const ORTO = 1, DIAG = .7;
+
+export class Medan {
+  milik: Uint8Array; utuh: Float32Array;
+  /** negara asal, dipakai untuk pembebasan sekutu dan nilai wilayah */
+  inti: Uint8Array;
+  /** hari terakhir berpindah tangan (-999 = belum pernah) */
+  direbut: Float32Array;
+  /** gerak lokal 0..1 untuk cahaya garis */
+  panas: Float32Array;
+  /** km/hari penyerang atas sel ini, dan siapa penyerangnya */
+  laju: Float32Array; penyerang: Uint8Array;
+  /** daftar sel front: milik X dan bertetangga dengan musuh X */
+  front: Int32Array; nFront = 0; diFront: Int32Array;
+  /** jumlah sel per negara */
+  luas = new Int32Array(64);
+  /** baris yang berubah sejak unggah terakhir ke GPU */
+  yMin = 0; yMax: number;
+  readonly d8: number[];
+  /** dipanggil tiap sel berpindah */
+  padaRebut: (sel: number, dari: number, ke: number) => void = () => undefined;
+  private pulih = new Set<number>();
+
+  constructor(public D: Dunia, tahun: number, public perang: Uint8Array) {
+    const n = D.n, a = D.awal[tahun];
+    this.milik = a.milik.slice(); this.inti = a.milik.slice();
+    // 1941: tanah pendudukan tetap berinti negara asalnya, kecuali Vichy yang mewarisi Prancis
+    if (tahun === 1941) { const o = D.awal[1939].milik, fr = D.kode.indexOf('FR'), vi = D.kode.indexOf('VI'); for (let i = 0; i < n; i++) this.inti[i] = a.milik[i] === vi ? vi : o[i] === fr && a.milik[i] !== vi ? fr : o[i]; }
+    this.utuh = new Float32Array(n); for (let i = 0; i < n; i++) this.utuh[i] = a.utuh[i] / 255;
+    this.direbut = new Float32Array(n).fill(-999); this.panas = new Float32Array(n);
+    this.laju = new Float32Array(n); this.penyerang = new Uint8Array(n);
+    this.front = new Int32Array(n); this.diFront = new Int32Array(n).fill(-1);
+    this.yMax = D.gh - 1; const g = D.gw;
+    this.d8 = [1, -1, g, -g, g + 1, g - 1, -g + 1, -g - 1];
+    this.hitungUlang();
+  }
+  hitungUlang() {
+    this.luas.fill(0); this.nFront = 0; this.diFront.fill(-1);
+    const { D, milik } = this;
+    for (let i = 0; i < D.n; i++) if (D.walk[i]) this.luas[milik[i]]++;
+    for (let i = 0; i < D.n; i++) if (D.walk[i] && this.apakahFront(i)) this.tambah(i);
+  }
+  musuh(a: number, b: number) { return this.perang[a * 64 + b] === 1; }
+  private apakahFront(i: number) {
+    const m = this.milik[i], w = this.D.walk;
+    for (const d of this.d8) { const j = i + d; if (w[j] && this.perang[m * 64 + this.milik[j]]) return true; }
+    return false;
+  }
+  private tambah(i: number) { if (this.diFront[i] < 0) { this.diFront[i] = this.nFront; this.front[this.nFront++] = i; } }
+  private buang(i: number) {
+    const k = this.diFront[i]; if (k < 0) return;
+    const l = this.front[--this.nFront]; this.front[k] = l; this.diFront[l] = k; this.diFront[i] = -1;
+    this.laju[i] = 0; if (this.utuh[i] < 1) this.pulih.add(i);
+  }
+  private segarkan(i: number) {
+    if (!this.D.walk[i]) return;
+    if (this.apakahFront(i)) { this.tambah(i); this.pulih.delete(i); } else this.buang(i);
+  }
+  tandaiY(y: number) { if (y < this.yMin) this.yMin = y; if (y > this.yMax) this.yMax = y; }
+
+  /** Bobot tetangga mapan milik koalisi penyerang: 1 orto + 2 diagonal = 2.4 pada garis lurus. */
+  bobot(i: number, a: number) {
+    let w = 0; const { milik, utuh, perang } = this, own = milik[i], W = this.D.walk;
+    for (let k = 0; k < 8; k++) {
+      const j = i + this.d8[k]; if (!W[j]) continue; const m = milik[j];
+      if (m === own || !perang[m * 64 + own]) continue;
+      if (m !== a && perang[m * 64 + a]) continue;
+      if (utuh[j] > .3) w += k < 4 ? ORTO : DIAG;
+    }
+    return w;
+  }
+
+  pindah(i: number, ke: number, hari: number, utuhAwal = .02) {
+    const dari = this.milik[i]; if (dari === ke) return;
+    this.luas[dari]--; this.luas[ke]++; this.milik[i] = ke; this.utuh[i] = utuhAwal; this.direbut[i] = hari; this.laju[i] = 0;
+    this.segarkan(i); for (const d of this.d8) this.segarkan(i + d);
+    if (this.diFront[i] < 0) this.pulih.add(i);
+    this.tandaiY((i / this.D.gw) | 0);
+    this.padaRebut(i, dari, ke);
+  }
+
+  /** Majukan medan sebesar dt hari. */
+  langkah(dt: number, hari: number, penerima: (sel: number, a: number) => number) {
+    const { D, front, laju, utuh, penyerang, panas } = this, gw = D.gw;
+    const redam = Math.exp(-dt * 2.2);
+    for (let k = this.nFront - 1; k >= 0; k--) {
+      if (k >= this.nFront) continue;
+      const i = front[k], v = laju[i];
+      if (v > .05) {
+        const a = penyerang[i], w = this.bobot(i, a); if (w < .69) continue;
+        // kelengkungan: cekungan menutup cepat, jari tipis sulit menusuk, jadi tidak pernah ada bolong tersisa
+        const kf = Math.min(2.6, Math.max(.3, w / 2.4));
+        const dI = v * dt / D.sel * kf * (w > 4.6 ? 1.5 : 1);
+        utuh[i] -= dI; panas[i] = Math.max(panas[i] * redam, Math.min(1, v * kf / 34));
+        this.tandaiY((i / gw) | 0);
+        if (utuh[i] <= 0) {
+          this.pindah(i, penerima(i, a), hari, Math.min(.3, -utuh[i] + .02));
+          panas[i] = Math.min(1, v / 30); laju[i] = 0;
+        }
+      } else {
+        if (panas[i] > .01) { panas[i] *= redam; this.tandaiY((i / gw) | 0); } else panas[i] = 0;
+        if (utuh[i] < .985) { utuh[i] = Math.min(1, utuh[i] + dt * (hari - this.direbut[i] < 4 ? 1.7 : .05)); this.tandaiY((i / gw) | 0); }
+      }
+    }
+    // sel yang sudah jauh dari front memulihkan diri
+    if (this.pulih.size) for (const i of this.pulih) {
+      utuh[i] = Math.min(1, utuh[i] + dt * 1.6); panas[i] *= redam; this.tandaiY((i / gw) | 0);
+      if (utuh[i] >= 1 && panas[i] < .01) { panas[i] = 0; this.pulih.delete(i); }
+    }
+  }
+}

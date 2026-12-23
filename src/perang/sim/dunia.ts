@@ -1,0 +1,87 @@
+/** Data dunia hasil panggang tools/peta/bake.py. Satu sel = 10 km. */
+export interface Kota { n: string; x: number; y: number; /** ribu jiwa */ p: number; c: number; /** indeks sel */ s: number }
+
+export interface Dunia {
+  gw: number; gh: number; n: number;
+  km: [number, number]; sel: number;
+  kode: string[];
+  kota: Kota[];
+  /** indeks kota + 1 per sel, 0 = tidak ada */
+  kotaDi: Uint16Array;
+  /** 0 air, 1 darat, 2 selat/danau kecil (bisa dilintasi, lambat), 3 pulau kecil (statis) */
+  jenis: Uint8Array;
+  walk: Uint8Array;
+  gunung: Uint8Array; hutan: Uint8Array; jalan: Uint8Array; rel: Uint8Array; sungai: Uint8Array; kering: Uint8Array;
+  pantai: Uint8Array;
+  /** pengali kecepatan medan 0..1.3, dipanggang sekali */
+  laju: Float32Array;
+  /** pengali pertahanan medan >= 1 */
+  tahan: Float32Array;
+  /** noise statis 0.45..1.55: membuat garis maju bergerigi seperti jari, tanpa bergetar saat diam */
+  riak: Float32Array;
+  awal: Record<number, { milik: Uint8Array; utuh: Uint8Array }>;
+  /** sel air dekat pantai menyalin pemilik sel darat terdekat supaya tepi pantai selalu terisi warna */
+  bayang: Int32Array; bayangSumber: Int32Array;
+}
+
+interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[] }
+
+function hash2(x: number, y: number) {
+  let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function noise(x: number, y: number) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
+  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+  return (hash2(xi, yi) * (1 - u) + hash2(xi + 1, yi) * u) * (1 - v) + (hash2(xi, yi + 1) * (1 - u) + hash2(xi + 1, yi + 1) * u) * v;
+}
+
+export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
+  const { gw, gh } = meta, n = gw * gh;
+  const L: Record<string, Uint8Array> = {};
+  meta.lapisan.forEach((k, i) => { L[k] = raw.slice(i * n, (i + 1) * n); });
+  const walk = new Uint8Array(n), pantai = new Uint8Array(n), laju = new Float32Array(n), tahan = new Float32Array(n), riak = new Float32Array(n);
+  for (let i = 0; i < n; i++) walk[i] = L.jenis[i] === 1 || L.jenis[i] === 2 ? 1 : 0;
+  // tepi peta tidak dipakai supaya tetangga 8 arah selalu sah
+  for (let x = 0; x < gw; x++) { walk[x] = 0; walk[(gh - 1) * gw + x] = 0; }
+  for (let y = 0; y < gh; y++) { walk[y * gw] = 0; walk[y * gw + gw - 1] = 0; }
+  const kotaDi = new Uint16Array(n);
+  meta.kota.forEach((k, i) => { if (!kotaDi[k.s]) kotaDi[k.s] = i + 1; });
+  for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+    const i = y * gw + x; if (!walk[i]) continue;
+    pantai[i] = !walk[i - 1] || !walk[i + 1] || !walk[i - gw] || !walk[i + gw] ? 1 : 0;
+    const g = L.gunung[i] / 255, h = L.hutan[i] / 255, s = L.sungai[i] / 255, j = Math.max(L.jalan[i], L.rel[i]) / 255;
+    let v = (1 - .78 * Math.min(1, g * 1.25)) * (1 - .38 * h) * (1 - .55 * Math.min(1, s * 1.3));
+    v *= 1 + .38 * j; if (L.jenis[i] === 2) v = .16; if (kotaDi[i]) v *= .42;
+    laju[i] = Math.max(.1, v);
+    tahan[i] = 1 + .95 * Math.min(1, g * 1.2) + .28 * h + .42 * Math.min(1, s * 1.3) + (kotaDi[i] ? .8 : 0) + (L.jenis[i] === 2 ? 1 : 0);
+    const a = noise(x / 5.2, y / 5.2), b = noise(x / 2.1 + 40, y / 2.1), c = noise(x / 13 + 9, y / 13 + 70);
+    riak[i] = Math.max(.35, .42 + (a * .5 + b * .28 + c * .42) * .98);
+  }
+  // bayangan pantai
+  const by: number[] = [], bs: number[] = [];
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const i = y * gw + x; if (L.jenis[i] === 1 || (L.jenis[i] === 2 && walk[i])) continue;
+    let best = 1e9, src = -1;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+      const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= gw || Y >= gh) continue;
+      const j = Y * gw + X; if (!walk[j]) continue; const d = dx * dx + dy * dy; if (d < best) { best = d; src = j; }
+    }
+    if (src >= 0 && L.jenis[i] !== 3) { by.push(i); bs.push(src); }
+  }
+  return {
+    gw, gh, n, km: meta.km, sel: meta.sel, kode: meta.negara, kota: meta.kota, kotaDi, jenis: L.jenis, walk,
+    gunung: L.gunung, hutan: L.hutan, jalan: L.jalan, rel: L.rel, sungai: L.sungai, kering: L.kering, pantai, laju, tahan, riak,
+    awal: { 1939: { milik: L.o1939, utuh: L.i1939 }, 1941: { milik: L.o1941, utuh: L.i1941 } },
+    bayang: Int32Array.from(by), bayangSumber: Int32Array.from(bs),
+  };
+}
+
+export async function muatDunia(base: string): Promise<Dunia> {
+  const [meta, buf] = await Promise.all([
+    fetch(base + 'peta/dunia.json').then(r => r.json() as Promise<Meta>),
+    fetch(base + 'peta/sel.dat').then(r => r.arrayBuffer()),
+  ]);
+  const st = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return rakitDunia(meta, new Uint8Array(await new Response(st).arrayBuffer()));
+}

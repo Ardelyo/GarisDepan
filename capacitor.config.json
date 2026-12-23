@@ -1,0 +1,7 @@
+{
+  "appId": "com.ardelyo.garisdepan",
+  "appName": "Garis Depan",
+  "webDir": "dist",
+  "backgroundColor": "#000000",
+  "android": { "backgroundColor": "#000000", "minWebViewVersion": 87 }
+}
