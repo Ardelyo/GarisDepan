@@ -1,7 +1,9 @@
 /** Identitas negara dan aturan tiap teater (peta). Indeks negara mengikuti daftar negara di peta/<teater>/dunia.json. */
 import { TEATER_ASIA } from './teater-asia';
 import { TEATER_SURABAYA } from './teater-surabaya';
+import type { DataKomando } from './komando';
 import type { AturanLaga } from './laga';
+import type { AturanPulau } from './pulau';
 import type { Skala } from './skala';
 export type Bentuk = 'belah' | 'bulat' | 'kotak';
 export type Blok = 'poros' | 'sekutu' | 'komintern' | '';
@@ -120,11 +122,13 @@ export interface Teater {
   /** tropis: tanpa musim dingin dan lumpur, tanpa aturan tampilan Asia */ iklim: 'eropa' | 'asia' | 'tropis';
   /** arti satuan mesin di teater ini; kosong = 1 km, 24 jam, korps */ skala?: Skala;
   /** pertempuran satu kota: gerbang, garis bernama, akhir tanpa menyerah */ laga?: AturanLaga;
+  /** bagian bernama yang boleh dipegang pemain, menurut kode negara; kosong = pemain selalu memegang semuanya */ komando?: Record<string, DataKomando[]>;
   /** aturan tambahan teater ini; Eropa tidak memakainya */ khusus?: Khusus;
 }
 export type LL = [lon: number, lat: number];
 /** Aturan yang hanya berlaku di teater yang memintanya. Semua bidang boleh kosong: kosong berarti aturan umum. */
 export interface Khusus {
+  /** keunggulan udara dan laut menurut tempat, pengungsian, ladang minyak, garnisun kecil (pulau.ts) */ pulau?: AturanPulau;
   /** derajat ke km peta; dipakai untuk poligon dan sungai yang ditulis dalam bujur dan lintang */ proyeksi: (lon: number, lat: number) => [number, number];
   /** pemerintahan yang pindah alih-alih menyerah: urutan ibu kota, dan semangat yang hilang tiap pindah */ ibu?: Record<string, string[]>; semangat?: number;
   /** armada menurut tanggal: [mulai, nilai][] menggantikan nilai tetap; pangkalan yang jatuh memotong nilainya */ armada?: Record<string, [string, number][]>; pangkalan?: Record<string, { kota: string; sisa: number }>;

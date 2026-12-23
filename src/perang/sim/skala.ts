@@ -15,6 +15,7 @@ export interface Skala {
   /** pengali jangkauan tempur dan jarak antarsatuan; bawaan 1 */ jangkau?: number; rapat?: number;
   /** pengali laju garis yang didesak, laju kapal, dan laju kereta; bawaan 1 = 17, 230, dan 190 satuan per hari. Kapal di atas 1 boleh melewati beberapa titik rute dalam satu langkah, dan bahaya lautnya dihitung menurut jarak, bukan lama */ maju?: number; kapal?: number; kereta?: number;
   /** pengali jarak eselon dari garis (24 sampai 74 satuan); bawaan 1. Turunkan bersama `jangkau`, kalau tidak eselon belakang tidak ikut bertempur */ belakang?: number;
+  /** sejauh ini sebuah kota masih disebut pelabuhan, sel; bawaan 3 (30 satuan) */ pantai?: number;
   /** kabar terkepung dikirim mulai sekian orang (satuan mesin, sebelum dikali `orang`); bawaan 60.000 */ kepung?: number;
 }
 const BAWAAN: Skala = { m: 1000, jam: 24, orang: 1, satuan: 'korps' };
