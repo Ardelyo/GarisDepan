@@ -149,7 +149,7 @@ void main(){
   if(uTema==1) hsl=mix(hsl,vec3(.40,.43,.39),pt*.65); else if(uTema==2) hsl=mix(hsl,vec3(.78,.80,.83),pt*.42); else { hsl=mix(hsl,hsl*.72,pt*.5); hsl+=(1.-darat)*vec3(.05,.085,.09)*smoothstep(-16.,0.,sd)*.7; }
 #ifdef KOTA
   if(uTema==2) hsl=mix(hsl,vec3(.082,.180,.205)*(.9+.2*ns(km*.03+uT*.02)),(1.-darat)*.8);
-  if(uMalam>0.) hsl=mix(hsl,uTema==1?hsl*vec3(.700,.765,.880)+vec3(.0,.006,.02):uTema==0?hsl*vec3(.50,.62,.80)+vec3(0.,.006,.018):hsl*vec3(.46,.57,.80)+vec3(0.,.004,.014),uMalam); // garis depan dan pasukan digambar sesudahnya, tetap terang
+  if(uMalam>0.) hsl=mix(hsl,uTema==1?hsl*vec3(.700,.765,.880)+vec3(.0,.006,.02):uTema==0?hsl*vec3(.68,.68,.82)+vec3(0.,.004,.018):hsl*vec3(.74,.66,.76)+vec3(0.,.003,.012),uMalam); // garis depan dan pasukan digambar sesudahnya, tetap terang
 #endif
   // ---- garis depan
   if(H>0.){
