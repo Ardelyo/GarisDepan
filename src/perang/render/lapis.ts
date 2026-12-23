@@ -128,7 +128,7 @@ export class Lapis {
       const milik = o.nat === s.pemain; if (!milik && !s.kawan(o.nat, s.pemain)) continue; if (o.jenis === 'tahan') { if (milik) this.garisTahan(o.p, D); continue; }
       let v = this.panahT.get(o.id); if (!v) { v = { id: o.id, nat: o.nat, lahir: this.t, a: 1, ada: true, t: tempatBaru(1, .45), w: 0 } as PanahTampil; this.rakitPanah(o, v); this.panahT.set(o.id, v); } else if (v.sumber !== o.p) this.rakitPanah(o, v);
       v.ada = true; v.milik = milik; v.jml = o.unit.length; v.mandek = o.status === 'mandek'; v.laut = o.status === 'laut' || o.jenis === 'darat';
-      v.m += (o.maju - v.m) * k; // simulasi maju per 6 km; pangkal panah meluncur menyusulnya
+      { const c = dt * 240; v.m += Math.max(-c, Math.min(c, (o.maju - v.m) * k)); } // simulasi maju per 6 km dan kadang jauh sekaligus; pangkal panah meluncur menyusulnya
       if (v.laut) this.busurLaut(o, milik);
     }
     for (const [i, v] of this.panahT) {
