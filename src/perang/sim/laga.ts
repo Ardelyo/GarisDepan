@@ -206,11 +206,13 @@ export class Laga {
   private hitungBuntu() {
     const s = this.s, { D, M } = s, g = D.gw, m = M.milik, B = this.buntu, l = this.lihat.length === D.n ? this.lihat.fill(0) : this.lihat = new Uint8Array(D.n); this.cekBuntu = s.hari + .08; B.fill(0);
     for (const k of [...this.gerbang, ...this.pasokan]) for (const a of [k.s, ...M.d8.map(d => k.s + d)]) { if (!D.walk[a] || l[a] || !s.kawan(k.nat, m[a])) continue; const q = [a]; l[a] = 1; for (let z = 0; z < q.length; z++) for (const d of [1, -1, g, -g]) { const j = q[z] + d; if (!l[j] && D.walk[j] && s.kawan(k.nat, m[j])) { l[j] = 1; q.push(j); } } }
-    for (let i = 0; i < D.n; i++) if (D.walk[i] && !l[i] && m[i] && ![g + 1, g - 1, 1 - g, -g - 1].some(d => l[i + d] && m[i + d] === m[i])) B[i] = 1; // yang tersambung lewat sudut belum terputus
+    for (let i = 0; i < D.n; i++) if (D.walk[i] && !l[i] && m[i]) B[i] = [g + 1, g - 1, 1 - g, -g - 1].some(d => l[i + d] && m[i + d] === m[i]) ? 2 : 1; // 2 = tersambung lewat sudut: belum terputus, tetapi tidak menjalar dari sana
   }
   private lihat = new Uint8Array(0);
+  /** penyerang menginjak sel ini dari sisinya, bukan dari sudut: yang direbut lewat sudut langsung terputus dan kembali lagi */
+  bersisi(i: number, a: number) { const { M, D } = this.s; for (const o of [1, -1, D.gw, -D.gw]) if (this.buntu[i + o] !== 2 && this.s.kawan(M.milik[i + o], a)) return true; return false; }
   /** lawan di sebelah sel terputus, yang tanahnya sendiri tersambung: dua kantong bersebelahan tidak saling menutup bolak-balik. `sisi`: hanya yang bersisian, karena sel yang tersambung lewat sudut saja akan kembali sebagai serpihan */
-  penutup(i: number, d: number, sisi = false) { const { M, D } = this.s; for (const o of sisi ? [1, -1, D.gw, -D.gw] : M.d8) { const j = i + o, m = M.milik[j]; if (m && !this.buntu[j] && this.s.musuh(m, d)) return m; } return 0; }
+  penutup(i: number, d: number, sisi = false) { const { M, D } = this.s; for (const o of sisi ? [1, -1, D.gw, -D.gw] : M.d8) { const j = i + o, m = M.milik[j]; if (m && (sisi ? !this.buntu[j] : this.buntu[j] !== 1) && this.s.musuh(m, d)) return m; } return 0; }
   /** Tiap seperempat hari: satuan tanpa perintah terikat di sekitar tempatnya, dan yang tinggal tersambung lewat leher sempit mundur sebelum menjadi pulau di tengah tanah lawan. */
   private awasi() {
     const s = this.s, S = this.S, X = this.X, b = this.bertahan; if (s.hari < (X.awas ?? 0)) return; X.awas = s.hari + .25; const kita = s.U.filter(u => u.nat === b), main = s.pemain === b;

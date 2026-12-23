@@ -371,8 +371,8 @@ export class Sim {
         if (sapu[i] && !nd) { const a = this.musuhTetangga(i, d); if (a) { M.laju[i] = 48 * D.riak[i]; M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
         else if (!nd && M.d8.some(q => sapu[i + q] && this.musuh(d, M.milik[i + q]))) { M.laju[i] = 0; continue; }
       }
-      if (this.kosong[i] || (Z ? nk > 1 && Z.buntu[i] : sup0 === 0 && !nd)) { const a = Z && Z.buntu[i] ? Z.penutup(i, d) : this.musuhTetangga(i, d); if (a && (Z && Z.buntu[i] || this.supDi(a, i) > 0)) { M.laju[i] = (nd && !Z ? 10 : 24) * D.riak[i] * (C ? C.laju(i) : Z ? Z.S.tutup : 1); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
-      if (Z && nk > 1) { const v = Z.surut(i), a = v && this.musuhTetangga(i, d); if (a) { M.laju[i] = v * D.riak[i] * Z.leher(i, d, false); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
+      if (this.kosong[i] || (Z ? nk > 1 && Z.buntu[i] === 1 : sup0 === 0 && !nd)) { const a = Z && Z.buntu[i] === 1 ? Z.penutup(i, d) : this.musuhTetangga(i, d); if (a && (Z && Z.buntu[i] === 1 || this.supDi(a, i) > 0)) { M.laju[i] = (nd && !Z ? 10 : 24) * D.riak[i] * (C ? C.laju(i) : Z ? Z.S.tutup : 1); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
+      if (Z && nk > 1) { const v = Z.surut(i), a = v && Z.penutup(i, d, true); if (a) { M.laju[i] = v * D.riak[i] * Z.leher(i, d, false); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
       if (Z && !nd) { const v = Z.patroli(i, d), a = v && Z.penutup(i, d, true); if (a) { M.laju[i] = v * D.riak[i] * Z.leher(i, d, false); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } } // tidak ada yang menjaga: patroli lawan masuk
       let a = 0, at = 0, am = 0; for (let n = 1; n < NEGARA.length; n++) if (pa[n]) { at += pa[n]; if (pa[n] > am) { am = pa[n]; a = n; } }
       let udA = 1, udD = 1; for (const s of this.serbuUdara) if ((s.x - cx) ** 2 + (s.y - cy) ** 2 < s.r * s.r) { if (this.kawan(s.nat, d)) udD *= 1.25; else udD *= s.tekan ?? .55; if (a && this.kawan(s.nat, a)) udA *= 1.12; }
@@ -382,7 +382,7 @@ export class Sim {
       if (at > 0 && a) {
         // baling-baling: lawan yang hampir kosong diterobos, lawan setara nyaris diam
         const gg = Z ? Z.deras(r, vo > vw * .5) : r <= 1 ? 0 : Math.min(1, Math.pow((r - 1) / 2.1, .8));
-        M.laju[i] = gg * (vmax / vw) * D.laju[i] * D.riak[i] * (C ? C.laju(i) : Z ? Z.laju(i, a) : cuaca) * (.4 + .6 * this.supDi(a, i)) * 1.5; M.penyerang[i] = a; if (Z && M.laju[i]) M.laju[i] *= Z.leher(i, d, nk <= 1);
+        M.laju[i] = gg * (vmax / vw) * D.laju[i] * D.riak[i] * (C ? C.laju(i) : Z ? Z.laju(i, a) : cuaca) * (.4 + .6 * this.supDi(a, i)) * 1.5; M.penyerang[i] = a; if (Z && M.laju[i]) M.laju[i] *= Z.bersisi(i, a) ? Z.leher(i, d, nk <= 1) : 0;
       } else M.laju[i] = 0;
       // korban: hukum kuadrat, tiap pihak rugi sebanding kekuatan lawan setempat
       let sentuh = 0;

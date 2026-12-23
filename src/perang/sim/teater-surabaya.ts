@@ -67,14 +67,14 @@ export const TEATER_SURABAYA: Teater = {
   ],
   skala: { m: 10, jam: 6, orang: .018, tank: .04, meriam: .05, satuan: 'batalion', lapis: 'skuadron', bawah: 'kompi', tanda: 'II', jalan: 5, tempo: .23 },
   laga: {
-    bertahan: 'ID', menyerang: 'IN', akhir: '1945-12-05', susul: 6, larang: { jenis: ['rumahsakit', 'penjara'], r: 25 },
+    bertahan: 'ID', menyerang: 'IN', akhir: '1945-12-05', susul: 5, larang: { jenis: ['rumahsakit', 'penjara'], r: 25 },
     gerbang: [{ nama: 'Gresik', di: [15, 482], pihak: 'ID', g: 12 }, { nama: 'Mojokerto', di: [330, 1585], pihak: 'ID' }, { nama: 'Sidoarjo', di: [585, 1585], pihak: 'ID' }],
     pasokan: [{ nama: 'Dermaga', di: [616, 205], pihak: 'IN' }, { nama: 'Dermaga Semampir', di: [822, 232], pihak: 'IN', g: 4 }],
     // Garis pertama, viaduk, dan Wonokromo disebut [S] dan [K]. Tunjungan 21 November dan Darmo hanya dari kronologi Indonesia.
     // Letaknya mengikuti yang ada di peta: Pesapen dan Nyamplungan, tanggul rel Pasar Turi sampai viaduk, Embong Malang dan Jalan Gubeng, Pandegiling, lalu tepi utara Kali Surabaya dan Kanal Wonokromo.
     garis: [
       { nama: 'Krembangan', p: [[480, 518], [545, 516], [592, 524], [632, 538], [655, 540], [703, 513], [746, 519], [805, 524], [900, 516]], kubu: .05, dinilai: false },
-      { nama: 'Viaduk', p: [[476, 736], [533, 728], [568, 704], [597, 682], [610, 655], [655, 649], [716, 643], [770, 634], [802, 637], [834, 660], [862, 650], [900, 645]], sejarah: '1945-11-14', yakin: false, kubu: 1.15 },
+      { nama: 'Viaduk', p: [[476, 736], [533, 728], [568, 704], [597, 682], [610, 655], [655, 649], [716, 643], [770, 634], [802, 637], [834, 660], [862, 650], [900, 645]], sejarah: '1945-11-14', yakin: false, kubu: 1.15, porsi: .45 },
       { nama: 'Tunjungan', p: [[470, 822], [533, 806], [596, 796], [614, 800], [658, 820], [691, 839], [762, 836], [809, 858], [860, 852]], sejarah: '1945-11-21', yakin: false, kubu: .72 },
       { nama: 'Darmo', p: [[470, 1046], [540, 1032], [585, 1028], [645, 1026], [683, 1023], [722, 1030], [752, 1050], [800, 1052], [860, 1046]], kubu: .54, dinilai: false },
       { nama: 'Wonokromo', p: [[440, 1338], [500, 1331], [526, 1307], [556, 1273], [603, 1254], [676, 1251], [760, 1276], [816, 1290], [900, 1313]], sejarah: '1945-11-28', kubu: .3 },
