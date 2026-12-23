@@ -27,7 +27,7 @@ export const susunan = { ID: ['Pasar', 'Pasar', 'Pasar', 'Pasar', 'Kampung', 'Ka
 export function teaterKota(laga: AturanLaga = aturan(), letak: Record<string, Letak[]> = susunan, t: Partial<Teater> = {}): Teater {
   delete (TEATER as Record<string, unknown>).surabaya; for (let i = SKENARIO.length - 1; i >= 0; i--) if (SKENARIO[i].teater === 'surabaya') SKENARIO.splice(i, 1);
   const T: Teater = { id: 'surabaya', nama: 'Uji kota', folder: '', negara: [N('--', 'Tak bertuan', .5), N('ID', 'Republik Indonesia', .5), N('UK', 'Inggris-India', 1.6)], ekonomi: {}, armada: { ID: 0, UK: 3 }, besar: ['ID', 'UK'], kapitulasi: {}, agresif: {}, operasi: {}, pendarat: {}, selera: {}, ringan: {}, gentarDingin: [], pengalaman: {}, penerus: [], tahunAsli: 1945, lebur: {}, iklim: 'tropis',
-    skala: { m: 10, jam: 6, orang: .018, tank: .04, meriam: .05, satuan: 'batalion', lapis: 'skuadron', bawah: 'kompi', jalan: 5, tempo: .22 }, laga,
+    skala: { m: 10, jam: 6, orang: .018, tank: .04, meriam: .05, satuan: 'batalion', lapis: 'skuadron', bawah: 'kompi', tanda: 'II', jalan: 5, tempo: .22 }, laga,
     skenario: [{ id: 'kota45', teater: 'surabaya', judul: 'Uji', sub: '', tahun: 1945, mulai: '1945-11-10', blok: { poros: ['ID'], sekutu: ['UK'], komintern: [] }, perang: [['UK', 'ID']], pasukan: {}, main: ['ID'], letak }], ...t };
   daftarkanTeater(T); pasangTeater('surabaya'); return T;
 }

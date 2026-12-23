@@ -153,7 +153,7 @@ export class Permainan {
     const maklumat = new Map<number, number[]>(); for (const e of kej) if (e.t === 'perang') maklumat.set(e.a, [...(maklumat.get(e.a) ?? []), e.b]);
     for (const e of kej) {
       switch (e.t) {
-        case 'kota': { const k = s.D.kota[e.kota]; const kami = s.kawan(e.ke, p), lawan = s.kawan(e.dari, p); if (!kami && !lawan) break; if (k.p > 350 || s.laga || s.N.some(n => n.ibu === e.kota)) { this.kabar(kami ? `${k.n} direbut` : `${k.n} jatuh`, e.x, e.y, !kami); this.lapis.efek.letus(e.x, e.y, kami ? `${k.n} direbut` : `${k.n} jatuh`, kami ? '#fff' : '#ffc0b2'); if (kami) { this.audio.sting('capture'); getar(18); } } break; }
+        case 'kota': { const k = s.D.kota[e.kota]; const kami = s.kawan(e.ke, p), lawan = s.kawan(e.dari, p); if (!kami && !lawan) break; if (k.p > 350 || s.N.some(n => n.ibu === e.kota)) { this.kabar(kami ? `${k.n} direbut` : `${k.n} jatuh`, e.x, e.y, !kami); this.lapis.efek.letus(e.x, e.y, kami ? `${k.n} direbut` : `${k.n} jatuh`, kami ? '#fff' : '#ffc0b2'); if (kami) { this.audio.sting('capture'); getar(18); } } break; }
         case 'kepung': { const kami = s.kawan(e.nat, p); if (e.jiwa < 30000 || (!kami && !s.musuh(e.nat, p))) break; this.lapis.efek.letus(e.x, e.y, `${ribu(orang(e.jiwa))} terkepung`, kami ? '#ffc0b2' : '#fff'); this.kabar(kami ? `${juta(orang(e.jiwa))} pasukan ${NEGARA[e.nat].sifat} terkepung` : `${juta(orang(e.jiwa))} musuh terkepung`, e.x, e.y, kami); this.audio.sting('moment'); getar([20, 40, 20]); break; }
         case 'tawan': { this.lapis.efek.letus(e.x, e.y, `${ribu(orang(e.jiwa))} ditawan`, s.kawan(e.nat, p) ? '#ffc0b2' : '#fff', false, 2); break; }
         case 'hancur': this.lapis.efek.ledak(e.x, e.y, 1.3); break;
@@ -364,7 +364,7 @@ export class Permainan {
 
   // ------------------------------------------------------------ latihan singkat di dalam permainan
   private mulaiLatih() {
-    if (this.mode !== 'main' || this.kartu) return; const s = this.sim!; if (s.laga) { const g = s.laga.gerbang.find(q => q.nat === s.pemain && !q.masukSaja); this.petunjuk(`Tekan Bertahan lalu gores garisnya.${g ? ` Tarik pasukan ke arah ${g.nama} di tepi peta untuk mengeluarkannya.` : ''}`, 7000, false); return; }
+    if (this.mode !== 'main' || this.kartu) return; const s = this.sim!; if (s.laga) { const L = s.laga, z = L.A.garis[L.A.garis.length - 1].p, g = L.gerbangDekat({ nat: s.pemain, x: z[z.length >> 1][0], y: z[z.length >> 1][1] }); this.petunjuk(`Tekan Bertahan lalu gores garisnya.${g ? ` Tarik pasukan ke arah ${g.nama} di tepi peta untuk mengeluarkannya.` : ''}`, 7000, false); return; }
     const c = this.saranSerang(); if (!c) { this.petunjuk('Tekan Serang, lalu tarik panah dari garismu ke wilayah lawan', 6000, false); return; } // tanpa contoh, jangan hentikan perang
     this.latih = 1; this.pasangContoh(c); this.setJeda(true);
   }
@@ -528,7 +528,7 @@ export class Permainan {
   private kartuKota(s: Sim) {
     this.bukaKartu('pasukan', 0, k => {
       const uk = el('div', 'ukur'), v: HTMLElement[] = []; for (const t of [`${Satuan()} di kota`, 'Siap tempur', 'Letih', 'Menuju gerbang', 'Sudah keluar', 'Hilang']) { const q = el('span'); v.push(q); uk.append(el('span', '', t), el('span'), q); }
-      const gr = el('div', 'ukur'), jd = el('div', 'ukur'); k.append(this.kepala(null, 'Pasukan di kota', 'Ganti yang letih, dan tarik keluar selagi jalannya terbuka.'), uk, gr, jd); let lalu = '';
+      const gr = el('div', 'ukur'), jd = el('div', 'ukur'); gr.style.marginTop = jd.style.marginTop = '14px'; k.append(this.kepala(null, 'Pasukan di kota', 'Ganti yang letih, dan tarik keluar selagi jalannya terbuka.'), uk, gr, jd); let lalu = '';
       return () => {
         const uu = s.U.filter(u => u.nat === s.pemain), X = s.laga!.X, V = [uu.length, uu.filter(u => u.org > .6 && (u.letih ?? 0) < .5).length, uu.filter(u => (u.letih ?? 0) >= .5).length, uu.filter(u => u.keluar).length, X.selamat.filter(q => q.nat === s.pemain).length, X.hilang.filter(q => q.nat === s.pemain).length]; v.forEach((e, i) => { e.textContent = String(V[i]); });
         const G = s.laga!.ringkas(), J = jadwalLaga(s, s.pemain).slice(0, 4), kini = JSON.stringify([G, J]); if (kini === lalu) return; lalu = kini;

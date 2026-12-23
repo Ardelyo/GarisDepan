@@ -9,7 +9,7 @@ import { Efek } from './efek';
 import type { Tema } from './peta';
 import type { Dunia } from '../sim/dunia';
 import { Geografi } from './geografi';
-import { satuan } from '../sim/skala';
+import { orang, satuan } from '../sim/skala';
 
 type P2 = [number, number];
 export interface Sketsa { p: P2[]; jenis: 'serang' | 'tahan' | 'gerak'; warna: string; teks: string; nada: string }
@@ -27,7 +27,7 @@ const tempatBaru = (sisi: number, s = .5): Tempat => ({ s, m: 1, a: 0, sisi, sT:
 /** Warna panah operasi: milik sendiri, sekutu, musuh. Sengaja lepas dari aksen negara, karena aksen Jerman sama dengan warna garis depan. */
 export const WARNA_OPERASI = { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf3757' };
 export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].blok; if (NEGARA[n].kode === 'SU' || b === 'komintern') return 'kotak'; return b === 'poros' ? 'belah' : 'bulat'; };
-const rapi = (n: number) => Math.round(n).toLocaleString('id-ID');
+const rapi = (n: number) => Math.round(orang(n)).toLocaleString('id-ID');
 
 /** pendaratan, atau korps yang dipindahkan ke pulau lain: keduanya menumpang kapal selama di atas air */
 const berlayar = (u: Korps) => u.keadaan === 'laut' || u.keadaan === 'jalan' && !!u.jalur;

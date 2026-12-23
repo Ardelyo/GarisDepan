@@ -42,7 +42,7 @@ export function lukisPion(c: CanvasRenderingContext2D, r: number, nat: number, b
   if (bentuk === 'belah' && r > 12 && !opsi.ringkas) { const s = r * 1.12; c.lineWidth = r * .15; c.beginPath(); c.moveTo(-s * .62, s * .38); c.lineTo(0, s); c.lineTo(s * .62, s * .38); c.stroke(); }
   c.textAlign = 'center'; c.fillStyle = '#f0f2ee'; const kecil = no.length > 2; const fs = r * (opsi.ringkas ? (kecil ? 1 : 1.24) : kecil ? .86 : 1.06); c.font = `700 ${fs}px "Barlow Condensed"`; c.textBaseline = 'alphabetic'; const y = r * (opsi.ringkas ? .43 : r > 12 ? .5 : .36);
   c.lineWidth = Math.max(1.5, r * .16); c.strokeStyle = isi; c.strokeText(no, 0, y); c.fillText(no, 0, y);
-  if (r > 12 && !opsi.ringkas) { c.font = `600 ${r * .4}px "Barlow Condensed"`; c.fillStyle = '#d3d8d5'; c.fillText(opsi.tanda ?? 'XXX', 0, -r * .43); }
+  if (r > 12 && !opsi.ringkas) { c.font = `600 ${r * .4}px "Barlow Condensed"`; c.fillStyle = '#d3d8d5'; c.fillText(opsi.tanda ?? T.skala?.tanda ?? 'XXX', 0, -r * .43); }
   c.restore();
 }
 

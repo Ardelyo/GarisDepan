@@ -8,7 +8,7 @@ export interface Skala {
   /** meter per satuan mesin; bawaan 1000 */ m: number;
   /** jam nyata per hari permainan; bawaan 24 */ jam: number;
   /** pengali jumlah orang, tank, dan meriam di tulisan saja: kekuatan di mesin tidak berubah */ orang: number; tank?: number; meriam?: number;
-  /** nama satu satuan, huruf kecil; `lapis` untuk satuan lapis baja bila sebutannya lain */ satuan: string; lapis?: string; /** bagian-bagian satu satuan; bawaan "divisi" */ bawah?: string;
+  /** nama satu satuan, huruf kecil; `lapis` untuk satuan lapis baja bila sebutannya lain */ satuan: string; lapis?: string; /** bagian-bagian satu satuan; bawaan "divisi" */ bawah?: string; /** tanda ukuran di pion: XXX korps (bawaan), II batalion, I kompi */ tanda?: string;
   /** pengali laju berjalan di luar pertempuran; bawaan 1. Di atas 8 satuan bisa melompati satu sel dalam langkah .05 hari */ jalan?: number;
   /** pengali hari permainan per detik di layar; bawaan 1 */ tempo?: number;
   /** korps per satu operasi NPC serentak; bawaan 11. Tidak dipakai teater yang punya blok `laga` */ operasiPer?: number;
