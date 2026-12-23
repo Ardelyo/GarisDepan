@@ -1,10 +1,10 @@
 # GARIS DEPAN
 
-Strategi perang real-time untuk **satu pemain melawan NPC** di peta Eropa (1939 dan 1941) dan Asia (Tiongkok 1937 dan Asia Tenggara 1941). Kamu menggambar panah, korpsmu menembus garis, dan wilayah berpindah tangan sedikit demi sedikit seperti di video peta perang, bukan petak demi petak.
+Strategi perang real-time untuk **satu pemain melawan NPC** di peta Eropa (1939 dan 1941), Asia (Tiongkok 1937 dan Asia Tenggara 1941), dan kota Surabaya (November 1945, sebagai Republik). Kamu menggambar panah, korpsmu menembus garis, dan wilayah berpindah tangan sedikit demi sedikit seperti di video peta perang, bukan petak demi petak.
 
 ## Cara main
 
-1. Pilih benua, perang, negara, dan tingkat kesulitan.
+1. Pilih medan, perang, negara, dan tingkat kesulitan. Di Surabaya kamu langsung memimpin Republik: tahan garis demi garis, balas pada malam hari, dan bawa batalion keluar kota selagi jalannya terbuka.
 2. Gambar panah dari garis depanmu ke arah sasaran. Korps terdekat ikut, dan angka di ujung panah menunjukkan peluangnya.
 3. Dua panah yang bertemu di belakang musuh mengepungnya. Korps yang terputus dari suplai melemah lalu menyerah.
 4. Rebut kota besar dan ibu kota lawan sampai negaranya menyerah.
@@ -48,6 +48,8 @@ tests/perang*.ts     uji perang, termasuk regresi untuk setiap cacat garis yang 
 ## Data peta
 
 Batas negara, pantai, sungai, rel, jalan, dan kota dari Natural Earth; ketinggian dari SRTM; tutupan lahan dari NASA Blue Marble. Batas 1939 dan 1941 disusun dari provinsi masa kini, jadi beberapa garis hanya mendekati batas sejarahnya.
+
+Peta Surabaya 1945 digambar ulang dari lembar Army Map Service, *Soerabaja 54/XL-D & 55/XL-C*, 1:50.000, edisi AMS 4, 1945 (Perry-Castañeda Library Map Collection, University of Texas at Austin). Pindaiannya tidak ikut di repo; alatnya di `tools/peta/surabaya/`. Letak sebagian bangunan dicocokkan dengan OpenStreetMap (© kontributor OpenStreetMap, ODbL). Garis kuasa 10 dan 15 November mengikuti uraian S. Woodburn Kirby, *The War Against Japan* jilid V, hlm. 334-335; sisi barat laut dan timur laut garis 15 November adalah dugaan. Rumah di dalam blok dan galengan di dalam sawah adalah pola, bukan data.
 
 ## Versi desktop Windows (offline)
 

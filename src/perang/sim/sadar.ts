@@ -5,6 +5,7 @@
  */
 import { NEGARA, T } from './negara';
 import type { Korps, Sim } from './sim';
+import { Satuan, jarak, satuan } from './skala';
 
 export type Niat = 'tahan' | 'sayap' | 'bantu' | 'istirahat' | 'lentur' | 'lolos' | 'terobos' | 'kejar';
 export interface Sadar {
@@ -128,13 +129,13 @@ export const geserSayap = (u: Korps) => u.sadar?.niat === 'sayap' ? ((u.sadar.bu
 /** Laporan komandan dalam satu kalimat. Hanya menyebut hal yang benar pada saat itu; angka hanya disebut bila memang berarti. */
 export function laporan(s: Sim, u: Korps): string {
   const z = u.sadar; if (!z || u.keadaan === 'laut' || u.evak) return ''; if (u.keadaan === 'mundur') return 'Barisan kami pecah. Kami mundur untuk menyusun diri.';
-  const r = z.lawan / Math.max(.05, z.kawan), kali = `${(Math.round(Math.min(9.9, r) * 10) / 10).toString().replace('.', ',')} kali`, sempit = z.leher >= 10 && z.leher < 200, koridor = `${Math.round(z.leher / 10) * 10} km`, v = z.untuk ? s.uMap.get(z.untuk) : undefined;
+  const r = z.lawan / Math.max(.05, z.kawan), kali = `${(Math.round(Math.min(9.9, r) * 10) / 10).toString().replace('.', ',')} kali`, sempit = z.leher >= 10 && z.leher < 200, koridor = jarak(Math.round(z.leher / 10) * 10), v = z.untuk ? s.uMap.get(z.untuk) : undefined;
   switch (z.niat) {
     case 'terobos': return 'Kami terputus. Kami menerobos ke arah kawan terdekat.';
     case 'lolos': return sempit ? `Koridor suplai kami tinggal ${koridor}. Kami keluar sebelum tertutup.` : 'Kami keluar dari jepitan sebelum tertutup.';
     case 'lentur': return z.lapar ? 'Suplai tidak sampai ke sini. Kami mundur mendekati rel.' : r >= 1.2 ? `Lawan ${kali} lebih kuat. Kami mundur ke medan yang lebih baik.` : 'Kami terlalu lelah untuk bertahan di sini. Kami mundur ke medan yang lebih baik.';
-    case 'istirahat': return v?.sadar?.niat === 'bantu' && v.sadar.untuk === u.id ? 'Kami kelelahan. Korps tetangga menggantikan kami di garis.' : 'Kami memulihkan diri di belakang garis.';
-    case 'bantu': return Math.hypot(z.x - u.x, z.y - u.y) > 40 ? 'Kami menuju garis korps yang kelelahan.' : 'Kami memegang garis korps yang kelelahan.';
+    case 'istirahat': return v?.sadar?.niat === 'bantu' && v.sadar.untuk === u.id ? `Kami kelelahan. ${Satuan()} tetangga menggantikan kami di garis.` : 'Kami memulihkan diri di belakang garis.';
+    case 'bantu': return Math.hypot(z.x - u.x, z.y - u.y) > 40 ? `Kami menuju garis ${satuan()} yang kelelahan.` : `Kami memegang garis ${satuan()} yang kelelahan.`;
     case 'kejar': return 'Lawan di depan kami tipis. Kami ikut maju di samping serangan.';
     case 'sayap': return `Sayap ${(z.buka || (z.kanan ? 1 : -1)) > 0 ? 'kanan' : 'kiri'} kami terbuka. Kami melebar untuk menutupnya.`;
   }

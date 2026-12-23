@@ -2,7 +2,7 @@
 import type { Fokus } from '../render/bola';
 import { NEGARA, T, idN, type IdTeater, type LL, type Skenario } from '../sim/negara';
 
-export const FOKUS: Record<IdTeater, Fokus> = { eropa: { lat: .88, lon: .26, r: .40, kam: .86 }, asia: { lat: .40, lon: 1.94, r: .62, kam: .42 } };
+export const FOKUS: Record<IdTeater, Fokus> = { eropa: { lat: .88, lon: .26, r: .40, kam: .86 }, asia: { lat: .40, lon: 1.94, r: .62, kam: .42 }, surabaya: { lat: -.127, lon: 1.967, r: .16, kam: .1 } };
 
 /** Satu kalimat jujur: siapa memulai, dan untuk apa. */
 export const TENTANG: Record<string, string> = {
@@ -10,12 +10,16 @@ export const TENTANG: Record<string, string> = {
   eropa39: 'Jerman menyerbu Polandia, lalu Britania dan Prancis menyatakan perang.',
   tiongkok37: 'Jepang menyerbu Tiongkok, yang mundur ke pedalaman tanpa menyerah.',
   pasifik41: 'Jepang merebut jajahan Barat di selatan demi minyak, karet, dan timah.',
+  sby45: 'Inggris-India menyerbu Surabaya setelah ultimatumnya ditolak Republik.',
+  sby45b: 'Lima hari kemudian, garisnya sudah tiba di tengah kota.',
 };
 
 const EROPA: Record<string, string> = {
   SU: 'Tahan pukulan pertama, tukar ruang dengan waktu, lalu balas. Cadangan orangmu paling besar.', DE: 'Pasukan terbaik di peta, tetapi lawannya di segala arah. Tembus dan kepung sebelum musim dingin.', UK: 'Aman di balik laut dan armada terkuat. Pilih sendiri di pantai mana perang dibuka.', FI: 'Negara kecil dengan prajurit tangguh. Hutan dan danau adalah sekutumu.', RO: 'Sisi selatan front bergantung padamu. Odessa hanya sejauh satu serangan.', IT: 'Pegang Laut Tengah, dan jangan biarkan Libya terputus.', FR: 'Garis perbatasan rapat dan tentara besar. Serang sekarang atau tunggu mereka datang.', PL: 'Dikepung dari tiga sisi dan kalah jumlah. Perang ini nyaris mustahil dimenangkan: bertahanlah selama mungkin.', TR: 'Netral dan menguasai selat. Kamu yang menentukan kapan masuk perang.', ES: 'Netral, jauh dari front, dan bebas memilih lawan.',
 };
 const KISAH: Record<string, Record<string, string>> = {
+  sby45: { ID: 'Kota ini tidak bisa dipegang selamanya. Tahan garis demi garis, balas pada malam hari, dan bawa pasukan keluar selagi jalan ke selatan terbuka.' },
+  sby45b: { ID: 'Viaduk sudah lepas. Pertahankan Tunjungan dan Darmo selama mungkin, lalu bawa pasukan keluar lewat Wonokromo.' },
   timur41: EROPA, eropa39: EROPA,
   tiongkok37: {
     CN: 'Tentara besar dengan sedikit meriam. Tukar ruang dengan waktu, dan jaga jalan ke pedalaman.', JP: 'Tentara paling modern di sini, tetapi negeri ini terlalu luas untuk diduduki. Rel dan pelabuhan menentukan.', CP: 'Basis kecil di tanah los sekitar Yan’an. Perbukitan melindungimu, dan gerilya mengganggu rel lawan.', GX: 'Tentara daerah yang terlatih, jauh dari garis pertama. Kirim ke tempat yang paling genting.',

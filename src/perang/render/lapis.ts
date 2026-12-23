@@ -9,6 +9,8 @@ import { Efek } from './efek';
 import type { Tema } from './peta';
 import type { Dunia } from '../sim/dunia';
 import { Geografi } from './geografi';
+import { RupaKota } from './kota';
+import { orang, satuan } from '../sim/skala';
 
 type P2 = [number, number];
 export interface Sketsa { p: P2[]; jenis: 'serang' | 'tahan' | 'gerak'; warna: string; teks: string; nada: string }
@@ -26,12 +28,12 @@ const tempatBaru = (sisi: number, s = .5): Tempat => ({ s, m: 1, a: 0, sisi, sT:
 /** Warna panah operasi: milik sendiri, sekutu, musuh. Sengaja lepas dari aksen negara, karena aksen Jerman sama dengan warna garis depan. */
 export const WARNA_OPERASI = { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf3757' };
 export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].blok; if (NEGARA[n].kode === 'SU' || b === 'komintern') return 'kotak'; return b === 'poros' ? 'belah' : 'bulat'; };
-const rapi = (n: number) => Math.round(n).toLocaleString('id-ID');
+const rapi = (n: number) => Math.round(orang(n)).toLocaleString('id-ID');
 
 /** pendaratan, atau korps yang dipindahkan ke pulau lain: keduanya menumpang kapal selama di atas air */
 const berlayar = (u: Korps) => u.keadaan === 'laut' || u.keadaan === 'jalan' && !!u.jalur;
 export class Lapis {
-  c: CanvasRenderingContext2D; atlas = new AtlasPion(); satuan = new Satuan(this.atlas); efek = new Efek(); geo = new Geografi();
+  c: CanvasRenderingContext2D; atlas = new AtlasPion(); satuan = new Satuan(this.atlas); efek = new Efek(); geo = new Geografi(); /** nama, gerbang, api, dan tembakan di peta pertempuran satu kota */ rupa = new RupaKota();
   private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
   private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: Nama[] = []; private aNama = 9;
   private panahT = new Map<number, PanahTampil>(); private dekatFront = new Map<number, number>();
@@ -42,7 +44,7 @@ export class Lapis {
   private kepala = new Int32Array(1024); private urutan = new Int32Array(0);
   constructor(public cv: HTMLCanvasElement, private K: Kamera) { this.KH0 = K.KH; this.c = cv.getContext('2d')!; }
   /** ukuran peta berubah: buang semua yang dihitung dari peta lama */
-  gantiPeta(D: Dunia) { this.KH0 = D.km[1]; this.reset(); this.satuan.gantiPeta(); this.nama = []; this.geo.pasang(D); }
+  gantiPeta(D: Dunia) { this.KH0 = D.km[1]; this.reset(); this.satuan.gantiPeta(); this.nama = []; this.geo.pasang(D); this.rupa.pasang(D, import.meta.env.BASE_URL); this.satuan.jalan = this.rupa.aktif ? this.rupa.keJalan : null; }
   /** ukuran umum mengikuti zoom: tebal garis depan, panah, efek */
   get skala() { return Math.max(7, Math.min(44, this.K.z * 26 + 2)); }
   /** Diameter pion dalam piksel CSS. Tumbuh bersama zoom, lalu menyusut terus-menerus menjadi papan nomor saat divisinya terurai. */
@@ -52,17 +54,23 @@ export class Lapis {
   private ringkas = 0;
   /** tempat korps tanpa geseran hiasan */
   private dasar = (u: Korps): P2 => { const p = this.pos.get(u.id); return p ? [p.x, p.y] : [u.x, u.y]; };
-  reset() { this.pos.clear(); this.satuan.bersih(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); }
+  reset() { this.pos.clear(); this.satuan.bersih(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); this.rupa.medan.kosongkan(); }
 
   gambar(s: Sim | null, dt: number, dpr: number) {
     const { c, K, cv } = this, W = K.W, H = K.H; this.t += dt; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (!s) return;
     const D = this.D, B = this.skala; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
-    this.kotakNama = []; this.segarTirai(dt); this.pinggir(); this.namaNegara(s, dt); this.kota(s, W, H); { const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
+    this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { this.namaNegara(s, dt); this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
     this.operasiSemua(s, dt, B);
     this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); this.angkaFront(s, dt, B);
     if (this.hantu) this.contoh(s, this.hantu, B);
-    this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B);
+    this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B); if (this.rupa.aktif) this.rupa.medan.gambarAtas(c, K, this.tema);
     if (this.sketsa) this.lukisSketsa(this.sketsa, B); if (this.bidik) this.reticle(this.bidik);
+  }
+  /** Peta satu kota: api dan asap di bawah pasukan, lalu nama yang menghindari garis depan, pion, dan kompi. */
+  private kotaRapat(s: Sim, dt: number) {
+    const { c, K, rupa } = this, M = rupa.medan, R = this.D / 2 + 2, rintang: number[] = [], tj = this.hantu?.[this.hantu.length - 1], ur = Satuan.urai(K.z), rk = Satuan.lebar(K.z) * .55; M.hemat = this.efek.hemat; M.langkah(s, dt, this.efek); M.kilatKapal(); M.gambarBawah(c, K, this.tema);
+    for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0) continue; const [x, y] = K.kePx(...this.posisi(u)); if (x < -60 || y < -60 || x > K.W + 60 || y > K.H + 60) continue; rintang.push(x, y, R); if (ur > .4) { const r = this.satuan.rincian(u), q = r?.p ?? []; for (let i = 0; i < q.length; i += 3) if (q[i]) { const [a, b] = K.kePx(q[i], q[i + 1]); rintang.push(a, b, rk); } if (r && r.m[3] > .3) rintang.push(...K.kePx(r.m[0], r.m[1]), rk); } }
+    rupa.sorot = this.sketsa?.jenis === 'gerak' || this.pilih.length > 0; rupa.tulis(c, K, s, this.tema, dt, this.kotakNama, (a, b, d, e) => this.teduh(a, b, d, e), rintang, tj ? s.D.kota.find(k => k.x === tj[0] && k.y === tj[1])?.n ?? '' : '');
   }
   private halusPosisi(s: Sim, dt: number, D: number) {
     const k = 1 - Math.exp(-dt * 7), km = 1 - Math.exp(-dt * 3), ur = Satuan.urai(this.K.z); for (const p of this.pos.values()) p.hidup = false;
@@ -189,7 +197,7 @@ export class Lapis {
   /** Angka kilometer di pinggir selatan lembar, segaris dengan pita skala yang dilukis shader. */
   private pinggir() {
     const { c, K } = this, y = (this.KH0 - K.y) * K.z + K.H / 2 + 24; if (y > K.H + 8) return; c.font = '600 11px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = this.tema === 1 ? 'rgb(60,55,46)' : 'rgb(165,175,172)';
-    const kecil = Math.max(0, Math.min(1, (K.z * 100 - 34) / 14)); for (let k = Math.ceil((K.x - K.W / 2 / K.z) / 100); k * 100 < K.x + K.W / 2 / K.z; k++) { const x = (k * 100 - K.x) * K.z + K.W / 2, a = (k % 2 ? kecil : 1) * this.teduh(x - 12, y - 5, x + 12, y + 5, true); if (a < .02 || !k) continue; c.globalAlpha = a * .85; c.fillText(String(k * 100), x, y); } c.globalAlpha = 1;
+    const km = (TEATER.skala?.m ?? 1000) / 10, kecil = Math.max(0, Math.min(1, (K.z * 100 - 34) / 14)); for (let k = Math.ceil((K.x - K.W / 2 / K.z) / 100); k * 100 < K.x + K.W / 2 / K.z; k++) { const x = (k * 100 - K.x) * K.z + K.W / 2, a = (k % 2 ? kecil : 1) * this.teduh(x - 12, y - 5, x + 12, y + 5, true); if (a < .02 || !k) continue; c.globalAlpha = a * .85; c.fillText((k * km).toLocaleString('id-ID', { useGrouping: false }), x, y); } c.globalAlpha = 1;
   }
 
   // ------------------------------------------------------------ panah
@@ -264,7 +272,7 @@ export class Lapis {
     if (D <= 11) return;
     for (const v of this.panahT.values()) {
       if (!v.milik || v.laut || !v.jml) continue; const km = this.sisaPanah(v, 0), n = km.length, pts = new Float32Array(n * 2); let L = 0; for (let i = 0; i < n; i++) { const [x, y] = this.K.kePx(km[i][0], km[i][1]); pts[i * 2] = x; pts[i * 2 + 1] = y; if (i) L += Math.hypot(x - pts[i * 2 - 2], y - pts[i * 2 - 1]); } if (L < 84) continue; const pj = Math.min(1, (L - 84) / 24);
-      this.label(pts, n, v.t, `${v.jml} korps`, 15, v.w * .72 + 12, campurPutih(v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, .35), 'rgba(7,13,14,.78)', v.a * pj * Math.min(1, (this.t - v.lahir) / .5), 600, dt, true);
+      this.label(pts, n, v.t, `${v.jml} ${satuan()}`, 15, v.w * .72 + 12, campurPutih(v.milik ? WARNA_OPERASI.milik : WARNA_OPERASI.kawan, .35), 'rgba(7,13,14,.78)', v.a * pj * Math.min(1, (this.t - v.lahir) / .5), 600, dt, true);
     }
   }
   private garisTahan(p: P2[], D: number) {

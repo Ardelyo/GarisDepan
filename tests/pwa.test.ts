@@ -34,7 +34,7 @@ describe('PWA offline', () => {
   it('daftar precache memuat setiap berkas di dist dengan hash yang benar', () => {
     const ada = readdirSync(dist, { recursive: true }).map(f => String(f).replace(/\\/g, '/')).filter(f => statSync(join(dist, f)).isFile() && !TAK_DISIMPAN.includes(f)).sort();
     expect(Object.keys(daftar).sort()).toEqual(ada); for (const f of ada) expect(createHash('sha256').update(readFileSync(join(dist, f))).digest('hex').startsWith(daftar[f])).toBe(true);
-    for (const pola of [/^index\.html$/, /masuk-.*\.js/, /klasik-.*\.js/, /klasik-.*\.css/, /\.woff2$/, /^peta\/sel\.dat$/, /^peta\/relief\.webp$/, /^peta\/asia\/sel\.dat$/, /^peta\/asia\/jalur-1937\.webp$/, /^peta\/asia\/jalur-1941\.webp$/]) expect(ada.some(f => pola.test(f)), String(pola)).toBe(true);
+    for (const pola of [/^index\.html$/, /masuk-.*\.js/, /klasik-.*\.js/, /klasik-.*\.css/, /\.woff2$/, /^peta\/sel\.dat$/, /^peta\/relief\.webp$/, /^peta\/asia\/sel\.dat$/, /^peta\/asia\/jalur-1937\.webp$/, /^peta\/asia\/jalur-1941\.webp$/, /^peta\/surabaya\/sel\.dat$/, /^peta\/surabaya\/kota\.webp$/, /^peta\/surabaya\/rupa\.json$/]) expect(ada.some(f => pola.test(f)), String(pola)).toBe(true);
     expect(ada.some(f => f.endsWith('.woff'))).toBe(false); expect(sw).not.toContain("'dev'");
   });
   it('kunjungan pertama menyimpan semuanya, lalu semua berkas terbaca tanpa jaringan', async () => {

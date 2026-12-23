@@ -1,0 +1,299 @@
+# Nama di peta Surabaya. Letak: timur utara dalam km kisi (tanpa 800/400), dibaca dari lembar.
+# Kota (dipakai mesin):   penting 1..5 | jenis | nama | timur utara | dasar
+# dasar: L = tertulis atau tergambar di lembar AMS; O = letak bangunan yang masih berdiri menurut OpenStreetMap, dicocokkan dengan lembar; ? = letaknya dugaan
+5 | pelabuhan   | Tanjung Perak            | 51.66 86.95 | L
+4 | pelabuhan   | Ujung                    | 52.55 87.05 | L
+4 | lapangan    | Morokrembangan           | 49.45 85.15 | L
+3 | lapangan    | Lapangan Terbang Perak   | 50.60 85.32 | L
+2 | stasiun     | Stasiun Kalimas          | 52.55 85.80 | L
+2 | stasiun     | Stasiun Prins Hendrik    | 53.05 85.28 | L
+2 | gudang      | Tangki Minyak Perak      | 50.45 87.05 | L
+2 | gudang      | Tangki Minyak Semampir   | 53.62 86.28 | L
+3 | jembatan    | Jembatan Petekan         | 52.24 84.93 | O
+2 | kawasan     | Pesapen                  | 51.70 84.10 | L
+3 | kawasan     | Nyamplungan              | 52.55 84.45 | L
+3 | kawasan     | Ampel                    | 52.68 83.89 | O
+2 | kawasan     | Semampir                 | 53.72 86.68 | L
+2 | kawasan     | Karang Tembok            | 53.60 84.72 | L
+4 | emplasemen  | Sidotopo                 | 54.33 83.49 | O
+2 | penjara     | Penjara Kalisosok        | 51.97 83.68 | ?
+3 | kawasan     | Krembangan               | 51.60 83.35 | L
+4 | kantor      | Gedung Internatio        | 52.09 83.45 | O
+5 | jembatan    | Jembatan Merah           | 52.26 83.36 | L
+3 | kawasan     | Kembang Jepun            | 52.58 83.26 | O
+2 | pasar       | Pasar Pabean             | 52.52 83.57 | O
+3 | kawasan     | Kapasan                  | 53.45 82.98 | L
+2 | kawasan     | Gembong                  | 53.55 82.72 | L
+2 | kawasan     | Kapasari                 | 54.32 82.62 | L
+3 | pabrik      | Pabrik Gas               | 53.24 82.78 | ?
+4 | stasiun     | Stasiun Semut            | 52.72 82.68 | L
+4 | jalurrel    | Viaduk                   | 52.24 82.51 | L
+2 | kantor      | Kantor Pos Kebonrojo     | 52.12 82.61 | L
+5 | kantor      | Gedung Pengadilan        | 52.16 82.34 | L
+4 | kantor      | Kantor Gubernur          | 52.36 82.33 | L
+4 | stasiun     | Stasiun Pasar Turi       | 51.43 82.08 | L
+2 | kawasan     | Dupak                    | 50.72 82.68 | L
+2 | kawasan     | Tembok                   | 50.42 81.78 | L
+3 | kawasan     | Bubutan                  | 51.85 81.75 | O
+2 | kawasan     | Peneleh                  | 52.42 81.62 | L
+2 | kawasan     | Jagalan                  | 52.78 81.92 | L
+2 | kawasan     | Undaan                   | 52.96 81.70 | O
+3 | pasar       | Blauran                  | 51.68 81.17 | O
+2 | kantor      | Gemblongan               | 52.05 81.43 | O
+2 | pasar       | Pasar Genteng            | 52.55 80.95 | O
+4 | hotel       | Hotel Yamato             | 52.46 80.78 | L
+5 | kawasan     | Tunjungan                | 52.27 80.88 | L
+2 | kawasan     | Embong Malang            | 51.95 80.92 | L
+2 | kawasan     | Sawahan                  | 51.22 80.82 | L
+4 | kantor      | Simpang                  | 52.75 80.42 | L
+3 | rumahsakit  | Rumah Sakit Simpang      | 53.36 80.34 | L
+4 | kantor      | Balai Kota               | 53.18 80.86 | O
+2 | kawasan     | Ketabang                 | 53.15 81.35 | O
+2 | sekolah     | Sekolah HBS              | 53.52 81.14 | L
+4 | stasiun     | Stasiun Gubeng           | 53.80 80.18 | L
+2 | kawasan     | Gubeng                   | 53.40 79.25 | L
+2 | rumahsakit  | Karang Menjangan         | 54.47 80.25 | L
+3 | kawasan     | Tambaksari               | 54.18 81.65 | O
+2 | kawasan     | Kaliasin                 | 52.55 79.95 | O
+2 | kawasan     | Kedungdoro               | 51.62 80.25 | O
+3 | kawasan     | Keputran                 | 52.74 79.08 | O
+2 | kawasan     | Pasar Kembang            | 51.21 79.71 | O
+2 | lapangan    | Pacuan Kuda              | 49.68 80.85 | L
+2 | makam       | Makam Kembang Kuning     | 50.75 78.15 | L
+4 | kawasan     | Darmo                    | 51.95 78.35 | O
+3 | rumahsakit  | Rumah Sakit Darmo        | 52.16 77.78 | L
+2 | kawasan     | Dinoyo                   | 52.72 78.02 | L
+3 | pabrik      | Ngagel                   | 53.12 77.55 | L
+3 | kawasan     | Kebun Binatang           | 52.02 76.72 | L
+2 | stasiun     | Stasiun Trem Wonokromo   | 51.85 76.64 | L
+5 | jembatan    | Wonokromo                | 52.06 76.33 | L
+3 | stasiun     | Stasiun Wonokromo        | 52.26 76.12 | L
+3 | jembatan    | Pintu Air Jagir          | 52.52 76.38 | O
+3 | pabrik      | Kilang Wonokromo         | 52.82 76.06 | L
+3 | kawasan     | Gunungsari               | 49.55 75.72 | L
+2 | kawasan     | Tandes                   | 46.70 80.95 | L
+2 | kawasan     | Kenjeran                 | 58.68 82.90 | L
+3 | kawasan     | Kedung Cowek             | 56.95 86.00 | L
+
+# Kampung dan desa untuk pembesaran dekat (tidak dipakai mesin): kampung | nama | timur utara
+kampung | Tambaksarioso | 46.20 84.27
+kampung | Pesapen Kulon | 48.86 84.30
+kampung | Wonoasih | 52.95 85.62
+kampung | Petireman | 52.85 86.02
+kampung | Sukodono | 52.85 84.28
+kampung | Jatipurwo | 53.62 85.25
+kampung | Kedondong | 54.20 85.55
+kampung | Bulaksari | 54.20 86.18
+kampung | Mrutu | 54.45 86.40
+kampung | Semarung | 53.90 87.05
+kampung | Bandarejo | 55.35 86.85
+kampung | Tambak Wedi | 56.25 86.42
+kampung | Bulak Banteng | 55.18 86.45
+kampung | Bulak Rukem | 54.62 85.85
+kampung | Kedungmangu | 54.70 85.05
+kampung | Dukuh Cempat | 57.62 84.95
+kampung | Bulak Cempat | 56.12 84.95
+kampung | Tanah Kali Kedinding | 56.20 84.35
+kampung | Kalilanjang | 57.62 84.32
+kampung | Pogot | 55.45 83.98
+kampung | Bogorame | 57.15 83.75
+kampung | Sidotopo Wetan | 54.85 83.72
+kampung | Bulak | 56.10 83.50
+kampung | Sukolilo | 58.72 82.45
+kampung | Rangkah | 55.95 82.62
+kampung | Kapaskrampung | 55.28 82.35
+kampung | Tambakan | 54.40 82.05
+kampung | Ngemplak | 54.45 81.55
+kampung | Plosobogen | 55.15 81.60
+kampung | Gersikan | 55.10 81.02
+kampung | Kalijudan | 57.10 81.45
+kampung | Babadan Trosuto | 58.35 81.30
+kampung | Wonosaritani | 58.72 81.05
+kampung | Joyodan | 56.45 80.85
+kampung | Dukuh Sutorejo | 57.70 80.65
+kampung | Kedungsroko | 54.92 80.62
+kampung | Kelanggri | 55.30 80.25
+kampung | Kalikepiting | 56.75 80.15
+kampung | Dukuh Gebang | 55.05 79.18
+kampung | Kepiting Kidul | 56.30 78.98
+kampung | Kalisari | 59.10 79.25
+kampung | Bagong Pasar | 53.45 78.80
+kampung | Bagong Sabrangan | 54.35 78.52
+kampung | Manyar Sabrangan | 55.45 78.50
+kampung | Gebang Putih | 57.70 78.50
+kampung | Pucangan | 53.52 78.10
+kampung | Kedungtomas | 55.30 77.75
+kampung | Ngasem Pajung | 57.42 77.90
+kampung | Dales | 56.92 77.42
+kampung | Klampis Ngasem | 56.10 77.38
+kampung | Menur Pumpungan | 55.02 77.10
+kampung | Krukah | 54.22 76.92
+kampung | Bratang Gede | 53.65 76.42
+kampung | Ngagel Rejo | 53.15 76.88
+kampung | Ngindenjangkungan | 55.15 76.18
+kampung | Semolowaru | 56.35 76.45
+kampung | Keputih | 59.02 77.10
+kampung | Medokan | 58.92 75.85
+kampung | Medokan Semampir | 57.20 75.62
+kampung | Panjang Jiwo | 54.88 75.42
+kampung | Kedung Baruk | 55.42 74.98
+kampung | Wonorejo | 58.55 75.20
+kampung | Sidosermo | 54.00 75.25
+kampung | Bendul Merisi | 52.70 75.42
+kampung | Margorejo | 52.20 74.85
+kampung | Jemur Wonosari | 52.10 73.90
+kampung | Tenggilis Mejoyo | 54.55 74.32
+kampung | Kendang | 53.45 73.55
+kampung | Kalirungkut | 55.75 74.02
+kampung | Rungkut Lor | 55.48 73.55
+kampung | Penjaringan Sari | 57.05 74.15
+kampung | Pandugo | 57.02 73.60
+kampung | Medokan Ayu | 58.62 73.60
+kampung | Karah | 49.85 75.28
+kampung | Kebon Jambangan | 49.35 74.55
+kampung | Kebon Agung | 49.40 73.70
+kampung | Kedurus | 48.82 74.70
+kampung | Kedurus Dukuh | 48.80 74.15
+kampung | Bukangan | 48.80 73.60
+kampung | Jajar Tunggal | 48.55 75.20
+kampung | Wiyung | 47.40 75.28
+kampung | Babatan | 45.95 75.42
+kampung | Dukuh Pakis | 49.15 77.10
+kampung | Pradah Kalikendal | 47.10 77.78
+kampung | Putat Gede | 47.95 77.78
+kampung | Ngesong | 48.65 78.18
+kampung | Dukuh Kupang | 50.35 78.68
+kampung | Kupang | 50.65 78.90
+kampung | Putat Wetan | 49.45 78.72
+kampung | Wonokiri | 50.85 77.10
+kampung | Sonokwijenan | 47.85 78.75
+kampung | Simomulyo | 48.95 79.62
+kampung | Simokuwagean | 50.05 80.25
+kampung | Tabanan | 45.90 79.42
+kampung | Gandel | 45.75 79.65
+kampung | Gedangsari | 46.20 80.82
+kampung | Tanjung Lor | 47.10 80.88
+kampung | Darmo Kulon | 47.75 80.48
+kampung | Donowati | 48.45 80.25
+kampung | Balong | 45.85 80.95
+kampung | Asemrowo | 49.62 81.90
+kampung | Genting | 49.85 82.66
+kampung | Kandangsapi | 51.05 82.28
+kampung | Margoyoso | 51.95 80.48
+kampung | Kedungdung | 51.85 79.32
+
+# Perairan: air | nama | timur utara | ukuran huruf 1..3
+air | Selat Madura | 55.60 88.45 | 3
+air | Kali Mas | 52.17 85.45 | 2
+air | Kali Pegirian | 53.12 81.98 | 1
+air | Kali Surabaya | 49.16 73.90 | 2
+air | Kanal Wonokromo | 53.90 75.94 | 2
+air | Kali Krembangan | 47.45 83.02 | 1
+air | Kali Anak | 48.68 84.72 | 1
+air | Kali Rungkut Mejoyo | 57.45 75.02 | 1
+air | Kali Mejoyo | 54.05 74.40 | 1
+air | Boezem Morokrembangan | 49.75 83.70 | 1
+air | Kolam Pelabuhan | 51.10 86.95 | 1
+
+# Jembatan bernama, ditandai "x" di lembar: jembatan | nama | timur utara | jenis (jalan/rel) | dasar
+jembatan | Jembatan Petekan | 52.17 84.95 | jalan | O
+jembatan | Jembatan Merah | 52.22 83.37 | jalan | L
+jembatan | Jembatan Semut | 52.35 82.66 | jalan | ?
+jembatan | Viaduk Kali Mas | 52.68 82.55 | rel | L
+jembatan | Jembatan Jagalan | 52.63 82.15 | jalan | ?
+jembatan | Jembatan Peneleh | 52.06 81.62 | jalan | L
+jembatan | Jembatan Ngemplak | 52.69 81.25 | jalan | O
+jembatan | Jembatan Genteng | 52.70 80.86 | jalan | O
+jembatan | Jembatan Simpang | 53.06 80.54 | jalan | O
+jembatan | Jembatan Gubeng | 53.52 80.14 | jalan | L
+jembatan | Jembatan Keputran | 52.90 79.42 | jalan | ?
+jembatan | Jembatan Ngagel | 52.88 77.62 | jalan | L
+jembatan | Jembatan Wonokromo | 52.07 76.40 | jalan | L
+jembatan | Jembatan Rel Wonokromo | 52.38 76.35 | rel | L
+jembatan | Pintu Air Jagir | 52.52 76.33 | jalan | O
+jembatan | Jembatan Panjang Jiwo | 54.77 75.71 | jalan | L
+jembatan | Jembatan Semampir | 53.45 84.87 | jalan | ?
+jembatan | Jembatan Nyamplungan | 53.04 84.52 | jalan | ?
+jembatan | Jembatan Pegirian | 53.00 84.08 | jalan | ?
+jembatan | Jembatan Pabean | 52.72 83.60 | jalan | ?
+jembatan | Jembatan Kapasan | 52.91 83.18 | jalan | L
+jembatan | Jembatan Gembong | 53.04 82.80 | jalan | ?
+jembatan | Jembatan Rel Pegirian | 53.19 82.65 | rel | L
+jembatan | Jembatan Pecindilan | 53.12 82.08 | jalan | ?
+jembatan | Jembatan Kali Anak | 48.78 84.20 | jalan | L
+jembatan | Jembatan Kali Krembangan | 46.44 84.20 | jalan | L
+
+# Gerbang di tepi peta: gerbang | nama | timur utara | arah | jenis
+gerbang | Gresik | 45.65 84.18 | barat | jalan
+gerbang | Gresik lewat Tandes | 45.65 81.00 | barat | jalan
+gerbang | Rel Babat | 45.65 81.23 | barat | rel
+gerbang | Menganti | 45.65 76.40 | barat | jalan
+gerbang | Wiyung | 45.65 75.32 | barat | jalan
+gerbang | Mojokerto | 48.80 73.15 | selatan | jalan
+gerbang | Rel Mojokerto | 49.88 73.15 | selatan | rel
+gerbang | Sidoarjo | 51.35 73.15 | selatan | jalan
+gerbang | Rel Sidoarjo | 51.42 73.15 | selatan | rel
+gerbang | Rungkut | 55.55 73.15 | selatan | jalan
+
+# Garis kuasa: milik | tanggal | nama | poligon wilayah Inggris-India
+# 10 November pagi: "perimeter divisi yang ada, meliputi dermaga di barat Kali Mas" (Brigade 49) dan timur Kali Mas (Brigade 9), beserta lapangan terbang (Kirby V hlm. 334). Lengkung selatannya dibaca dari jalan dan rel di lembar.
+milik | 1110 | Perimeter pelabuhan dan Morokrembangan | 48.95 84.42, 49.55 84.40, 50.45 84.50, 51.05 84.72, 51.55 84.82, 52.20 84.92, 52.62 85.00, 52.98 85.25, 53.10 85.80, 53.08 86.50, 52.95 87.00, 53.00 87.45, 53.60 87.60, 53.60 88.60, 48.60 88.60, 48.60 84.90
+# 15 November: garis timur-barat lewat Gedung Pengadilan, kanan di emplasemen di baratnya, kiri di Kali Mas; di timur sudah memegang Pabrik Gas dan emplasemen Sidotopo (Kirby V hlm. 335). Sisi barat laut dan timur laut dugaan.
+milik | 1115 | Garis Gedung Pengadilan | 48.95 84.42, 49.60 84.25, 50.35 83.95, 50.85 83.20, 51.05 82.70, 51.20 82.20, 51.75 82.25, 52.17 82.24, 52.70 82.28, 53.30 82.42, 53.95 82.70, 54.45 82.95, 54.55 83.60, 54.55 84.40, 54.70 85.10, 54.90 86.10, 54.75 86.90, 54.60 88.60, 48.60 88.60, 48.60 84.90
+
+# Jalan yang namanya ditulis di peta: jalan | nama alur di jejak.txt | tulisan | (dua sudut kotak bila hanya sebagian alurnya). Hanya nama kampung, pasar, dan tujuan yang sudah lazim pada 1945;
+# alur bernama pahlawan atau nama sesudah merdeka (Diponegoro, Ahmad Yani, Mayjen Sungkono, ...) sengaja tidak ditulis.
+jalan | Raya Darmo | Raya Darmo
+jalan | Kaliasin | Kaliasin
+jalan | Pasar Kembang | Pasar Kembang
+jalan | Kedungdoro | Kedungdoro
+jalan | Genteng | Genteng
+jalan | Jalan Raya Gubeng | Raya Gubeng
+jalan | Simpang Dukuh | Simpang Dukuh
+jalan | Ngemplak | Ngemplak
+jalan | Undaan | Undaan
+jalan | Peneleh | Peneleh
+jalan | Praban | Praban
+jalan | Bubutan | Bubutan
+jalan | Tembaan | Tembaan
+jalan | Kebonrojo | Kebonrojo
+jalan | Kembang Jepun | Kembang Jepun
+jalan | Karet | Karet
+jalan | Pabean | Pabean
+jalan | Panggung | Panggung
+jalan | Nyamplungan | Nyamplungan
+jalan | Pegirian | Pegirian
+jalan | Pesapen | Pesapen
+jalan | Kalimas Barat | Kalimas Barat
+jalan | Kalimas Timur | Kalimas Timur
+jalan | Krembangan | Krembangan
+jalan | Perak Timur | Perak Timur
+jalan | Tanjung Perak Barat | Perak Barat
+jalan | Jalan Jakarta | Jalan Jakarta
+jalan | Prapat Kurung | Prapat Kurung
+jalan | Kapasari | Kapasari
+jalan | Ngaglik | Ngaglik
+jalan | Tambaksari | Tambaksari
+jalan | Pacar Keling | Pacar Keling
+jalan | Kalibokor | Kalibokor
+jalan | Ngagel | Ngagel
+jalan | Keputran | Keputran
+jalan | Jalan Pandegiling | Pandegiling
+jalan | Arjuno | Arjuno
+jalan | Banyu Urip | Banyu Urip
+jalan | Trem Embong Malang | Embong Malang | 51.45 80.40, 52.25 81.20
+jalan | Trem Tunjungan | Tunjungan | 51.90 80.45, 52.45 81.45
+jalan | Jalan Raya Gresik pantai | Jalan Raya Gresik
+jalan | Jalan Tandes | Jalan Tandes
+jalan | Jalan Menganti | Jalan Menganti
+jalan | Jalan Wiyung | Jalan Wiyung
+jalan | Jalan Karah | Jalan Karah
+jalan | Jalan Jagir | Jalan Jagir
+jalan | Jalan Rungkut | Jalan Rungkut
+jalan | Jalan Manyar | Jalan Manyar
+jalan | Jalan Klampis | Jalan Klampis
+jalan | Jalan Kenjeran | Jalan Kenjeran
+jalan | Jalan Kedung Cowek | Jalan Kedung Cowek
+jalan | Jalan Sidotopo | Jalan Sidotopo
+jalan | Jalan Karangtembok | Karang Tembok
+jalan | Jalan Wonokusumo | Wonokusumo

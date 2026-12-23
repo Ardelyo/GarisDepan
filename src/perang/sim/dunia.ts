@@ -24,6 +24,7 @@ export interface Dunia {
   awal: Record<number, { milik: Uint8Array; utuh: Uint8Array }>;
   /** sel air dekat pantai menyalin pemilik sel darat terdekat supaya tepi pantai selalu terisi warna */
   bayang: Int32Array; bayangSumber: Int32Array;
+  /** semua lapisan mentah menurut namanya; dibaca aturan medan teater (laga.ts) */ lapis?: Record<string, Uint8Array>;
   /** beban medan gurun, rimba, dan rawa; hanya peta yang membawanya */ berat?: Uint8Array;
   /** lapisan yang berbeda pada tahun tertentu; dipasang duniaTahun() */ tambal?: Record<string, Tambal>;
   /** petak jalur.webp yang diganti menurut tahun */ jalurTahun?: { petak: number; tahun: number[]; s: number[] };
@@ -32,7 +33,7 @@ export interface Dunia {
 type Lapisan = 'rel' | 'jalan' | 'sungai' | 'berat';
 type Tambal = Partial<Record<Lapisan, { s: number[]; v: number[] }>>;
 
-interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[]; muson?: { n: string; basah: number[] }[]; jalurBaru?: Dunia['jalurBaru']; banjir1938?: number[]; tambal?: Dunia['tambal']; jalurTahun?: Dunia['jalurTahun']; sumber?: Dunia['sumber'] }
+interface Meta { km: [number, number]; sel: number; gw: number; gh: number; lapisan: string[]; negara: string[]; kota: Kota[]; muson?: { n: string; basah: number[] }[]; jalurBaru?: Dunia['jalurBaru']; banjir1938?: number[]; tambal?: Dunia['tambal']; jalurTahun?: Dunia['jalurTahun']; sumber?: Dunia['sumber']; /** jembatan peta kota: selnya, dan titiknya */ jembatan?: { s: number }[] }
 
 function hash2(x: number, y: number) {
   let h = Math.imul(x, 374761393) + Math.imul(y, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -57,7 +58,7 @@ function hitungMedan(i: number, jenis: number, L: Pick<Dunia, 'gunung' | 'hutan'
 export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
   const { gw, gh } = meta, n = gw * gh;
   const L = {} as Record<string, Uint8Array> & Pick<Dunia, 'gunung' | 'hutan' | 'jalan' | 'rel' | 'sungai'>;
-  meta.lapisan.forEach((k, i) => { L[k] = raw.slice(i * n, (i + 1) * n); });
+  meta.lapisan.forEach((k, i) => { L[k] = raw.slice(i * n, (i + 1) * n); }); for (const k of ['gunung', 'hutan', 'jalan', 'rel', 'sungai', 'kering']) L[k] ??= new Uint8Array(n); if (meta.jembatan) { const b = L.jembatan ??= new Uint8Array(n); for (const q of meta.jembatan) b[q.s] = 255; } // peta kota boleh tidak membawa lapisan yang tidak dipakainya
   const walk = new Uint8Array(n), pantai = new Uint8Array(n), laju = new Float32Array(n), tahan = new Float32Array(n), riak = new Float32Array(n);
   for (let i = 0; i < n; i++) walk[i] = L.jenis[i] === 1 || L.jenis[i] === 2 ? 1 : 0;
   // tepi peta tidak dipakai supaya tetangga 8 arah selalu sah
@@ -90,7 +91,7 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
     gw, gh, n, km: meta.km, sel: meta.sel, kode: meta.negara, kota: meta.kota, kotaDi, jenis: L.jenis, walk,
     gunung: L.gunung, hutan: L.hutan, jalan: L.jalan, rel: L.rel, sungai: L.sungai, kering: L.kering, pantai, laju, tahan, riak, ...musimDari(meta, L),
     awal: Object.fromEntries(meta.lapisan.filter(k => /^o\d{4}$/.test(k)).map(k => [+k.slice(1), { milik: L[k], utuh: L['i' + k.slice(1)] }])),
-    bayang: Int32Array.from(by), bayangSumber: Int32Array.from(bs),
+    bayang: Int32Array.from(by), bayangSumber: Int32Array.from(bs), lapis: L,
   };
 }
 
