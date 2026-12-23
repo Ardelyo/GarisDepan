@@ -1,12 +1,15 @@
 /** Pencarian jalan & suplai di kisi kasar 20 km (setengah resolusi). */
 import type { Dunia } from './dunia';
+import type { Khusus } from './negara';
 
 export class Kisi {
   w: number; h: number; n: number; sel = 20;
   darat: Uint8Array; biaya: Float32Array; laut: Uint8Array;
+  /** ongkos suplai tiap petak: sama dengan ongkos jalan, kecuali teaternya punya aturan logistik sendiri. biayaSup0 = tanpa gangguan gerilya */ biayaSup: Float32Array; biayaSup0: Float32Array;
+  /** petak berel atau di tepi sungai yang dilayari (hanya bila ada aturan logistik) */ jalurAngkut: Uint8Array;
   private g: Float32Array; private dari: Int32Array; private cap: Int32Array; private stempel = 0;
   private T: Tumpukan; private S: Tumpukan;
-  constructor(public D: Dunia) {
+  constructor(public D: Dunia, A?: Khusus, tahun = 9999) {
     this.w = D.gw >> 1; this.h = D.gh >> 1; const n = this.n = this.w * this.h;
     this.darat = new Uint8Array(n); this.biaya = new Float32Array(n); this.laut = new Uint8Array(n);
     for (let y = 0; y < this.h; y++) for (let x = 0; x < this.w; x++) {
@@ -18,6 +21,7 @@ export class Kisi {
       const j = y * this.w + x; this.darat[j] = l >= 1 ? 1 : 0; this.laut[j] = air >= 3 ? 1 : 0;
       this.biaya[j] = l ? Math.min(4, c / l) * (rel > 40 ? .36 : jl > 40 ? .5 : 1) : 1;
     }
+    this.biayaSup = this.biayaSup0 = this.biaya; this.jalurAngkut = new Uint8Array(0); if (A?.logistik) this.susunLogistik(A, tahun);
     this.wakilSel = new Int32Array(n);
     for (let j = 0; j < n; j++) {
       const o = ((j / this.w) | 0) * 2 * D.gw + (j % this.w) * 2; let r = o;
@@ -26,6 +30,21 @@ export class Kisi {
     }
     this.g = new Float32Array(n); this.dari = new Int32Array(n); this.cap = new Int32Array(n);
     this.T = new Tumpukan(n * 6); this.S = new Tumpukan(n * 5);
+  }
+  /** Jauh dari rel, sungai yang dilayari, dan pelabuhan, gerobak dan kuli memakan sendiri muatannya: ongkosnya naik tajam. */
+  private susunLogistik(A: Khusus, tahun: number) {
+    const L = A.logistik!, { D, w, h, n } = this, belum = new Uint8Array(D.n); const kota = (i: number) => { for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) if (D.kotaDi[i + y * D.gw + x]) return true; return false; };
+    // ruas yang belum dibangun pada tahun mulai; simpul di dekat kota dibiarkan karena biasanya dipakai jalur lama juga
+    for (const q of D.jalurBaru ?? []) if (q.jenis === 'rel' && q.buka > tahun) for (const i of q.s) if (!kota(i)) belum[i] = 1; const R = this.jalurAngkut = new Uint8Array(n); this.biayaSup0 = new Float32Array(n);
+    for (const [, p] of L.kapal) for (let i = 1; i < p.length; i++) {
+      const [ax, ay] = A.proyeksi(p[i - 1][0], p[i - 1][1]), [bx, by] = A.proyeksi(p[i][0], p[i][1]), k = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 10));
+      for (let q = 0; q <= k; q++) { const X = Math.floor((ax + (bx - ax) * q / k) / 20), Y = Math.floor((ay + (by - ay) * q / k) / 20); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = X + dx, y = Y + dy; if (x < 1 || y < 1 || x >= w - 1 || y >= h - 1) continue; const j = y * w + x; if (this.darat[j]) R[j] = 2; } }
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const j = y * w + x; if (!this.darat[j]) { this.biayaSup0[j] = 1; continue; } let rel = 0, jl = 0, c = 0, l = 0; for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const i = (y * 2 + dy) * D.gw + x * 2 + dx; if (D.walk[i]) { l++; c += 1 / D.laju[i]; if (!belum[i]) rel = Math.max(rel, D.rel[i]); jl = Math.max(jl, D.jalan[i]); } }
+      const medan = Math.max(.8, Math.min(1.7, .55 + .45 * c / l)); if (rel > 120) { R[j] = 1; this.biayaSup0[j] = L.rel; } else this.biayaSup0[j] = R[j] ? L.sungai : (jl > 120 ? L.jalan : L.lain) * medan;
+    }
+    this.biayaSup = this.biayaSup0.slice();
   }
   idx(x: number, y: number) { return Math.min(this.h - 1, Math.max(0, (y / this.sel) | 0)) * this.w + Math.min(this.w - 1, Math.max(0, (x / this.sel) | 0)); }
   /** sel penuh (10 km) yang mewakili sel kasar: sel darat pertama */
@@ -73,7 +92,7 @@ export class Kisi {
         const X = cx + (d === 0 ? 1 : d === 1 ? -1 : 0), Y = cy + (d === 2 ? 1 : d === 3 ? -1 : 0);
         if (X < 0 || Y < 0 || X >= w || Y >= this.h) continue; const j = Y * w + X;
         if (!this.darat[j] || !boleh(this.wakil(j))) continue;
-        const ng = k + this.biaya[j]; if (ng < keluar[j] - 1e-4) { keluar[j] = ng; S.push(j, ng); }
+        const ng = k + this.biayaSup[j]; if (ng < keluar[j] - 1e-4) { keluar[j] = ng; S.push(j, ng); }
       }
     }
     return !S.n;
