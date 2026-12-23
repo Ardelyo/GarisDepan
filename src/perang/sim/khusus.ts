@@ -119,7 +119,7 @@ export class Siasat {
       case 'berdiri': return this.berdiri(a, b, p);
       case 'banjir': this.pasangBanjir(); return true;
       case 'kabar': return true;
-      case 'susun': { const ada = new Set(s.U.map(u => u.nama)), L = (p.satuan ?? []).filter(l => { const k = this.k(l.kota); return k && !(l.nama && ada.has(l.nama)) && s.kawan(a, this.pemilik(k)); }); s.susunLetak(a, L); return L.length > 0; }
+      case 'susun': { const ada = new Set(s.U.map(u => u.nama)), L = (p.satuan ?? []).filter(l => { const k = this.k(l.kota); return k && !(l.nama && ada.has(l.nama)) && s.kawan(a, this.pemilik(k)); }); const lama = new Set(s.U.map(u => u.id)); s.susunLetak(a, L); s.komando?.sambut(s.U.filter(u => !lama.has(u.id))); return L.length > 0; }
     }
   }
   /** Jawaban pemain atas permintaan jalan. Diam sampai dua hari dibaca sebagai penolakan. */
@@ -198,7 +198,7 @@ export class Siasat {
       if (s.hari > h + (r.batas ?? 70)) { z.usai = true; lepas(); continue; }
       if (s.kawan(id, milik) && s.hari >= h) { // tujuannya sudah di tangan kawan: cukup diantar
         if (r.antar) { const uu = z.unit.map(i => s.uMap.get(i)).filter((u): u is Korps => !!u && u.tugas === r.nama); if (!uu.length && s.hari < h + 6) { /* menunggu korpsnya dipilih di bawah */ } else { const u = uu.find(q => Math.hypot(q.x - e.x, q.y - e.y) > 120 && !q.jalur); if (u) { if (s.hari < h + 20 && !s.kirim(u, e.x, e.y, true, 2e5)) continue; u.jaga = null; u.tugas = undefined; z.unit = z.unit.filter(i => i !== u.id); continue; } z.usai = true; lepas(); continue; } }
-        else { z.usai = true; lepas(); continue; }
+        else { const l = s.pulau && r.darat && r.lanjut && !terus ? this.k(r.lanjut) : undefined; if (l && s.musuh(id, this.pemilik(l))) z.terus = true; /* lawan sudah mengosongkannya: teruskan ke tujuan berikutnya */ else { z.usai = true; lepas(); } continue; }
       }
       z.unit = z.unit.filter(i => { const u = s.uMap.get(i); if (u?.tugas !== r.nama) return false; if (!sendiri || !u.op && (!u.jaga || Math.hypot(u.jaga[0] - a.x, u.jaga[1] - a.y) < 60)) return true; u.tugas = undefined; return false; /* pemain sudah memberinya perintah lain */ }); if (!s.kawan(id, this.pemilik(a)) || s.hari < z.tunda) continue;
       if (r.sesudah && !r.sesudah.every(q => { const k = this.k(q); return !k || s.kawan(id, this.pemilik(k)); })) continue;

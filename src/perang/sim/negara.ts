@@ -89,7 +89,7 @@ export interface Letak {
 export interface DataPeran {
   /** tujuan dalam satu kalimat */ teks: string; /** perang dihentikan dan dinilai pada tanggal ini */ akhir: string;
   /** Kota yang dibandingkan dengan sejarah, dari yang pertama sampai yang terakhir jatuh. `sejarah`: tanggal jatuhnya */ tempat: { nama: string; kota: string; sejarah?: string }[];
-  /** peran penyerang: dinilai dari cepatnya merebut `tempat`, dan selesai begitu semuanya dipegang */ menyerang?: boolean; /** perannya selesai begitu tempat terakhir lepas; yang tertinggal di darat dihitung tertawan */ tuntas?: boolean;
+  /** peran penyerang: dinilai dari cepatnya merebut `tempat`, dan selesai begitu semuanya dipegang */ menyerang?: boolean; /** perannya selesai begitu tempat terakhir lepas; yang tertinggal di darat dihitung tertawan */ tuntas?: boolean; /** negaranya menyerah di pulau lain bukan salah komando ini: yang masih dipegang dan masih hidup hari itu tetap dihitung */ mandiri?: boolean;
   /** nilai = 50 + hari x rata-rata selisih hari + selamat x (bagian satuan selamat - patokan); bawaan 3, 40, .5 */ nilai?: { hari?: number; selamat?: number; patokan?: number; /** selisih satu tempat dihitung paling banyak sekian hari, supaya satu benteng tidak menutup semua yang lain */ batas?: number }; /** nilai terkecil yang disebut berhasil; bawaan 50 */ lulus?: number;
   /** tujuan babak demi babak, urut tanggal */ babak?: { sampai: string; teks: string }[];
 }

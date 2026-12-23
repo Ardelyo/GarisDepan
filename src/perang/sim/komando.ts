@@ -46,6 +46,7 @@ export class Komando {
   private milikPemain(u: Korps) { const r = this.s.siasat?.daftarRencana(u.nat).find(q => !q.usai && q.r.satuan?.split('|').some(n => u.nama.startsWith(n))); return r ? !this.luar(r.r) : this.di(u.x, u.y); }
   /** pembagian awal; satuan baru yang lahir belakangan dibagi menurut tempat lahirnya (lihat Sim.buat) */
   bagi() { for (const u of this.s.U) if (u.nat === this.s.pemain) this.setel(u, !this.milikPemain(u)); this.rapikanOp(); }
+  /** bala bantuan yang baru tersusun: yang namanya disebut rencana komando ini ikut dipegang pemain di mana pun ia turun */ sambut(uu: Korps[]) { for (const u of uu) if (u.nat === this.s.pemain && u.wakil && this.milikPemain(u)) this.setel(u, false); }
   private setel(u: Korps, wakil: boolean) { if (wakil) u.wakil = true; else u.wakil = undefined; }
 
   /** Pemain mengambil alih satuan jenderal. Satuannya berhenti dari operasi jenderal dan menunggu perintah di tempat. */
