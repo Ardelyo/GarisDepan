@@ -162,4 +162,4 @@ describe('tujuan perang tertulis', () => {
   });
 });
 
-it('Eropa tidak memakai satu pun aturan khusus, dan Asia belum terdaftar di rilis', () => { expect(TEATER.eropa!.khusus).toBeUndefined(); expect(TEATER.eropa!.rumpun).toBeUndefined(); expect(TEATER_ASIA.khusus).toBeDefined(); expect(SKENARIO.some(k => k.teater === 'asia' && k.id !== 'uji')).toBe(false); });
+it('Eropa tidak memakai satu pun aturan khusus, dan skenario Asia ikut di rilis', () => { expect(TEATER.eropa!.khusus).toBeUndefined(); expect(TEATER.eropa!.rumpun).toBeUndefined(); expect(TEATER_ASIA.khusus).toBeDefined(); expect(SKENARIO.filter(k => k.teater === 'asia' && k.id !== 'uji').map(k => k.id)).toEqual(['tiongkok37', 'pasifik41']); });
