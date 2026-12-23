@@ -138,6 +138,7 @@ export class RupaPulau {
     const P = s.pulau; if (!P || !s.U.some(u => u.keluar && u.nat === s.pemain && u.keadaan !== 'laut')) return; const terang = tema === 1;
     for (const q of P.daftarPelabuhan(s.pemain, false)) { const m = s.U.filter(u => u.keluar === q.kota.n && u.nat === s.pemain && u.keadaan !== 'laut'); if (!m.length || !q.dipegang) continue; const [x, y] = K.kePx(q.kota.x, q.kota.y), r = 13 + 2 * Math.sin(this.t * 2), [ex, ey] = K.kePx(...T.khusus!.proyeksi(...q.p.keluar)); c.save(); c.strokeStyle = terang ? '#1f5f63' : '#a9dcd6'; c.lineWidth = 1.6; c.globalAlpha = .85; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.globalAlpha = .4; c.setLineDash([2, 7]); c.lineCap = 'round'; c.lineDashOffset = -this.t * 9; c.beginPath(); const L = Math.hypot(ex - x, ey - y) || 1; c.moveTo(x + (ex - x) / L * r, y + (ey - y) / L * r); c.lineTo(ex, ey); c.stroke(); c.restore(); const l = Math.max(5, Math.min(10, 4 + K.z * 4)); for (let i = 0; i < Math.min(3, m.length + 1); i++) this.kapal(c, x + (ex - x) / L * (r + l * 2) - (ey - y) / L * (i - 1) * l * 1.6, y + (ey - y) / L * (r + l * 2) + (ex - x) / L * (i - 1) * l * 1.6, l, Math.atan2(ey - y, ex - x) + .5, s.pemain, tema, 'angkut', .9, false); }
   }
+  /** peta daratan yang punya komando: hanya panah rencananya */ panahRencana(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number) { if (!s.komando) return; this.rancangan(c, K, s, tema); this.rencana(c, K, s, tema); }
   /** Rencana staf milik pemain yang menunggu keputusannya: garis putus dengan warna sendiri dan lingkaran sasaran yang bisa diketuk. */
   private rencana(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number) {
     if (K.z > 1.6 || s.pemain < 0) return; for (const q of rencanaSiap(s).slice(0, 3)) {
@@ -151,7 +152,7 @@ export class RupaPulau {
   }
   /** ladang, lapangan, atau sasaran rencana staf di bawah jari */
   kenaTempat(K: Kamera, s: Sim, px: number, py: number): Tempat | null {
-    const P = s.pulau; if (!P) return null; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
+    const P = s.pulau; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } if (!P) return null; const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
   }
 }
 /** pijakan yang masih muda memang belum tersambung ke mana pun; itu bukan kepungan */
@@ -159,7 +160,7 @@ export const baruMendarat = (s: Sim, u: { pijak?: [number, number, number] }) =>
 export interface Tempat { jenis: 'ladang' | 'lapangan' | 'rencana'; nama: string }
 /** Rencana staf pemain yang belum dijalankan dan sudah bisa dijalankan, menurut urutan jadwalnya. */
 export function rencanaSiap(s: Sim) {
-  const S = s.siasat; if (!s.pulau || !S || s.pemain < 0) return []; const o: { r: ReturnType<typeof S.daftarRencana>[number]['r']; hari: number; a: { x: number; y: number }; e: { x: number; y: number } }[] = [];
+  const S = s.siasat; if (!s.pulau && !s.komando || !S || s.pemain < 0) return []; const o: { r: ReturnType<typeof S.daftarRencana>[number]['r']; hari: number; a: { x: number; y: number }; e: { x: number; y: number } }[] = [];
   for (const q of S.daftarRencana(s.pemain)) { if (q.usai || q.berlayar || S.X.rencana[q.r.nama]?.mulai !== undefined || s.komando?.luar(q.r)) continue; const a = S.k(q.r.dari), e = S.k(q.r.ke); if (a && e && s.kawan(s.pemain, s.M.milik[a.s]) && s.musuh(s.pemain, s.M.milik[e.s])) o.push({ r: q.r, hari: q.hari, a, e }); }
   return o.sort((a, b) => a.hari - b.hari);
 }

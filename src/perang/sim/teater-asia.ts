@@ -270,4 +270,18 @@ export const TEATER_ASIA: Teater = {
   besar: ['JP', 'CN', 'UK', 'US', 'SU'], kapitulasi: { CN: .14, UK: .3, US: .55, NL: .8, MZ: .5, TH: .75, IC: .5, SX: .12, GX: .2, YN: .25, SC: .2, CP: .2, MA: .2, JP: .5, SU: .04 },
   agresif: { JP: 1.15, CN: .85, UK: .8, US: .8, NL: .7, SU: 1.1, TH: .7, MZ: .5, MJ: .6, NJ: .4, GX: .9, CP: .8 }, operasi: { JP: 5, CN: 3, UK: 2, SU: 5 }, pendarat: {}, selera: {}, ringan: { CN: .9, NL: .8, US: .85 }, gentarDingin: [], pengalaman: { JP: .35, CP: .4 }, penerus: [], tahunAsli: 1937, lebur: {},
   rumpun: [['CN', 'CP', 'MA', 'GX', 'YN', 'SX', 'SC'], ['IC', 'TH'], ['JP', 'MZ']], iklim: 'asia', khusus: KHUSUS,
+  // peta sebesar ini tidak harus dipegang seluruhnya: pemain boleh memegang satu perang, sisanya dijalankan jenderal
+  komando: {
+    JP: [
+      { id: 'selatan', nama: 'Selatan', skenario: ['pasifik41'], teks: 'Malaya, Filipina, Hindia Belanda, dan Birma. Perangnya di seberang laut.', jenderal: 'markas besar', wilayah: [[[91, 27.5], [97.3, 28.2], [98.6, 24.5], [101.5, 22.6], [105.3, 23.2], [108, 21.6], [111, 20.4], [117.5, 20.6], [119, 25.8], [123, 26], [127, 21], [150, 21], [150, -13], [91, -13]]], bingkai: [[97, 21], [126, -1]] },
+      { id: 'tiongkok', nama: 'Tiongkok', skenario: ['pasifik41'], teks: 'Garis panjang dari Kanton sampai Paotow, melawan tentara terbesar di benua ini.', jenderal: 'markas besar', wilayah: [[[97.3, 28.2], [98.6, 24.5], [101.5, 22.6], [105.3, 23.2], [108, 21.6], [111, 20.4], [117.5, 20.6], [119, 25.8], [122.6, 28], [123, 33], [119.8, 39.8], [115.5, 42.2], [106, 42.2], [97, 40]]], bingkai: [[104, 41], [122, 22.5]] },
+    ],
+    UK: [
+      { id: 'malaya', nama: 'Malaya dan Borneo', skenario: ['pasifik41'], teks: 'Semenanjung karet dan timah, dengan pangkalan laut di ujungnya.', wilayah: [[[97.5, 10.5], [104, 8.5], [119.5, 8], [119.5, 3], [115, .8], [109.5, .8], [104.6, .9], [102.4, 1.2], [97.5, 6]]], bingkai: [[98.5, 9], [106, .5]] },
+      { id: 'birma', nama: 'Birma dan India', skenario: ['pasifik41'], teks: 'Jalan ke Tiongkok, dan gerbang India sesudahnya.', wilayah: [[[60, 39], [97.3, 28.8], [98.6, 24.5], [101.5, 21.5], [97.8, 17.5], [99.3, 11], [97.5, 5], [60, 5]]], bingkai: [[88, 27.5], [100, 13]] },
+    ],
+  },
+  front: { gabung: 420, ancam: 200, kota: 60, daerah: [
+    { nama: 'Malaya', wilayah: [[99.5, 7], [102.5, 6.6], [104.8, 3], [104.6, 1.5], [103.4, 1.55], [100, 3.5]] }, { nama: 'Singapura', wilayah: [[103.4, 1.55], [104.6, 1.5], [104.6, .9], [103.3, .9]] }, { nama: 'Birma', wilayah: [[94, 27], [98, 27.5], [98.6, 24], [101, 21.5], [97.8, 18], [99.3, 11], [97.5, 10], [92.5, 20.5]] }, { nama: 'Luzon', wilayah: [[119.5, 19], [122.5, 19], [124.5, 12.4], [120, 13.4]] }, { nama: 'Jawa', wilayah: [[105, -5.7], [114.6, -6.7], [114.6, -8.9], [105, -7.4]] },
+  ] },
 };

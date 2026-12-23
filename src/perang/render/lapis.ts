@@ -63,7 +63,7 @@ export class Lapis {
     const { c, K, cv } = this, W = K.W, H = K.H; this.t += dt; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (!s) return;
     const D = this.D, B = this.skala; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
     this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { if (!this.tanpaNama) this.namaNegara(s, dt); if (this.pulau.aktif) this.kotaPulau(s, dt); else this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
-    if (this.pulau.aktif) this.pulau.bawah(c, K, s, this.tema); this.operasiSemua(s, dt, B);
+    if (this.pulau.aktif) this.pulau.bawah(c, K, s, this.tema); else if (s.komando) this.pulau.panahRencana(c, K, s, this.tema); this.operasiSemua(s, dt, B);
     this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); if (s.laga) this.rupa.kepung(c, K, s, this.tema, D / 2, u => this.posisi(u)); else this.angkaFront(s, dt, B); // jumlah orang di kota hanya taksiran
     if (this.hantu) this.contoh(s, this.hantu, B);
     this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B); if (this.rupa.aktif) this.rupa.medan.gambarAtas(c, K, this.tema);

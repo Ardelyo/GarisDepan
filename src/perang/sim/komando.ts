@@ -12,6 +12,7 @@ export interface DataKomando {
   /** bujur dan lintang; di teater tanpa proyeksi, satuan peta. Laut di antaranya ikut masuk */ wilayah: LL[][];
   /** sebutan pemimpin satuan di luar komando ini; bawaan "jenderal" */ jenderal?: string;
   /** satu kalimat di layar pilih */ teks?: string;
+  /** hanya di skenario ini; kosong = semua skenario teaternya */ skenario?: string[];
   /** tulisan pembuka perang untuk komando ini, menggantikan milik skenarionya */ pembuka?: string;
   /** kotak yang dibingkai kamera pembuka: barat laut dan tenggara. Bawaan: kotak wilayahnya */ bingkai?: [LL, LL];
 }
@@ -19,13 +20,13 @@ export interface DataKomando {
 export interface Tambahan { id: string; kas: { orang: number; industri: number; udara: number; mendarat?: number; antre: Negara['antre']; ulang: Tipe | null } }
 export interface Rancangan { id: string; nama: string; /** siap: pasukannya sedang dikumpulkan */ status: 'siap' | 'jalan'; p: [number, number][]; /** hari perang rencananya dimulai */ hari: number }
 
-export const daftarKomando = (kode: string): DataKomando[] => T.komando?.[kode] ?? [];
+export const daftarKomando = (kode: string, sk: string): DataKomando[] => (T.komando?.[kode] ?? []).filter(k => !k.skenario || k.skenario.includes(sk));
 
 export class Komando {
   readonly data: DataKomando; private peta: Uint8Array;
   /** jenderal sedang memberi perintah: operasi yang lahir saat ini miliknya */ sedang = false;
   constructor(private s: Sim, public X: Tambahan) {
-    this.data = daftarKomando(NEGARA[s.pemain].kode).find(k => k.id === X.id)!; const { D } = s, g = D.gw, pr = T.khusus?.proyeksi ?? ((a: number, b: number): [number, number] => [a, b]); this.peta = new Uint8Array(D.n);
+    this.data = daftarKomando(NEGARA[s.pemain].kode, s.sk.id).find(k => k.id === X.id)!; const { D } = s, g = D.gw, pr = T.khusus?.proyeksi ?? ((a: number, b: number): [number, number] => [a, b]); this.peta = new Uint8Array(D.n);
     for (const w of this.data.wilayah) {
       const p = w.map(q => pr(q[0], q[1])), x = p.map(q => q[0]), y = p.map(q => q[1]), sel = (v: number, n: number) => Math.max(0, Math.min(n - 1, Math.floor(v / 10)));
       for (let b = sel(Math.min(...y), D.gh); b <= sel(Math.max(...y), D.gh); b++) for (let a = sel(Math.min(...x), g); a <= sel(Math.max(...x), g); a++) if (!this.peta[b * g + a] && dalamPoligon((a + .5) * 10, (b + .5) * 10, p)) this.peta[b * g + a] = 1;
@@ -88,7 +89,7 @@ function sisaJalur(o: Operasi): [number, number][] { let d = o.maju, i = 1; for 
 /** Pemain memilih komando, atau null untuk memegang semuanya. Aman dipanggil kapan saja di tengah perang. */
 export function pimpin(s: Sim, id: string | null): Komando | null {
   const n = s.N[s.pemain]; if (!n) return null;
-  if (id === null || !daftarKomando(NEGARA[n.id].kode).some(k => k.id === id)) { const k = s.komando; if (k) { n.orang += k.X.kas.orang; n.industri += k.X.kas.industri; n.antre.push(...k.X.kas.antre); s.komando = null; for (const u of s.U) if (u.jenderal) u.jenderal = undefined; for (const o of s.O) if (o.wakil) o.wakil = undefined; } return null; }
+  if (id === null || !daftarKomando(NEGARA[n.id].kode, s.sk.id).some(k => k.id === id)) { const k = s.komando; if (k) { n.orang += k.X.kas.orang; n.industri += k.X.kas.industri; n.antre.push(...k.X.kas.antre); s.komando = null; for (const u of s.U) if (u.jenderal) u.jenderal = undefined; for (const o of s.O) if (o.wakil) o.wakil = undefined; } return null; }
   const kas = s.komando?.X.kas ?? { orang: 0, industri: 0, udara: 0, antre: [], ulang: null }; const k = s.komando = new Komando(s, { id, kas }); k.bagi();
   if (!kas.orang && !kas.industri) { let a = 0, b = 0; for (const u of s.U) if (u.nat === n.id) { b += u.men; if (u.jenderal) a += u.men; } const r = b ? a / b : 0; kas.orang = n.orang * r; kas.industri = n.industri * r; n.orang -= kas.orang; n.industri -= kas.industri; } return k;
 }

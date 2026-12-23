@@ -42,7 +42,7 @@ export function pulihkan(D: Dunia, sk: string, json: string, m: Uint8Array): Sim
   s.M.hitungUlang(); if (m.length >= n * 9) for (let k = 0; k < s.M.nFront; k++) { const i = s.M.front[k]; s.M.laju[i] = m[n * 7 + i] / 4; s.M.penyerang[i] = m[n * 8 + i]; } for (const i of j.pulih ?? []) if (s.M.diFront[i] < 0) s.M.pulih.add(i);
   for (const [i, ke, tunda] of j.alih ?? []) s.M.serahkan(i, ke, tunda); // daerah yang sedang berpindah tangan antar-sekutu melanjutkan perpindahannya
   if (s.siasat && j.X) s.siasat.pulihkan(j.X); if (s.laga && j.L) s.laga.pulihkan(j.L); if (s.pulau && j.P) s.pulau.pulihkan(j.P); for (const q of s.N) if (q.hidup && q.ikut) s.suplai(q); for (const q of s.N) if (q.hidup && q.lemah) s.mulaiGelombang(q); for (const u of [...s.U]) if (u.keadaan === 'laut' && !u.op && !u.jalur) s.pulangLaut(u); // simpanan lama bisa berisi korps yang tersangkut di laut
-  if (j.K && daftarKomando(NEGARA[s.pemain]?.kode).some(k => k.id === j.K.id)) s.komando = new Komando(s, j.K); if (j.G) s.peran = new Peran(s, j.G);
+  if (j.K && daftarKomando(NEGARA[s.pemain]?.kode, s.sk.id).some(k => k.id === j.K.id)) s.komando = new Komando(s, j.K); if (j.G) s.peran = new Peran(s, j.G);
   s.rantai = rantaiFront(s); s.kej.length = 0; return s;
 }
 const pipa = async (d: Uint8Array, t: CompressionStream | DecompressionStream) => new Response(new Blob([d as BlobPart]).stream().pipeThrough(t as ReadableWritablePair<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>)).arrayBuffer();
