@@ -153,6 +153,9 @@ void main(){
     if(uTema==0){ float sisi=step(.75,X.r); float ha=smoothstep(uTebal*3.2+4.,0.,px); hsl=mix(hsl,vec3(.208,.275,.341),ha*ha*.62*sisi*tepi); hsl=mix(hsl,hsl*.6,smoothstep(lb+3.*uDpr,lb*.5,px)*.4*tepi*(1.-sisi)); }
     vec2 n=gr/max(length(gr),1e-5); vec2 tl=c/max(uRes.x,uRes.y); float ca=dot(n,tl)*length(tl)*uCA; /* sisi panjang: di layar mendatar geserannya tetap tipis */ vec3 pc=vec3(px-ca,px,px+ca); vec3 ln=1.-smoothstep(vec3(lb*.5-.7),vec3(lb*.5+.7),abs(pc)); 
     vec3 cl=uTema==0?mix(vec3(.70,.735,.755),vec3(.95,.965,.97),hot):uTema==1?mix(vec3(.90,.83,.755),vec3(1.,.95,.88),hot):mix(vec3(.86,.62,.68),vec3(1.,.86,.88),hot);
+#ifdef KOTA
+    if(uTema==1){ ln=1.-smoothstep(vec3(lb*.68-.7),vec3(lb*.68+.7),abs(pc)); float pg=1.-smoothstep(lb*.68+.7*uDpr,lb*.68+2.1*uDpr,abs(px)); hsl=mix(hsl,vec3(.36,.15,.13),pg*.82*tepi); } // jalan di Atlas juga putih: garisnya diberi pinggiran gelap
+#endif
     float bl=exp(-px/(uTebal*1.5+2.*uDpr)); hsl+=cl*bl*hot*(uTema==1?.20:.24)*tepi; hsl=mix(hsl,cl,ln*tepi*(uTema==1?.92:1.));
   }
   hsl=mix(hsl,uTema==0?vec3(.585,.630,.610):uTema==1?vec3(.235,.215,.180):vec3(.600,.625,.665),smoothstep(-.7,.3,luar)*.9); hsl*=bayang; hsl+=(h21(fr+fract(uT)*61.)-.5)*(uTema==1?.008:.014);
