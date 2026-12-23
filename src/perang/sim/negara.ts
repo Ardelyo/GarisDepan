@@ -182,8 +182,8 @@ export let NEGARA: NegaraMeta[] = T.negara, EKONOMI = T.ekonomi, ARMADA = T.arma
 export function pasangTeater(id: IdTeater): Teater { const t = TEATER[id]; if (!t) throw new Error(`teater ${id} tidak ada`); if (t !== T) { T = t; NEGARA = t.negara; EKONOMI = t.ekonomi; ARMADA = t.armada; } return t; }
 /** semua skenario dari semua teater, urut tampil */
 export const SKENARIO: Skenario[] = Object.values(TEATER).flatMap(t => t!.skenario);
-/** Sakelar teater Asia. Ubah menjadi true setelah public/peta/asia ikut dirilis; sebelum itu menu tidak menampilkan peta yang tidak ada. */
-export const ASIA_AKTIF: boolean = false;
+/** Sakelar teater Asia. Petanya ada di public/peta/asia; false menyembunyikannya dari menu dan simpanannya tidak bisa dibuka. */
+export const ASIA_AKTIF: boolean = true;
 /** Tambahkan teater beserta skenarionya. Aman dipanggil berulang. */
 export function daftarkanTeater(t: Teater) { if (TEATER[t.id]) return; TEATER[t.id] = t; SKENARIO.push(...t.skenario); }
 export const cariSkenario = (id: string) => SKENARIO.find(k => k.id === id);
