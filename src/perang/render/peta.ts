@@ -259,13 +259,14 @@ export class PetaGL {
    * Kirim hanya potongan yang nilainya benar-benar berubah.
    * Sel front diperiksa tiap bingkai (tetangganya bergilir tiga) supaya geraknya sub-piksel; sisa baris kotor (tanah di belakang yang memulihkan diri) dicicil.
    */
-  unggah(M: Medan, hari: number, semua = false) {
+  /** @param deras tanah sedang berpindah seluas negeri: semua baris yang berubah dikirim pada bingkai yang sama, supaya baris yang bertetangga tidak menampilkan hari yang berbeda */
+  unggah(M: Medan, hari: number, semua = false, deras = false) {
     this.hari = hari; if (this.hilang) return; const { gw, gh } = this.D, K = M.kotor; if (this.penuh) semua = true;
     if (semua) { this.penuh = false; this.sel(M, hari, 0, this.D.n, true); this.xa.fill(gw); this.xb.fill(-1); K.fill(0); this.kirim(0, 0, gw, gh); return; }
     const g = this.gilir = (this.gilir + 1) % 3; for (let k = 0; k < M.nFront; k++) { const i = M.front[k]; if (k % 3 === g) { this.sel(M, hari, i - 1, i + 2, false); this.sel(M, hari, i - gw, i - gw + 1, false); this.sel(M, hari, i + gw, i + gw + 1, false); } else this.sel(M, hari, i, i + 1, false); }
     // Umur arsiran dihitung shader dari cap tanggal, jadi baris diam tidak perlu dikirim ulang. Sapuan kecil ini hanya menghapus cap yang kedaluwarsa.
     for (let k = 0; k < 3; k++) { K[this.ke] = 1; this.ke = (this.ke + 1) % gh; }
-    for (let k = 0, n = 0; k < gh && n < 48; k++) { const y = this.keS; this.keS = (y + 1) % gh; if (K[y]) { K[y] = 0; n++; this.sel(M, hari, y * gw, (y + 1) * gw, false); } }
+    for (let k = 0, n = 0, batas = deras ? gh : 48; k < gh && n < batas; k++) { const y = this.keS; this.keS = (y + 1) % gh; if (K[y]) { K[y] = 0; n++; this.sel(M, hari, y * gw, (y + 1) * gw, false); } }
     // gabungkan baris berdekatan menjadi kotak selama kotaknya tetap padat: satu panggilan kira-kira semahal 1500 sel
     const { xa, xb } = this; let y0 = -1, y1 = 0, a = 0, b = 0;
     for (let y = 0; y < gh; y++) {

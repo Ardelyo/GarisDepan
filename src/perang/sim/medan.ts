@@ -102,6 +102,7 @@ export class Medan {
 
   serahkan(i: number, ke: number, tunda: number) { if (!this.alih.has(i) && this.milik[i] !== ke) this.alih.set(i, { ke, tunda }); }
   /** daftar serah terima yang belum selesai, untuk simpanan */ get daftarAlih(): [number, number, number][] { return [...this.alih].map(([i, q]) => [i, q.ke, Math.round(q.tunda * 1000) / 1000]); }
+  /** ada serah terima yang belum selesai */ get sibukAlih() { return this.alih.size > 0; }
   /** masih ada sel milik negara ini yang menunggu diserahkan */ menunggu(nat: number) { for (const i of this.alih.keys()) if (this.milik[i] === nat) return true; return false; }
   /** sel ini sedang menunggu giliran diserahkan */ berpindah(i: number) { return this.alih.has(i); }
   /** negara yang menyerah tidak lagi menerima tanah */
