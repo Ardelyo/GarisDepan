@@ -336,6 +336,7 @@ export class Sim {
     }
   }
 
+  /** di atas air dengan kapal: konvoi pendaratan maupun pengiriman biasa */ berlayar(u: Korps) { return u.keadaan === 'laut' || !!u.jalur && this.diLaut(u); }
   private diLaut(u: Korps) { const c = this.sel(u.x, u.y); return !this.D.walk[c] && this.D.jenis[c] === 0; }
   private isiEmber() {
     this.ember.clear();

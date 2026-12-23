@@ -71,11 +71,13 @@ export class Komando {
     let a = 0, b = 0; for (const u of this.s.U) if (u.nat === n.id) { b += u.men; if (u.wakil) a += u.men; } const r = b ? a / b : 0, k = this.X.kas, dO = Math.max(0, n.orang - orang0) * r, dI = Math.max(0, n.industri - industri0) * r; n.orang -= dO; n.industri -= dI; k.orang = Math.min(1.6e6, k.orang + dO); k.industri = Math.min(600, k.industri + dI);
     const q = k.antre[0]; if (q && --q.sisa <= 0) { k.antre.shift(); this.s.lahirkan(n, q.tipe, s => !this.peta[s]); }
   }
-  /** Yang sedang dan akan dikerjakan jenderal di luar komando, untuk panah tenang di peta. */
-  rancangan(): Rancangan[] {
-    const s = this.s, o: Rancangan[] = s.O.filter(q => q.wakil && q.nat === s.pemain && q.jenis !== 'tahan').map((q: Operasi) => ({ id: 'op' + q.id, nama: q.nama || (q.kota ? `Ke ${q.kota}` : 'Serangan'), status: 'jalan', p: sisaJalur(q), hari: q.lahir }));
-    for (const q of s.siasat?.daftarRencana(s.pemain) ?? []) { if (q.usai || q.berlayar || !this.luar(q.r) || !s.siasat!.X.rencana[q.r.nama]?.unit.length) continue; const a = s.siasat!.k(q.r.dari), e = s.siasat!.k(q.r.ke); if (a && e) o.push({ id: q.r.nama, nama: q.r.nama, status: 'siap', p: [[a.x, a.y], [e.x, e.y]], hari: q.hari }); }
-    return o;
+  /** Yang sedang dan segera dikerjakan jenderal di luar komando, untuk panah tenang di peta: yang berjalan dulu, lalu yang mulai dalam `dekat` hari. */
+  rancangan(maks = 5, dekat = 9): Rancangan[] {
+    const s = this.s, o: Rancangan[] = s.O.filter(q => q.wakil && q.nat === s.pemain && q.jenis !== 'tahan').sort((a, b) => b.lahir - a.lahir).map((q: Operasi) => ({ id: 'op' + q.id, nama: q.nama || (q.kota ? `Ke ${q.kota}` : 'Serangan'), status: 'jalan', p: sisaJalur(q), hari: q.lahir }));
+    for (const q of [...s.siasat?.daftarRencana(s.pemain) ?? []].sort((a, b) => a.hari - b.hari)) {
+      const z = s.siasat!.X.rencana[q.r.nama]; if (q.usai || q.berlayar || !z?.unit.length || z.aman || q.hari - s.hari > dekat || !this.luar(q.r)) continue; const a = s.siasat!.k(z.terus ? q.r.ke : q.r.dari), e = s.siasat!.k(z.terus ? q.r.lanjut! : q.r.ke); if (a && e && s.musuh(s.pemain, s.M.milik[e.s])) o.push({ id: q.r.nama, nama: q.r.nama, status: 'siap', p: [[a.x, a.y], [e.x, e.y]], hari: q.hari });
+    }
+    return o.slice(0, maks);
   }
 }
 /** jalur operasi dari ujung tombaknya ke depan */

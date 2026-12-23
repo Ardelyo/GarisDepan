@@ -16,7 +16,7 @@ export class Tempo {
   /** Panggil saat pemain menyalakan tombolnya: langsung cepat bila memang sepi. */
   nyalakan(s: Sim, ya = true) { this.tunggu = ya; this.sisa = 0; this.siapkan(s); }
   /** pemain memberi perintah: beri ia waktu melihat hasilnya */ sentuh() { if (this.tunggu) this.sisa = Math.max(this.sisa, this.A.tenang * .5); }
-  private siapkan(s: Sim) { this.untuk = s; this.panas = []; this.kenal = new Set(s.U.map(u => u.id)); this.kepung.clear(); this.layar.clear(); for (const u of s.U) if (s.dipegang(u)) { if (u.tempur > .1) this.panas.push({ x: u.x, y: u.y, h: s.hari }); if (s.apakahTerkepung(u)) this.kepung.add(u.id); if (u.keadaan === 'laut') this.layar.add(u.id); } }
+  private siapkan(s: Sim) { this.untuk = s; this.panas = []; this.kenal = new Set(s.U.map(u => u.id)); this.kepung.clear(); this.layar.clear(); for (const u of s.U) if (s.dipegang(u)) { if (u.tempur > .1) this.panas.push({ x: u.x, y: u.y, h: s.hari }); if (s.apakahTerkepung(u)) this.kepung.add(u.id); if (s.berlayar(u)) this.layar.add(u.id); } }
   /** tempat ini urusan pemain */
   private urusan(s: Sim, x: number, y: number) { return s.komando ? s.komando.di(x, y) || s.U.some(u => s.dipegang(u) && Math.hypot(u.x - x, u.y - y) < 150) : s.milikDi(x, y) === s.pemain || s.U.some(u => u.nat === s.pemain && Math.hypot(u.x - x, u.y - y) < 400); }
   /** Majukan simulasi untuk satu bingkai. @param dt detik nyata @param pelan dan @param kencang hari per detik pada 1x dan saat menunggu. @returns kejadian yang baru saja menghentikan laju cepat, bila ada */
@@ -41,7 +41,7 @@ export class Tempo {
     this.panas = this.panas.filter(q => hari - q.h < this.A.lama);
     for (const u of s.U) {
       if (u.nat !== p) continue; const baru = !this.kenal.has(u.id); if (baru) this.kenal.add(u.id); if (!s.dipegang(u)) continue; if (baru) catat('datang', u.x, u.y);
-      if (u.keadaan === 'laut') this.layar.add(u.id); else if (this.layar.delete(u.id)) catat('datang', u.x, u.y);
+      if (s.berlayar(u)) this.layar.add(u.id); else if (this.layar.delete(u.id)) catat('datang', u.x, u.y);
       if (s.apakahTerkepung(u)) { if (!this.kepung.has(u.id)) { this.kepung.add(u.id); if (hari > 2) catat('terkepung', u.x, u.y); } } else this.kepung.delete(u.id);
       if (u.tempur > .1) { const q = this.panas.find(k => Math.hypot(k.x - u.x, k.y - u.y) < this.A.jarak); if (q) { q.h = hari; q.x += (u.x - q.x) * .1; q.y += (u.y - q.y) * .1; } else { this.panas.push({ x: u.x, y: u.y, h: hari }); catat('kontak', u.x, u.y); } }
     }
