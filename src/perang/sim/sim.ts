@@ -793,6 +793,7 @@ export class Sim {
     }
     this.cekAkhir();
   }
+  /** pendudukan negeri yang menyerah atau serah terima antar-sekutu sedang berjalan */ get menyapu() { return this.gel.length > 0 || this.M.sibukAlih; }
   /** jumlah korps yang dilatih bersamaan */
   armada(nat: number) { let a = 0; for (const n of this.N) if (n.hidup && this.kawan(nat, n.id)) a += this.siasat ? this.siasat.laut(n.id) : ARMADA[NEGARA[n.id].kode] ?? .15; return a; }
   armadaMusuh(nat: number) { let a = 0; for (const n of this.N) if (n.hidup && this.musuh(nat, n.id)) a += this.siasat ? this.siasat.laut(n.id) : ARMADA[NEGARA[n.id].kode] ?? .15; return a; }
@@ -849,8 +850,9 @@ export class Sim {
     if (this.lanjutBebas) return;
     const G = this.sk.menang?.[NEGARA[p.id].kode]; if (G) { // tujuan perang tertulis: kota yang harus dipegang, atau tanggal yang harus dicapai
       const punya = (q: string) => { const k = this.siasat?.k(q) ?? this.D.kota.find(z => z.n === q); return !k || this.kawan(p.id, this.M.milik[k.s]); };
-      this.sendirian = G.kota.length && (!G.sejak || this.tanggal.getTime() >= Date.parse(G.sejak)) && G.kota.every(punya) ? this.sendirian + 1 : 0;
-      if (this.sendirian > G.hari || G.tahan && this.tanggal.getTime() >= Date.parse(G.tahan) && (G.pegang ?? []).every(punya)) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); return; }
+      const hadir = (G.hadir ?? []).every(q => { const k = this.siasat?.k(q); return !k || this.U.some(u => u.nat === p.id && u.keadaan !== 'laut' && Math.hypot(u.x - k.x, u.y - k.y) < 80); });
+      this.sendirian = hadir && G.kota.length && (!G.sejak || this.tanggal.getTime() >= Date.parse(G.sejak)) && G.kota.every(punya) ? this.sendirian + 1 : 0;
+      if (this.sendirian > G.hari || hadir && G.tahan && this.tanggal.getTime() >= Date.parse(G.tahan) && (G.pegang ?? []).every(punya)) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); return; }
     }
     const lawan = this.N.filter(n => n.hidup && !n.lemah && this.lawanUtama(n.id)); if (T.khusus && (G || !p.ikut)) { if (G && p.ikut && !lawan.length) { this.usai = true; this.kej.push({ t: 'akhir', menang: true }); } return; }
     const kd = (f: (u: Korps) => boolean) => this.U.reduce((a, u) => a + (f(u) ? this.daya(u) : 0), 0);

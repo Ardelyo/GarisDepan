@@ -124,16 +124,18 @@ const LETAK41: Record<string, Letak[]> = {
 
 /** Berdiri saja tidak cukup: pusat perlawanan harus masih di tangan pada akhir perang, atau ibu kota lama direbut kembali lebih awal. */
 const TUJUAN_TIONGKOK: Record<string, Menang> = {
-  ...Object.fromEntries(['CN', 'MA', 'GX', 'YN', 'SX', 'SC'].map(k => [k, { teks: 'Rebut kembali Nanking dan Hankow sesudah 1938 dan pertahankan 60 hari, atau pegang Chungking, Sian, Kunming, dan Changsha pada Agustus 1945.', kota: ['Nanking', 'Hankow'], hari: 60, sejak: '1938-12-01', tahan: '1945-08-15', pegang: ['Chungking', 'Sian', 'Kunming', 'Changsha'] }])),
-  CP: { teks: "Bangun basis di belakang garis: pegang Yan'an, Fuping, dan Taiyuan pada Agustus 1945, atau rebut kembali Nanking dan Hankow sesudah 1938.", kota: ['Nanking', 'Hankow'], hari: 60, sejak: '1938-12-01', tahan: '1945-08-15', pegang: ["Yan'an", 'Fuping', 'Taiyuan'] },
+  ...Object.fromEntries(['CN', 'MA', 'GX', 'YN', 'SX', 'SC'].map(k => [k, { teks: 'Rebut kembali Nanking dan Hankow sesudah 1938 dan pertahankan 60 hari, atau pegang Chungking, Kunming, Changsha, dan Hankow pada Agustus 1945.', kota: ['Nanking', 'Hankow'], hari: 60, sejak: '1938-12-01', tahan: '1945-08-15', pegang: ['Chungking', 'Kunming', 'Changsha', 'Hankow'] }])),
+  GX: { teks: 'Pegang Kanton dengan korpsmu sendiri selama 60 hari sesudah 1938.', kota: ['Kanton'], hadir: ['Kanton'], hari: 60, sejak: '1938-12-01' },
+  CP: { teks: "Bangun basis di belakang garis: pegang Yan'an, Fuping, dan Taiyuan pada Agustus 1945, dengan korpsmu berdiri di Taiyuan.", kota: [], hadir: ['Taiyuan'], hari: 0, tahan: '1945-08-15', pegang: ["Yan'an", 'Fuping', 'Taiyuan'] },
 };
 const SKENARIO_ASIA: Skenario[] = [
   {
     id: 'tiongkok37', teater: 'asia', judul: 'Tiongkok 1937', sub: 'Juli 1937. Bentrokan di dekat Peiping meluas menjadi perang delapan tahun.', tahun: 1937, mulai: '1937-07-07',
     blok: { poros: ['JP', 'MZ', 'MJ'], sekutu: ['CN', 'CP', 'MA', 'GX', 'YN', 'SX', 'SC'], komintern: ['SU', 'MN'] }, perang: [['JP', 'CN']], ibu: { MJ: 'Dolonnor' },
     letak: LETAK37, pasukan: jumlah(LETAK37), main: ['CN', 'JP', 'CP', 'GX', 'SU'], nama: { TH: { nama: 'Siam', sampai: '1939-06-23', teks: 'Siam berganti nama menjadi Thailand' } },
+    ajar: { CN: { garis: [[116.75, 40.2], [116.75, 39.85], [116.65, 39.5]], teks: 'di depan Peiping' }, JP: { ke: 'Peiping' } },
     menang: {
-      JP: { teks: 'Kuasai Peiping, Nanking, Hsuchow, Hankow, dan Kanton, lalu pertahankan 60 hari.', kota: ['Peiping', 'Nanking', 'Hsuchow', 'Hankow', 'Kanton'], hari: 60 },
+      JP: { teks: 'Kuasai Peiping, Nanking, Hsuchow, Hankow, dan Kanton, lalu pertahankan 60 hari.', kota: ['Peiping', 'Nanking', 'Hsuchow', 'Hankow', 'Kanton'], hari: 60, sesudah: 'Chungking masih berdiri bila kamu ingin meneruskan ke pedalaman.' },
       ...TUJUAN_TIONGKOK,
       SU: { teks: 'Rebut Mukden, Hsinking, dan Harbin.', kota: ['Mukden', 'Hsinking', 'Harbin'], hari: 30 }, TH: { teks: 'Jaga kemerdekaan sampai Agustus 1945.', kota: [], hari: 0, tahan: '1945-08-15' },
       ...Object.fromEntries(['UK', 'US', 'NL'].map(k => [k, { teks: 'Pertahankan wilayahmu sampai Agustus 1945.', kota: [], hari: 0, tahan: '1945-08-15' }])),
@@ -143,13 +145,14 @@ const SKENARIO_ASIA: Skenario[] = [
     id: 'pasifik41', teater: 'asia', judul: 'Asia Tenggara 1941', sub: 'Desember 1941. Jepang bergerak ke Malaya, Filipina, dan Hindia Belanda sekaligus.', tahun: 1941, mulai: '1941-12-08',
     blok: { poros: ['JP', 'MZ', 'MJ', 'NJ', 'IC'], sekutu: ['CN', 'CP', 'MA', 'GX', 'YN', 'SX', 'SC', 'UK', 'US', 'NL'], komintern: ['SU', 'MN'] }, perang: [['JP', 'CN'], ['JP', 'UK']],
     ibu: { CN: 'Chungking', SX: 'Kihsien', SC: 'Kangting' }, letak: LETAK41, pasukan: jumlah(LETAK41), main: ['NL', 'JP', 'UK', 'US', 'CN', 'TH', 'SU'],
+    ajar: { JP: { dari: 'Saigon', ke: 'Kota Bharu' }, NL: { garis: [[106.0, -5.95], [106.6, -6.05], [107.2, -6.0]], teks: 'di pantai utara Jawa yang harus dijaga' }, UK: { garis: [[102.0, 6.15], [102.35, 6.0], [102.6, 5.75]], teks: 'di pantai Kota Bharu yang harus dijaga' }, US: { garis: [[120.05, 16.1], [120.3, 16.05], [120.35, 16.45]], teks: 'di pantai Lingayen yang harus dijaga' } },
     menang: {
       JP: { teks: 'Kuasai Singapura, Rangoon, Manila, Batavia, dan Palembang.', kota: ['Singapura', 'Rangoon', 'Manila', 'Batavia', 'Palembang'], hari: 60 },
       NL: { teks: 'Pertahankan Batavia, Bandung, dan Surabaya sampai akhir 1942.', kota: ['Batavia', 'Bandung', 'Surabaya'], hari: 60, sejak: '1942-11-01' },
       UK: { teks: 'Pegang Singapura dan Rangoon pada akhir 1942, atau rebut kembali keduanya.', kota: ['Singapura', 'Rangoon'], hari: 60, sejak: '1942-11-01' },
       US: { teks: 'Pegang Manila dan Cebu pada akhir 1942, atau rebut kembali keduanya.', kota: ['Manila', 'Cebu'], hari: 60, sejak: '1942-11-01' },
       ...TUJUAN_TIONGKOK,
-      TH: { teks: 'Pegang Bangkok dan kuasai Kengtung pada akhir 1943.', kota: [], hari: 0, tahan: '1943-12-31', pegang: ['Bangkok', 'Kengtung'] }, SU: { teks: 'Rebut Mukden, Hsinking, dan Harbin.', kota: ['Mukden', 'Hsinking', 'Harbin'], hari: 30 },
+      TH: { teks: 'Pegang Bangkok, dan pastikan Kengtung di tangan kubumu, pada akhir 1943.', kota: [], hari: 0, tahan: '1943-12-31', pegang: ['Bangkok', 'Kengtung'] }, SU: { teks: 'Rebut Mukden, Hsinking, dan Harbin.', kota: ['Mukden', 'Hsinking', 'Harbin'], hari: 30 },
     },
   },
 ];
@@ -165,7 +168,7 @@ const KAPAL: [string, LL[]][] = [
   ['Gangga', [[90.3, 23.3], [88.1, 24.6], [87.0, 25.3], [85.15, 25.62], [83.0, 25.3]]], ['Musi', [[104.9, -2.35], [104.75, -2.98]]], ['Batanghari', [[104.0, -1.05], [103.6, -1.6]]], ['Kapuas', [[109.2, 0.0], [110.1, -0.1], [111.5, .1]]], ['Barito', [[114.5, -3.4], [114.75, -2.5], [114.9, -1.0]]], ['Mahakam', [[117.4, -.6], [117.15, -.5], [116.6, -.4]]],
 ];
 const KHUSUS: Khusus = {
-  proyeksi: proyeksiAsia, semangat: .14, jangkau: 130, tekan: .6, milisi: { CN: 1.35, CP: 1.6, GX: 1.5, YN: 1.5, SC: 1.4, SX: .6, MA: 1.4, JP: 2.4, MZ: 1.2, MJ: .8, NJ: 1.6, UK: .45, US: .5, NL: .3, TH: .5, PT: .3, IC: .6 }, sapu: ['UK', 'US', 'NL'], penampung: { TH: 'JP', MZ: 'JP', MJ: 'JP', NJ: 'JP', MN: 'SU' },
+  proyeksi: proyeksiAsia, semangat: .14, jangkau: 130, tekan: .6, milisi: { CN: 1.35, CP: 1.6, GX: 1.5, YN: 1.5, SC: 1.4, SX: .6, MA: 1.4, JP: 2.4, MZ: 1.2, MJ: .8, NJ: 1.6, UK: .45, US: .5, NL: .3, TH: .5, PT: .3, IC: .6 }, sapu: ['UK', 'US', 'NL'], penampung: { TH: 'JP', IC: 'JP', MZ: 'JP', MJ: 'JP', NJ: 'JP', MN: 'SU' },
   ibu: { CN: ['Nanking', 'Hankow', 'Chungking', 'Chengtu'], SX: ['Taiyuan', 'Linfen', 'Kihsien'], NL: ['Batavia', 'Bandung'], US: ['Manila', 'Cebu'], GX: ['Kweilin', 'Paise'], YN: ['Kunming', 'Tali'], UK: ['Delhi', 'Bombay'], IC: ['Hanoi', 'Saigon'] },
   batasBawah: { CN: .05, UK: .02, US: .1, NL: .1, SX: .04, GX: .05, YN: .05, SC: .05, MA: .05, CP: .04, IC: .1, SU: .02, MZ: .1 }, bentukan: { NJ: 'JP', MJ: 'JP' },
   /** Nilai relatif. Sekutu runtuh berturut-turut: Force Z 10 Desember, Cavite 10-25 Desember, Laut Jawa 27 Februari, Samudra Hindia April. Setelah Midway keseimbangan berbalik pelan. */
@@ -224,6 +227,8 @@ const KHUSUS: Khusus = {
     { nama: 'Gerak ke Peiping', nat: 'JP', tgl: '1937-07-26', dari: 'Tangku|Tangshan', ke: 'Peiping', inf: 2, darat: true, batas: 90 }, { nama: 'Gerak ke Nanking', nat: 'JP', tgl: '1937-11-20', dari: 'Shanghai', ke: 'Nanking', inf: 3, darat: true, batas: 120, sesudah: ['Shanghai'] },
     { nama: 'Pendaratan Woosung', nat: 'JP', tgl: '1937-08-14', dari: 'Sasebo', ke: 'Woosung', inf: 2, lanjut: 'Shanghai', batas: 120 }, { nama: 'Pendaratan Teluk Hangchow', nat: 'JP', tgl: '1937-11-05', dari: 'Nagasaki', ke: 'Chapoo', inf: 2, lanjut: 'Kwangteh', batas: 90 }, { nama: 'Pendaratan Tsingtao', nat: 'JP', tgl: '1938-01-10', dari: 'Dairen', ke: 'Tsingtao', inf: 1, batas: 200 },
     { nama: 'Pendaratan Amoy', nat: 'JP', tgl: '1938-05-10', dari: 'Mako', ke: 'Amoy', inf: 1, satuan: 'Garnisun Taiwan', batas: 120 }, { nama: 'Pendaratan Teluk Bias', nat: 'JP', tgl: '1938-10-12', dari: 'Mako', ke: 'Teluk Bias', inf: 2, lanjut: 'Kanton', batas: 200 }, { nama: 'Pendaratan Hoihow', nat: 'JP', tgl: '1939-02-10', dari: 'Mako', ke: 'Hoihow', inf: 1, batas: 200 }, { nama: 'Pendaratan Swatow', nat: 'JP', tgl: '1939-06-21', dari: 'Mako', ke: 'Swatow', inf: 1, batas: 120 }, { nama: 'Pendaratan Pakhoi', nat: 'JP', tgl: '1939-11-15', dari: 'Hoihow', ke: 'Pakhoi', inf: 1, lanjut: 'Nanning', batas: 90 },
+    // hanya bila Thailand yang dipimpin pemain menolak memberi jalan
+    { nama: 'Gerak ke Bangkok', nat: 'JP', tgl: '1941-12-08', dari: 'Phnom Penh', ke: 'Bangkok', inf: 3, satuan: 'Divisi Garda|Divisi ke-55|Divisi ke-33', darat: true, tenaga: 1.6, bekal: .65, batas: 90 },
     // Desember 1941 sampai April 1942
     { nama: 'Gerak ke Kuala Lumpur', nat: 'JP', tgl: '1941-12-10', dari: 'Singgora', ke: 'Kuala Lumpur', inf: 1, arm: 1, satuan: 'Divisi ke-5|Kelompok Tank ke-3', lanjut: 'Singapura', darat: true, batas: 150 }, { nama: 'Gerak ke Rangoon', nat: 'JP', tgl: '1942-01-16', dari: 'Rahaeng', ke: 'Moulmein', inf: 2, satuan: 'Divisi ke-55|Divisi ke-33', lanjut: 'Rangoon', darat: true, batas: 130, bekal: .62 }, { nama: 'Menyeberangi Sittang', nat: 'JP', tgl: '1942-02-20', dari: 'Moulmein', ke: 'Rangoon', inf: 2, satuan: 'Divisi ke-55|Divisi ke-33', sesudah: ['Moulmein'], darat: true, batas: 130, bekal: .62 },
     // konvoi Singgora sudah di laut saat skenario mulai, lihat LETAK41
@@ -262,7 +267,7 @@ export const TEATER_ASIA: Teater = {
   /** kota memakai penduduk zaman itu, jadi pengalinya mendekati industri perang nyata: Jepang 1, Tiongkok sekitar seperduapuluh per jiwa */
   ekonomi: { JP: .7, CN: .25, CP: .4, MZ: .35, MJ: .3, NJ: .2, SU: .7, MN: .3, UK: .2, US: .25, NL: .11, IC: .18, TH: .35, GX: .28, YN: .28, SX: .28, MA: .28, SC: .2, XJ: .2 },
   armada: { JP: 7, UK: 2, US: 1.5, NL: .8, SU: .8, IC: .25, TH: .2, PT: .05, CN: .04, CP: 0, MA: 0, GX: 0, YN: 0, SX: 0, SC: 0, MZ: .05, MJ: 0, NJ: 0, MN: 0, XJ: 0, TB: 0, NP: 0, BT: 0, AF: 0 },
-  besar: ['JP', 'CN', 'UK', 'US', 'SU'], kapitulasi: { CN: .14, UK: .3, US: .55, NL: .8, MZ: .5, TH: .5, IC: .5, SX: .12, GX: .2, YN: .25, SC: .2, CP: .2, MA: .2, JP: .5, SU: .04 },
+  besar: ['JP', 'CN', 'UK', 'US', 'SU'], kapitulasi: { CN: .14, UK: .3, US: .55, NL: .8, MZ: .5, TH: .75, IC: .5, SX: .12, GX: .2, YN: .25, SC: .2, CP: .2, MA: .2, JP: .5, SU: .04 },
   agresif: { JP: 1.15, CN: .85, UK: .8, US: .8, NL: .7, SU: 1.1, TH: .7, MZ: .5, MJ: .6, NJ: .4, GX: .9, CP: .8 }, operasi: { JP: 5, CN: 3, UK: 2, SU: 5 }, pendarat: {}, selera: {}, ringan: { CN: .9, NL: .8, US: .85 }, gentarDingin: [], pengalaman: { JP: .35, CP: .4 }, penerus: [], tahunAsli: 1937, lebur: {},
   rumpun: [['CN', 'CP', 'MA', 'GX', 'YN', 'SX', 'SC'], ['IC', 'TH'], ['JP', 'MZ']], iklim: 'asia', khusus: KHUSUS,
 };

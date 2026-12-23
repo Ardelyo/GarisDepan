@@ -122,7 +122,8 @@ export class Siasat {
     }
   }
   /** Jawaban pemain atas permintaan jalan. Diam sampai dua hari dibaca sebagai penolakan. */
-  jawab(ya: boolean) { const m = this.X.minta; if (!m) return; this.X.minta = undefined; if (ya) this.gabungKubu(m.a, m.b); else if (!this.s.musuh(m.a, m.b)) this.s.nyatakan(m.b, m.a); }
+  jawab(ya: boolean) { const m = this.X.minta; if (!m) return; this.X.minta = undefined; if (ya) this.gabungKubu(m.a, m.b); else if (!this.s.musuh(m.a, m.b)) { this.s.nyatakan(m.b, m.a); for (const n of this.s.N) if (n.hidup && n.id !== m.b && this.s.kawan(m.b, n.id) && !this.s.musuh(n.id, m.a) && this.lintasan(m.b, n.id)) this.s.nyatakan(n.id, m.a, true); /* pasukannya menyerang dari negeri yang sudah memberinya jalan */ } }
+  private lintasan(a: number, b: number) { return (this.A.peristiwa ?? []).some(p => p.t === 'lintas' && idN(p.a) === a && idN(p.b) === b); }
   private pasangBanjir() { const b = this.s.D.banjir1938; if (b) this.s.cuaca?.setelBanjir(b); }
   /** cuaca dibuat sesudah siasat: pasang keadaan yang sudah tertulis di tanggal mulai atau di simpanan */ siapkanMedan() { for (const p of this.A.peristiwa ?? []) if (p.t === 'banjir' && this.X.sudah.includes(p.id)) this.pasangBanjir(); }
   /** negara `a` masuk ke kubu `b` sepenuhnya: sekutu dari sekutunya, lawan dari lawannya */
@@ -205,7 +206,7 @@ export class Siasat {
       for (const q of this.A.rencana ?? []) { const y = q !== r && q.tgl === r.tgl && q.nat === r.nat ? this.X.rencana[q.nama] : undefined, k = y && !y.usai ? this.k(q.ke) : undefined; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 700) for (const i of y!.unit) { const u = s.uMap.get(i); if (u?.tugas === q.nama) serbu += s.daya(u) * .6; } }
       // pantai yang dijaga kuat membuat konvoi menunggu; terlalu lama menunggu berarti rencananya gagal
       if (jaga > serbu * 1.05 || !r.darat && s.armada(id) < s.armadaMusuh(id) * .9) { z.mundur++; z.tunda = s.hari + 5; continue; }
-      const p = r.darat ? this.jalurDarat(a, e, terus ? undefined : r.lanjut) : r.sungai ? this.jalurHulu(a, e, r.sungai) : this.jalur(a, e, r.lanjut); if (!p) { z.tunda = s.hari + 10; if (++z.mundur > 5) { z.usai = true; lepas(); } continue; }
+      const p = r.darat ? this.jalurDarat(a, e, terus ? undefined : r.lanjut, id) : r.sungai ? this.jalurHulu(a, e, r.sungai) : this.jalur(a, e, r.lanjut); if (!p) { z.tunda = s.hari + 10; if (++z.mundur > 5) { z.usai = true; lepas(); } continue; }
       const o = s.serang(id, p, ada.map(u => u.id), r.darat ? 'serang' : 'darat'); if (o) { z.op = o.id; o.nama = r.nama; if (r.tenaga) for (const u of ada) u.dorong = r.tenaga; if (r.sungai) o.hulu = true; } else z.tunda = s.hari + 5;
     }
   }
@@ -246,11 +247,12 @@ export class Siasat {
     for (const q of airDekat(s, s.sel(h[0][0], h[0][1]))) for (const o of airDekat(s, a.s)) { const r = jalurLaut(s, P(a.s), P(o), P(q), h[0]); if (r) return [...this.lewatAir(r), ...h.slice(1, -1), P(e.s)]; } return null;
   }
   /** serbuan darat bertanggal: mengikuti rel dan jalan menuju kota sasaran */
-  jalurDarat(a: Kota, e: Kota, lanjut?: string): [number, number][] | null {
-    const s = this.s, ujung = [a, e, ...(lanjut && this.k(lanjut) ? [this.k(lanjut)!] : [])], o: [number, number][] = [[a.x, a.y]]; const boleh = (i: number) => s.kawan(s.M.milik[a.s], s.M.milik[i]) || s.musuh(s.M.milik[a.s], s.M.milik[i]);
+  /** @param nat penyerangnya: kota asalnya boleh milik sekutu yang tidak ikut berperang */
+  jalurDarat(a: Kota, e: Kota, lanjut?: string, nat = this.s.M.milik[a.s]): [number, number][] | null {
+    const s = this.s, ujung = [a, e, ...(lanjut && this.k(lanjut) ? [this.k(lanjut)!] : [])], o: [number, number][] = [[a.x, a.y]]; const boleh = (i: number) => s.kawan(nat, s.M.milik[i]) || s.musuh(nat, s.M.milik[i]);
     for (let i = 1; i < ujung.length; i++) { const r = s.K.cari(ujung[i - 1].x, ujung[i - 1].y, ujung[i].x, ujung[i].y, boleh, false); if (!r) return i > 1 ? o : null; o.push(...r.p); }
     // berangkat dari titik terakhir di tanah kawan
-    let m = 0; while (m < o.length - 2 && s.own(o[m + 1][0], o[m + 1][1], s.M.milik[a.s])) m++; return o.slice(m);
+    let m = 0; while (m < o.length - 2 && s.own(o[m + 1][0], o[m + 1][1], nat)) m++; return o.slice(m);
   }
   /** daratan pertama sesudah berlayar tersambung ke kota tujuan */ mendaratTepat(p: [number, number][], tuju: number): boolean {
     const s = this.s; let laut = false; for (let i = 1; i < p.length; i++) { const [ax, ay] = p[i - 1], [bx, by] = p[i], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 5); for (let q = 0; q < n; q++) { const c = s.sel(ax + (bx - ax) * q / n, ay + (by - ay) * q / n); if (!s.D.walk[c]) { if (s.D.jenis[c] === 0) laut = true; } else if (laut) return c === tuju || !!s.susurDarat(c, tuju, 26); } } return laut;

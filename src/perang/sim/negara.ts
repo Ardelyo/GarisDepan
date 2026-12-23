@@ -63,6 +63,7 @@ export interface Skenario {
   /** susunan awal menurut kota; negara tanpa daftar ini disebar di perbatasannya menurut `pasukan` */ letak?: Record<string, Letak[]>;
   /** ibu kota pada tanggal mulai bila bukan yang tertulis di NegaraMeta */ ibu?: Record<string, string>;
   /** nama negara yang berbeda pada zaman ini, dan tanggal ia berganti ke nama tetapnya */ nama?: Record<string, { nama: string; sampai: string; teks: string }>;
+  /** contoh pertama untuk pemain baru: serangan ke satu kota, atau garis yang digores untuk dijaga */ ajar?: Record<string, { ke: string; dari?: string } | { garis: LL[]; teks: string }>;
   /** syarat menang menurut negara pemain; tanpa ini berlaku aturan umum (kekuatan besar lawan tumbang) */ menang?: Record<string, Menang>;
 }
 /** Korps yang mulai di satu tempat. Beberapa ejaan kota boleh ditulis dengan garis tegak: 'Hsuchow|Xuzhou'. */
@@ -74,7 +75,7 @@ export interface Letak {
   /** enggan pergi lebih jauh dari sekian km dari tempat ini */ betah?: number; /** kota pusat daerah tugasnya bila bukan `kota` */ pusat?: string; /** sudah berlayar saat skenario dimulai: posisi konvoi dan kota tujuannya */ laut?: { di: LL; tuju: string };
   nama?: string; xp?: number;
 }
-export interface Menang { teks: string; /** semua kota ini di tangan kubu sendiri selama `hari` hari berturut-turut */ kota: string[]; hari: number; /** hari baru dihitung sejak tanggal ini */ sejak?: string; /** atau: masih berdiri pada tanggal ini */ tahan?: string; /** bersama `tahan`: kota yang harus di tangan sendiri pada tanggal itu atau sesudahnya */ pegang?: string[] }
+export interface Menang { teks: string; /** semua kota ini di tangan kubu sendiri selama `hari` hari berturut-turut */ kota: string[]; hari: number; /** hari baru dihitung sejak tanggal ini */ sejak?: string; /** atau: masih berdiri pada tanggal ini */ tahan?: string; /** bersama `tahan`: kota yang harus di tangan sendiri pada tanggal itu atau sesudahnya */ pegang?: string[]; /** kota tempat korps pemain sendiri harus berdiri: kemenangan sekutu saja belum cukup */ hadir?: string[]; /** saran untuk pemain yang meneruskan sesudah menang */ sesudah?: string }
 const SKENARIO_EROPA: Skenario[] = [
   {
     id: 'timur41', teater: 'eropa', judul: 'Front Timur', sub: 'Juni 1941. Garis 2.000 km langsung terbuka.', tahun: 1941, mulai: '1941-06-22',
@@ -187,6 +188,14 @@ export const TEATER: Partial<Record<IdTeater, Teater>> = {
 export let T: Teater = TEATER.eropa!;
 export let NEGARA: NegaraMeta[] = T.negara, EKONOMI = T.ekonomi, ARMADA = T.armada;
 export function pasangTeater(id: IdTeater): Teater { const t = TEATER[id]; if (!t) throw new Error(`teater ${id} tidak ada`); if (t !== T) { T = t; NEGARA = t.negara; EKONOMI = t.ekonomi; ARMADA = t.armada; } return t; }
+/** Nama negara pada satu tanggal: beberapa negeri berganti nama di tengah skenario. */
+const NAMA_TETAP = new Map<NegaraMeta, [nama: string, sifat: string]>();
+export function namaZaman(sk: Skenario, i: number, tanggal: Date): string { const m = TEATER[sk.teater]!.negara[i]; if (!m) return ''; const g = sk.nama?.[m.kode]; return g && tanggal.getTime() < Date.parse(g.sampai) ? g.nama : NAMA_TETAP.get(m)?.[0] ?? m.nama; }
+/** Pasang nama yang berlaku pada tanggal itu ke daftar negara. @returns kabar pergantian yang baru saja terjadi, bila ada */
+export function pasangNama(sk: Skenario, tanggal: Date): string {
+  let kabar = ''; for (const [i, m] of TEATER[sk.teater]!.negara.entries()) { const g = sk.nama?.[m.kode], lama = NAMA_TETAP.get(m); if (!g && !lama) continue; if (!lama) NAMA_TETAP.set(m, [m.nama, m.sifat]); const n = namaZaman(sk, i, tanggal); if (n === m.nama) continue; if (g && m.nama === g.nama) kabar = g.teks; m.nama = n; m.sifat = n === NAMA_TETAP.get(m)![0] ? NAMA_TETAP.get(m)![1] : n; }
+  return kabar;
+}
 /** semua skenario dari semua teater, urut tampil */
 export const SKENARIO: Skenario[] = Object.values(TEATER).flatMap(t => t!.skenario);
 /** Sakelar teater Asia. Petanya ada di public/peta/asia; false menyembunyikannya dari menu dan simpanannya tidak bisa dibuka. */
