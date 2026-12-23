@@ -49,6 +49,8 @@ tests/perang*.ts     uji perang, termasuk regresi untuk setiap cacat garis yang 
 
 Batas negara, pantai, sungai, rel, jalan, dan kota dari Natural Earth; ketinggian dari SRTM; tutupan lahan dari NASA Blue Marble. Batas 1939 dan 1941 disusun dari provinsi masa kini, jadi beberapa garis hanya mendekati batas sejarahnya.
 
+Peta Surabaya 1945 digambar ulang dari lembar Army Map Service, *Soerabaja 54/XL-D & 55/XL-C*, 1:50.000, edisi AMS 4, 1945 (Perry-Castañeda Library Map Collection, University of Texas at Austin). Pindaiannya tidak ikut di repo; alatnya di `tools/peta/surabaya/`. Letak sebagian bangunan dicocokkan dengan OpenStreetMap (© kontributor OpenStreetMap, ODbL). Garis kuasa 10 dan 15 November mengikuti uraian S. Woodburn Kirby, *The War Against Japan* jilid V, hlm. 334-335; sisi barat laut dan timur laut garis 15 November adalah dugaan. Rumah di dalam blok dan galengan di dalam sawah adalah pola, bukan data.
+
 ## Versi desktop Windows (offline)
 
 Game bisa dimainkan tanpa internet sebagai aplikasi Windows (Electron, semua aset termasuk font dibundel lokal).

@@ -36,7 +36,7 @@
 2 | kawasan     | Tembok                   | 50.42 81.78 | L
 3 | kawasan     | Bubutan                  | 51.85 81.75 | O
 2 | kawasan     | Peneleh                  | 52.42 81.62 | L
-2 | kawasan     | Jagalan                  | 52.52 82.02 | L
+2 | kawasan     | Jagalan                  | 52.78 81.92 | L
 2 | kawasan     | Undaan                   | 52.96 81.70 | O
 3 | pasar       | Blauran                  | 51.68 81.17 | O
 2 | kantor      | Gemblongan               | 52.05 81.43 | O
@@ -65,7 +65,7 @@
 2 | kawasan     | Dinoyo                   | 52.72 78.02 | L
 3 | pabrik      | Ngagel                   | 53.12 77.55 | L
 3 | kawasan     | Kebun Binatang           | 52.02 76.72 | L
-2 | stasiun     | Stasiun Trem Wonokromo   | 51.45 76.68 | L
+2 | stasiun     | Stasiun Trem Wonokromo   | 51.85 76.64 | L
 5 | jembatan    | Wonokromo                | 52.06 76.33 | L
 3 | stasiun     | Stasiun Wonokromo        | 52.26 76.12 | L
 3 | jembatan    | Pintu Air Jagir          | 52.52 76.38 | O
@@ -91,7 +91,7 @@ kampung | Tambak Wedi | 56.25 86.42
 kampung | Bulak Banteng | 55.18 86.45
 kampung | Bulak Rukem | 54.62 85.85
 kampung | Kedungmangu | 54.70 85.05
-kampung | Dukuh Cempat | 57.72 84.95
+kampung | Dukuh Cempat | 57.62 84.95
 kampung | Bulak Cempat | 56.12 84.95
 kampung | Tanah Kali Kedinding | 56.20 84.35
 kampung | Kalilanjang | 57.62 84.32

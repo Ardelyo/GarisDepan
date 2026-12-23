@@ -13,6 +13,7 @@ from scipy import ndimage as ndi
 
 DI = os.path.dirname(os.path.abspath(__file__)); AKAR = os.path.abspath(f'{DI}/../../..')
 LEB, TIN, SEL = 1400, 1600, 10; GW, GH = LEB // SEL, TIN // SEL; TW, TH = 3584, 4096; S = TW / LEB; N = GW * GH
+J = 4096 / TW      # mesin membaca jarak di pantai.webp dan jalur.webp dalam km[0] / 4096 satuan, berapa pun lebar teksturnya
 E = lambda r: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (r, r))
 
 def baca_tempat():
@@ -43,7 +44,8 @@ class Kanvas:
         np.maximum(s.m, z, out=s.m); return s
     def kali(s, L):
         for f in L:
-            for p, r, l in zip(f['p'], f['p'][1:], f['l']): cv2.line(s.m, tuple(s.q(p).tolist()), tuple(s.q(r).tolist()), 255, max(1, int(round(l * s.k))), cv2.LINE_AA, 4)
+            p, l = np.asarray(f['p'], float), np.asarray(f['l'], float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; t = np.linspace(0, d[-1], int(d[-1] * 2) + 2); l = ndi.gaussian_filter1d(np.interp(t, d, l), 10, mode='nearest')      # lebarnya berubah mulus
+            for x, y, r in zip(np.interp(t, d, p[:, 0]), np.interp(t, d, p[:, 1]), l): cv2.circle(s.m, tuple(s.q((x, y)).tolist()), max(8, int(round(r * s.k / 2 * 16))), 255, -1, cv2.LINE_AA, 4)
         return s
     @property
     def f(s): return s.m.astype('f4') / 255
@@ -110,14 +112,14 @@ def utama(keluar, lihat):
     for (n, _, j, y_), ((X, Y),) in P['jembatan']:
         z = min(((np.hypot(*(a + (b - a) * t - (X, Y))), a + (b - a) * t, b - a, m) for p, m in tk for a, b in zip(p, p[1:]) for t in [np.clip(((X, Y) - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1)]), key=lambda c: c[0]); f = next(f for f in V['garis'] if f['n'] == z[3])
         i = int(np.hypot(*(np.asarray(f['p']) - z[1]).T).argmin()); l = f['l'][i] if 'l' in f else 1.2; h = np.array([-z[2][1], z[2][0]]) / np.hypot(*z[2]) * (l / 2 + 1.6); jem.append(dict(n=n, x=round(float(z[1][0]), 1), y=round(float(z[1][1]), 1), j=j, kali=z[3], arah=round(float(np.degrees(np.arctan2(h[1], h[0]))), 1), l=round(float(l), 1), geser=round(float(z[0]), 1), yakin=int(y_ != '?'), garis=[(z[1] - h).tolist(), (z[1] + h).tolist()]))
-    jb = Kanvas().garis([q['garis'] for q in jem], 2.4).f; T += (1.7 - T) * jb; jr = np.maximum(jr, (Kanvas().garis([q['garis'] for q in jem], 2.0).f - .5) * 2.4)      # jembatan adalah darat sempit di atas kali
+    jb = Kanvas().garis([q['garis'] for q in jem], 2.4).f; T += (1.7 - T) * jb; z = Kanvas().garis([q['garis'] for q in jem], 2.0).f; jr = np.where(z > 0, np.maximum(jr, (z - .5) * 2.4), jr)      # jembatan adalah darat sempit di atas kali
     #   air: datar, dengan tepi dermaga
-    T = 1 + (T - 1) * np.clip(np.maximum(darat, jb), 0, 1); relief = np.clip(T * 128, 0, 255).astype('u1')
-    # ------------------------------------------------------------ jalur: 255 - 24 x jarak piksel ke kali, jalan utama, rel
+    T = 1 + (T - 1) * 1.2 * np.clip(np.maximum(darat, jb), 0, 1); relief = np.clip(T * 128, 0, 255).astype('u1')
+    # ------------------------------------------------------------ jalur: 255 - 24 x jarak ke kali, jalan utama, rel
     def jauh(K):
         a = np.full((TH, TW), 255, 'u1')
         for p in K: cv2.polylines(a, [np.round((np.asarray(p) * S - .5) * 16).astype('i4')], False, 0, 1, 8, 4)
-        return np.clip(255 - 24 * cv2.distanceTransform(a, cv2.DIST_L2, 5), 0, 255).astype('u1')
+        return np.clip(255 - 24 * J * cv2.distanceTransform(a, cv2.DIST_L2, 5), 0, 255).astype('u1')
     jalur = np.dstack([jauh([f['p'] for f in kali] + selokan), jauh(besar), jauh(L('rel'))])
     # ------------------------------------------------------------ lapisan sel
     sl = lambda a: cv2.resize(a, (GW, GH), interpolation=cv2.INTER_AREA); u8 = lambda a: np.clip(np.round(a), 0, 255).astype('u1')
@@ -126,11 +128,13 @@ def utama(keluar, lihat):
         """bagian sel yang dilewati garis: 1 bila panjangnya di sel itu setengah sel atau lebih"""
         o = np.zeros((GH, GW), 'f4')
         for p in K:
-            p = np.asarray(p) / SEL
-            for a, b in zip(p, p[1:]): m = max(2, int(np.hypot(*(b - a)) * 40)); t = np.linspace(0, 1, m, endpoint=False)[:, None]; q = np.floor(a + (b - a) * t).astype(int); ok = (q >= 0).all(1) & (q[:, 0] < GW) & (q[:, 1] < GH); np.add.at(o, (q[ok, 1], q[ok, 0]), np.hypot(*(b - a)) / m)
+            p = np.asarray(p) / SEL; q = [np.zeros((0, 3))]
+            for a, b in zip(p, p[1:]): m = max(2, int(np.hypot(*(b - a)) * 40)); t = np.linspace(0, 1, m, endpoint=False)[:, None]; q.append(np.c_[np.floor(a + (b - a) * t), np.full(m, np.hypot(*(b - a)) / m)])
+            q = np.concatenate(q); m = np.nonzero((np.abs(np.diff(q[:, :2], axis=0)) > 0).all(1))[0]; q = np.r_[q, np.c_[q[m + 1, 0], q[m, 1], np.full(len(m), .12)]]      # lewat sudut: sisipkan satu sel supaya alurnya bersambung sisi
+            ok = (q[:, :2] >= 0).all(1) & (q[:, 0] < GW) & (q[:, 1] < GH); x, y = q[ok, :2].astype(int).T; np.add.at(o, (y, x), q[ok, 2])
         return np.clip(o * 2, 0, sampai)
     KUAT = {'Kali Mas': 1, 'Kali Mas hilir': 1, 'Kali Surabaya': 1, 'Kanal Wonokromo': .9, 'Kali Pegirian': .62}; sungai = np.zeros((GH, GW), 'f4')
-    for f in kali: sungai = np.maximum(sungai, lewat([f['p']]) * KUAT.get(f['n'], .5))
+    for f in kali: z = lewat([f['p']]); sungai = np.maximum(sungai, np.where(z > 0, np.maximum(z, .3), 0) * KUAT.get(f['n'], .5))      # sel yang hanya tersentuh tetap berkali: alurnya tidak boleh putus
     sungai = np.maximum(sungai, lewat(selokan) * .16)
     for q in jem:
         i, j = int(q['y'] // SEL), int(q['x'] // SEL); sungai[i, j] = min(sungai[i, j], .22)
@@ -151,11 +155,12 @@ def utama(keluar, lihat):
     for (p, j, n, _, y_), ((X, Y),) in P['kota']:
         x, y = int(X // SEL), int(Y // SEL); ok = [(np.hypot(x + dx + .5 - X / SEL, y + dy + .5 - Y / SEL) if dx or dy else 0, y + dy, x + dx) for dx in range(-2, 3) for dy in range(-2, 3) if 0 < x + dx < GW - 1 and 0 < y + dy < GH - 1 and jenis[y + dy, x + dx] == 1 and (y + dy) * GW + x + dx not in dipakai]; assert ok, n; _, i, k = min(ok); dipakai[i * GW + k] = n
         kota.append(dict(n=n, x=round(X, 1), y=round(Y, 1), p=BERAT_P[int(p)], c=int(lapis['o1110'][i, k]), s=i * GW + k, en=n, penting=int(p), jenis=j, yakin=int(y_ != '?')))
+        if j != 'jembatan' and jr[int(Y * S), int(X * S)] < 2: print('di air:', n)
         if (i, k) != (y, x): print('digeser ke sel tetangga:', n)
     kota.sort(key=lambda k: -k['penting'])
     for q in jem: q.pop('garis'); q['s'] = int(q['y'] // SEL) * GW + int(q['x'] // SEL)
     def gerbang(n, arah, j, X, Y):
-        o = [(np.hypot(x + .5 - X / SEL, y + .5 - Y / SEL), y * GW + x) for y in range(1, GH - 1) for x in range(1, GW - 1) if jenis[y, x] == 1 and (x == 1 if arah == 'barat' else y == GH - 2)]; return dict(n=n, x=round(X, 1), y=round(Y, 1), arah=arah, jenis=j, s=min(o)[1])
+        v = lapis['rel' if j == 'rel' else 'jalan']; o = [(np.hypot(x + .5 - X / SEL, y + .5 - Y / SEL) - 5 * (v[y, x] > 100), y * GW + x) for y in range(1, GH - 1) for x in range(1, GW - 1) if jenis[y, x] == 1 and (x == 1 if arah == 'barat' else y == GH - 2)]; return dict(n=n, x=round(X, 1), y=round(Y, 1), arah=arah, jenis=j, s=min(o)[1])
     meta = dict(km=[LEB, TIN], sel=SEL, gw=GW, gh=GH, tex=[TW, TH], lapisan=list(lapis), negara=['--', 'ID', 'IN'], kota=kota,
         nama=[dict(n=f[0], x=round(q[0][0], 1), y=round(q[0][1], 1), j='kampung') for f, q in P['kampung']] + [dict(n=f[0], x=round(q[0][0], 1), y=round(q[0][1], 1), j='air', u=int(f[2])) for f, q in P['air']],
         jembatan=jem, gerbang=[gerbang(f[0], f[2], f[3], *q[0]) for f, q in P['gerbang']],
@@ -165,10 +170,10 @@ def utama(keluar, lihat):
     json.dump(meta, open(f'{keluar}/dunia.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     # ------------------------------------------------------------ tekstur
     simpan = lambda n, a, **k: Image.fromarray(a).save(f'{keluar}/{n}.webp', method=6, **k)
-    pantai = np.clip(128 + 8 * jr, 0, 255).astype('u1'); kecil = lambda a, w, h: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+    pantai = np.clip(128 + 8 * J * jr, 0, 255).astype('u1'); kecil = lambda a, w, h: cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
     lahan = np.dstack([np.zeros((TH // 4, TW // 4), 'f4'), kecil(kebun, TW // 4, TH // 4) * 76, cv2.resize(cv2.GaussianBlur(terbuka.astype('f4'), (0, 0), 1.2), (TW // 4, TH // 4), interpolation=cv2.INTER_CUBIC) * 150])
     rapat = padat * np.where(pusat >= .5, .82, np.where(vila >= .5, .36, .62)); rapat = np.maximum(rapat, gedung); rapat *= 1 - .75 * jalan
-    simpan('pantai', pantai, quality=62); simpan('relief', relief, quality=60); simpan('jalur', jalur, quality=50); simpan('lahan', np.clip(lahan, 0, 255).astype('u1'), quality=70)
+    simpan('pantai', pantai, quality=82); simpan('relief', relief, quality=60); simpan('jalur', jalur, quality=82); simpan('lahan', np.clip(lahan, 0, 255).astype('u1'), quality=70)
     simpan('kota', np.dstack([kecil(a, TW // 2, TH // 2) * 255 for a in (rapat, tambak * (1 - pematang), sawah)]).clip(0, 255).astype('u1'), quality=48)
     uk = {f: os.path.getsize(f'{keluar}/{f}') // 1024 for f in sorted(os.listdir(keluar))}; print(uk, 'jumlah', sum(uk.values()), 'kB; geser jembatan maks', max(q['geser'] for q in jem), 'satuan; sel darat', int(jenis.sum()), 'milik IN', {k: int((v == 2).sum()) for k, v in lapis.items() if k[0] == 'o'})
     if lihat:
