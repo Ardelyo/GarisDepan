@@ -73,11 +73,12 @@ export class Satuan {
     const { hx, hy, nat } = u; let bx = -hy * o, by = hx * o; if (!s.own(x + bx, y + by, nat)) { bx *= .4; by *= .4; if (!s.own(x + bx, y + by, nat)) return [0, 0, false, 0]; }
     let d = 0; while (d < 44 && s.own(x + bx + hx * (d + 4), y + by + hy * (d + 4), nat)) d += 4; const sampai = d < 44; d = sampai ? Math.max(-14, d - jarak) : 12;
     // tepi menyerong bisa lebih dekat daripada yang terukur lurus ke depan: mundur sampai seluruh kotaknya di tanah kawan
-    for (let q = 0; q < 4; q++) { const X = x + bx + hx * d, Y = y + by + hy * d; if (s.own(X + hx * badan, Y + hy * badan, nat) && s.own(X - hy * badan, Y + hx * badan, nat) && s.own(X + hy * badan, Y - hx * badan, nat)) break; d -= 5; } return [bx + hx * d, by + hy * d, sampai, d];
+    for (let q = 0; q < 4; q++) { const X = x + bx + hx * d, Y = y + by + hy * d; if (s.own(X + hx * badan, Y + hy * badan, nat) && s.own(X - hy * badan, Y + hx * badan, nat) && s.own(X + hy * badan, Y - hx * badan, nat)) break; d -= 5; }
+    while (d < 0 && !s.own(x + bx + hx * d, y + by + hy * d, nat)) d = Math.min(0, d + 3); /* pijakan sempit di pantai: jangan mundur ke laut */ return [bx + hx * d, by + hy * d, sampai, d];
   }
-  /** Titik dan arah pada jejak, sejauh `jauh` km di belakang korps. Jejak yang lebih pendek dari kolomnya diteruskan lurus selama masih tanah kawan. */
+  /** Titik dan arah pada jejak, sejauh `jauh` km di belakang korps. Jejak yang lebih pendek dari kolomnya diteruskan lurus selama masih tanah kawan; jejak pelayaran bukan jalan barisan. */
   private diJejak(s: Sim, u: Korps, r: Rinci, x: number, y: number, hadap: number, jauh: number): [number, number, number] {
-    let px = x, py = y, sisa = jauh, a = hadap; const j = r.jejak; for (let i = 0; i < j.length; i += 2) { const L = Math.hypot(j[i] - px, j[i + 1] - py); if (L > .5) a = Math.atan2(py - j[i + 1], px - j[i]); if (L >= sisa && L > 0) return [px + (j[i] - px) * sisa / L, py + (j[i + 1] - py) * sisa / L, a]; sisa -= L; px = j[i]; py = j[i + 1]; } const cx = Math.cos(a), cy = Math.sin(a); for (let d = sisa; d > 2; d *= .6) if (s.own(px - cx * d, py - cy * d, u.nat)) return [px - cx * d, py - cy * d, a]; return [px, py, a];
+    let px = x, py = y, sisa = jauh, a = hadap; const j = r.jejak; for (let i = 0; i < j.length; i += 2) { const L = Math.hypot(j[i] - px, j[i + 1] - py); if (L > .5) a = Math.atan2(py - j[i + 1], px - j[i]); if (L >= sisa && L > 0) { const X = px + (j[i] - px) * sisa / L, Y = py + (j[i + 1] - py) * sisa / L; return s.D.walk[s.sel(X, Y)] ? [X, Y, a] : [x, y, hadap]; } sisa -= L; px = j[i]; py = j[i + 1]; } const cx = Math.cos(a), cy = Math.sin(a); for (let d = sisa; d > 2; d *= .6) if (s.own(px - cx * d, py - cy * d, u.nat)) return [px - cx * d, py - cy * d, a]; return [px, py, a];
   }
   /** Hitung ulang tempat divisi dan meriam di garis. Menelusuri tepi wilayah mahal, jadi hanya beberapa kali per detik; gerak di antaranya diredam. */
   private susun(s: Sim, u: Korps, r: Rinci, uu: Korps[], x: number, y: number, z: number, w: number, D: number) {
@@ -89,7 +90,7 @@ export class Satuan {
       else { let d = (D * .5 + w * .4 + 3) / z, X = -hy * o + hx * d, Y = hx * o + hy * d; if (!s.own(x + X, y + Y, nat)) { d = 0; X = -hy * o * .5; Y = hx * o * .5; if (!s.own(x + X, y + Y, nat)) X = Y = 0; } G.push([X, Y, false]); }
     }
     // sebagian belum sampai ke tepi: sejajar dengan yang sudah, supaya barisan dan garis sektornya tidak patah
-    const tiba = G.filter(q => q[2]); if (tiba.length && tiba.length < n) { const rata = tiba.reduce((a, q) => a + q[0] * hx + q[1] * hy, 0) / tiba.length; laju = rata * n; G.forEach((q, i) => { if (q[2]) return; const o = -ki + lebar * (i + .5) / n, X = -hy * o + hx * rata, Y = hx * o + hy * rata; if (s.own(x + X + hx * badan, y + Y + hy * badan, nat)) { q[0] = X; q[1] = Y; } }); }
+    const tiba = G.filter(q => q[2]); if (tiba.length && tiba.length < n) { const rata = tiba.reduce((a, q) => a + q[0] * hx + q[1] * hy, 0) / tiba.length; laju = rata * n; G.forEach((q, i) => { if (q[2]) return; const o = -ki + lebar * (i + .5) / n, X = -hy * o + hx * rata, Y = hx * o + hy * rata; if (s.own(x + X, y + Y, nat) && s.own(x + X + hx * badan, y + Y + hy * badan, nat)) { q[0] = X; q[1] = Y; } }); }
     maju = laju / n;
     // korps yang berbalik arah: divisi terdekat yang mengisi, bukan semuanya bersilang
     if (r.lihat > 0) { let lurus = 0, silang = 0; for (let i = 0; i < n; i++) { const a = r.balik ? n - 1 - i : i; lurus += Math.hypot(x + G[a][0] - r.p[i * 3], y + G[a][1] - r.p[i * 3 + 1]); silang += Math.hypot(x + G[n - 1 - a][0] - r.p[i * 3], y + G[n - 1 - a][1] - r.p[i * 3 + 1]); } if (silang < lurus * .75) r.balik = !r.balik; }
