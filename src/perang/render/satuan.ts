@@ -2,7 +2,8 @@
  * Rincian pasukan di sekitar papan nomor korps. Dekat: tiap korps terurai menjadi divisi yang mengisi sektornya sendiri, meriam di belakangnya,
  * dan garis sektor yang ia jaga. Saat berjalan, divisinya melipat jadi kolom yang mengikuti jejak korps. Murni tampilan, tidak mengubah simulasi.
  */
-import type { Korps, Sim } from '../sim/sim';
+import { T } from '../sim/negara';
+import { ISI, type Korps, type Sim } from '../sim/sim';
 import type { Niat } from '../sim/sadar';
 import type { Kamera } from './kamera';
 import { AtlasPion, PUTAR, warnaDivisi, type JenisRinci } from './pion';
@@ -28,12 +29,13 @@ export interface Papan { u: Korps; x: number; y: number; a: number; k: number }
 const JARAK_JEJAK = 5, TITIK_JEJAK = 28, SUDUT: P2[] = [[1, -1], [-1, -1], [1, 1], [-1, 1]];
 /** divisi terjauh dari korpsnya yang masih wajar, km (dipakai tes) */
 export const JAUH = 60;
-/** divisi per korps */
-export const jumlahDivisi = (u: Korps) => u.tipe === 'arm' ? 2 : 3;
+/** divisi per korps; di peta kota: kompi per batalion, atau peleton tank per skuadron */
+export const jumlahDivisi = (u: Korps) => T.laga ? u.tipe === 'arm' || u.men0 < ISI.inf.men * .8 ? 3 : 4 : u.tipe === 'arm' ? 2 : 3;
 const selisih = (a: number, b: number) => { const d = a - b; return d - Math.round(d / (Math.PI * 2)) * Math.PI * 2; };
 const S3 = (t: number) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 
 export class Satuan {
+  /** titik jalan terdekat di peta kota: barisan digambar di atas aspalnya */ jalan: ((x: number, y: number) => P2 | null) | null = null;
   private m = new Map<number, Rinci>(); private t = 0; private bingkai = 0; private warna = new Map<number, string>();
   /** korps terpilih: divisinya ditandai */ pilih: number[] = []; tema = 0; /** perangkat kewalahan: meriam dan gigi parit dilepas dulu */ hemat = false; private aHemat = 0;
   constructor(private atlas = new AtlasPion()) {}
@@ -42,7 +44,7 @@ export class Satuan {
   /** seberapa terurai pada zoom z (px per km): 0 = hanya pion, 1 = divisi penuh dan pion menjadi papan nomor */
   static urai(z: number) { return S3((z - 1.08) / .44); }
   /** lebar kotak divisi, piksel */
-  static lebar(z: number) { return Math.max(11, Math.min(21, z * 13)); }
+  static lebar(z: number) { return T.laga ? Math.max(9, Math.min(17, 3.4 + z * 5.4)) : Math.max(11, Math.min(21, z * 13)); }
   /** papan nomor digeser sejauh ini (km, negatif = ke belakang) supaya berdiri di belakang barisan divisinya */
   mundur(u: Korps) { const r = this.m.get(u.id); return r ? r.mundur * (1 - r.kolom) : 0; }
   rincian(u: Korps) { return this.m.get(u.id); }
@@ -53,7 +55,7 @@ export class Satuan {
     for (const u of s.U) {
       const [x, y] = pos(u); let r = this.m.get(u.id); const n = jumlahDivisi(u);
       if (!r) { const sudut = (j: number): Sudut => ({ j, x: 0, y: 0, baru: true }), nol = (k: number) => new Array<number>(k).fill(0); r = { jejak: [x, y], p: nol(n * 3), m: nol(8), kolom: 0, niat: 'tahan', an: 0, hidup: true, g: [], gb: -99, gz: 0, gm: nol(6), o: nol(n * 2 + 4), balik: false, mundur: 0, mau: 0, jaga: u.beban > 0, sepi: 0, lx: x, ly: y, v: 0, t: nol(n * 2 + 4), lihat: -99, muncul: 0, f: nol(n * 2), garis: 0, nyala: false, renggang: 0, n: nol(n + 2), lelah: u.org < .3 ? 1 : 0, capek: u.org < .3, isi: nol(n), s: sudut(0), ak: 0, q: sudut(1) }; this.m.set(u.id, r); } r.hidup = true;
-      const j = r.jejak, lompat = Math.hypot(x - j[0], y - j[1]); if (lompat > 200) { j.length = 0; j.push(x, y); r.lihat = -99; } else if (lompat > JARAK_JEJAK) { j.unshift(x, y); if (j.length > TITIK_JEJAK) j.length = TITIK_JEJAK; }
+      const j = r.jejak, [jx, jy] = this.jalan?.(x, y) ?? [x, y], lompat = Math.hypot(jx - j[0], jy - j[1]); if (lompat > 200) { j.length = 0; j.push(x, y); r.lihat = -99; } else if (lompat > JARAK_JEJAK) { j.unshift(jx, jy); if (j.length > TITIK_JEJAK) j.length = TITIK_JEJAK; }
       const jalan = !!u.jalur || u.keadaan === 'laut' || u.keadaan === 'mundur' && Math.hypot(u.tx - u.x, u.ty - u.y) > 20; r.kolom += ((jalan ? 1 : 0) - r.kolom) * (1 - Math.exp(-dt * 2.4));
       const niat = u.sadar?.niat ?? 'tahan', tampil = u.nat === s.pemain || niat === 'terobos'; if (niat !== 'tahan' && tampil && (niat === r.niat || r.an <= 0)) { r.niat = niat; r.an = Math.min(1, r.an + dt * 3); } else r.an = Math.max(0, r.an - dt * 4);
       r.v = Math.min(40, Math.hypot(x - r.lx, y - r.ly)); r.lx = x; r.ly = y;
@@ -92,7 +94,9 @@ export class Satuan {
     if (r.kolom > .98) { for (let i = 0; i < n * 3; i++) r.g.push(0); return; }
     let maju = 0, laju = 0; const [ki, ka] = garis ? this.sektor(s, u, uu) : [w * (this.padat(u, r, z) ? .5 : 1.12) * n / 2 / z, w * (this.padat(u, r, z) ? .5 : 1.12) * n / 2 / z], lebar = ki + ka;
     for (let i = 0; i < n; i++) {
-      const o = -ki + lebar * (i + .5) / n; if (garis) { const q = this.diGaris(s, u, x, y, o, (11 + w * .33) / z, badan); G.push([q[0], q[1], q[2]]); laju += q[3]; }
+      const o = -ki + lebar * (i + .5) / n; if (!garis && s.laga) { // cadangan kota: dua kompi di depan, sisanya di belakang
+        const b = i >> 1, l = i === n - 1 && n % 2 ? 0 : i % 2 ? 1 : -1; let X = 0, Y = 0; for (const f of [1, .6, -1, .3]) { const p = l * w * .56 / z, d = f * (D * .5 + w * (1.15 - b * .78) + 3) / z; X = -hy * p + hx * d; Y = hx * p + hy * d; if (s.own(x + X, y + Y, nat)) break; X = Y = 0; } G.push([X, Y, false]); continue; }
+      if (garis) { const q = this.diGaris(s, u, x, y, o, (11 + w * .33) / z, badan); G.push([q[0], q[1], q[2]]); laju += q[3]; }
       else { let d = (D * .5 + w * .4 + 3) / z, X = -hy * o + hx * d, Y = hx * o + hy * d; if (!s.own(x + X, y + Y, nat)) { d = 0; X = -hy * o * .5; Y = hx * o * .5; if (!s.own(x + X, y + Y, nat)) X = Y = 0; } G.push([X, Y, false]); }
     }
     // sebagian belum sampai ke tepi: sejajar dengan yang sudah, supaya barisan dan garis sektornya tidak patah
@@ -104,12 +108,14 @@ export class Satuan {
     // meriam 10-15 km di belakang barisan, selalu di tanah kawan; bila tidak ada tempat, tidak digambar
     for (let k = 0; k < 2; k++) {
       const sisi = k ? 1 : -1, o0 = garis ? -ki + lebar * (k ? .74 : .26) : sisi * (D * .5 + w * .5 + 2) / z, d0 = garis ? maju - Math.max(12, Math.min(15, w * .95 / z)) : 0; let ada = 0;
-      for (const [fo, dd] of [[1, 0], [.5, 0], [0, 0], [.5, -6], [0, -10]] as P2[]) { const o = o0 * fo + (fo ? 0 : sisi * w * .3 / z), d = d0 + dd, X = -hy * o + hx * d, Y = hx * o + hy * d; if (s.own(x + X, y + Y, nat) && s.own(x + X - hx * 4, y + Y - hy * 4, nat)) { r.gm[k * 3] = X; r.gm[k * 3 + 1] = Y; ada = 1; break; } } r.gm[k * 3 + 2] = ada;
+      for (const [fo, dd] of [[1, 0], [.5, 0], [0, 0], [.5, -6], [0, -10]] as P2[]) { const o = o0 * fo + (fo ? 0 : sisi * w * .3 / z), d = d0 + dd, X = -hy * o + hx * d, Y = hx * o + hy * d; if (s.own(x + X, y + Y, nat) && s.own(x + X - hx * 4, y + Y - hy * 4, nat)) { r.gm[k * 3] = X; r.gm[k * 3 + 1] = Y; ada = 1; break; } } r.gm[k * 3 + 2] = this.bermeriam(s, u, k) ? ada : 0;
     }
     // papan nomor berdiri di belakang meriamnya
     if (garis) { const mau = Math.min(0, maju - Math.max(18, (w * 1.55 + D * .5 + 3) / z)); for (const f of [1, .7, .4]) if (s.own(x + hx * mau * f, y + hy * mau * f, nat)) { r.mau = mau * f; break; } if (Math.abs(r.mau - papan) < 6 && papan < 0 && s.own(x + hx * papan, y + hy * papan, nat)) r.mau = papan; } if (r.lihat < 0) r.mundur = r.mau;
   }
 
+  /** Di peta kota hanya penyerang dan satuan artileri yang membawa meriam lapangan, satu tiap batalion. */
+  private bermeriam(s: Sim, u: Korps, k: number) { return !s.laga || k === 0 && (u.nat === s.laga.menyerang || /artileri|meriam/i.test(u.nama ?? '')) && u.tipe === 'inf'; }
   /** korps lapis kedua pada zoom menengah: divisinya bertumpuk rapat tanpa meriam, supaya yang memegang garis terbaca */
   private padat(u: Korps, r: Rinci, z: number) { return !r.jaga && r.kolom < .5 && z < 2.2 && !this.pilih.includes(u.id); }
 
@@ -126,7 +132,7 @@ export class Satuan {
       for (let i = 0; i < n; i++) {
         const cx = Math.floor(X[i] / J), cy = Math.floor(Y[i] / J), A = milik[i];
         for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let j = kepala[kc(cx + a, cy + b)]; j >= 0; j = urut[j]) {
-          if (j <= i) continue; const B = milik[j]; if (A.i < 0 && B.i < 0) continue; let dx = X[j] - X[i], dy = Y[j] - Y[i]; const perlu = (R[i] + R[j]) * (A.r !== B.r ? 1 : A.r.kolom > .4 ? .74 : !A.r.jaga && this.rapat && !this.pilih.includes(A.u.id) ? .45 : 1); if (Math.abs(dx) >= perlu || Math.abs(dy) >= perlu) continue; let d = Math.hypot(dx, dy); if (d >= perlu) continue;
+          if (j <= i) continue; const B = milik[j]; if (A.i < 0 && B.i < 0) continue; let dx = X[j] - X[i], dy = Y[j] - Y[i]; const perlu = (R[i] + R[j]) * (A.r !== B.r ? 1 : A.r.kolom > .4 ? .74 : !A.r.jaga && T.laga ? .6 : !A.r.jaga && this.rapat && !this.pilih.includes(A.u.id) ? .45 : 1); if (Math.abs(dx) >= perlu || Math.abs(dy) >= perlu) continue; let d = Math.hypot(dx, dy); if (d >= perlu) continue;
           if (d < .5) { const g = (A.u.id * 7 + B.u.id * 13 + A.i * 3 + B.i) % 6.283; dx = Math.cos(g); dy = Math.sin(g); d = 1; } const q = (perlu - d) * .86 / d, wi = A.i < 0 ? 0 : B.i < 0 ? 1 : .5; X[i] -= dx * q * wi; Y[i] -= dy * q * wi; X[j] += dx * q * (1 - wi); Y[j] += dy * q * (1 - wi);
         }
       }
@@ -169,7 +175,7 @@ export class Satuan {
         // Barisan melaju bersama korpsnya: sasaran yang bergeser diikuti langsung, paling jauh sejauh korpsnya sendiri bergerak. Tanpa ini kolom tertinggal pada 2x dan 4x.
         const gx = TX - r.t[i * 2], gy = TY - r.t[i * 2 + 1], gl = Math.hypot(gx, gy), ikut = gl > 0 ? Math.min(1, r.v / gl) * r.kolom : 0; P[a] += gx * ikut; P[a + 1] += gy * ikut;
         const dx = tx - P[a], dy = ty - P[a + 1], jarak = Math.hypot(dx, dy), k = Math.min(jarak > 35 ? 1 - Math.exp(-dt * (4.5 + 5 * S3((jarak - 35) / 20))) : k1, (geser + r.v * (1 - r.kolom)) / Math.max(1e-6, jarak)), dA = selisih(A, P[a + 2]) * k1 * 1.6; P[a] += dx * k; P[a + 1] += dy * k; P[a + 2] += Math.max(-putar, Math.min(putar, dA)); } r.t[i * 2] = TX; r.t[i * 2 + 1] = TY;
-      if (i < n) { const mau = i < Math.max(1, Math.round(n * Math.min(1, u.men / u.men0 + .25))) ? 1 : .3; r.isi[i] = pas || Math.abs(mau - r.isi[i]) < .02 ? mau : r.isi[i] + (mau - r.isi[i]) * k1; /* tepat 1: gambar tanpa alfa lebih murah */ } else { const mau = r.kolom > .5 ? 1 : this.padat(u, r, z) ? 0 : r.gm[(i - n) * 3 + 2]; P[a + 3] = pas ? mau : Math.max(0, Math.min(1, P[a + 3] + (mau ? dt : -dt) * 4)); }
+      if (i < n) { const mau = i < Math.max(1, Math.round(n * Math.min(1, u.men / u.men0 + .25))) ? 1 : .3; r.isi[i] = pas || Math.abs(mau - r.isi[i]) < .02 ? mau : r.isi[i] + (mau - r.isi[i]) * k1; /* tepat 1: gambar tanpa alfa lebih murah */ } else { const mau = r.kolom > .5 ? this.bermeriam(s, u, i - n) ? 1 : 0 : this.padat(u, r, z) ? 0 : r.gm[(i - n) * 3 + 2]; P[a + 3] = pas ? mau : Math.max(0, Math.min(1, P[a + 3] + (mau ? dt : -dt) * 4)); }
     }
     this.garisSektor(c, K, L, w, dt);
     const tema = this.tema, W = Math.round(w), H = K.W / 2, V = K.H / 2;
@@ -184,10 +190,11 @@ export class Satuan {
       }
     }
     for (const { u, r, al } of L) {
-      const n = jumlahDivisi(u), hx = Math.cos(r.p[2]), hy = Math.sin(r.p[2]), jenis: JenisRinci = u.tipe === 'arm' ? 'arm' : 'inf';
+      const n = jumlahDivisi(u), hx = Math.cos(r.p[2]), hy = Math.sin(r.p[2]), jenis: JenisRinci = u.tipe === 'arm' ? s.laga ? 'tank' : 'arm' : 'inf', baris = s.laga && u.tipe === 'inf' ? S3((r.kolom - .35) / .3) : 0;
       for (let i = 0; i < n; i++) {
         const maju = u.keadaan === 'serang' && u.tempur > .15 ? Math.max(0, Math.sin(this.t * 6 + u.id + i * 2.1)) * w * .11 : 0, X = (r.p[i * 3] - K.x) * z + H + hx * maju, Y = (r.p[i * 3 + 1] - K.y) * z + V + hy * maju; if (X < -16 || Y < -16 || X > K.W + 16 || Y > K.H + 16) continue; const v = al * r.muncul * r.isi[i];
-        if (r.lelah < 1) { c.globalAlpha = v * (r.lelah > 0 ? 1 - r.lelah : 1); taruh(jenis, u, r, i, X, Y, r.p[i * 3 + 2]); } if (r.lelah > 0) { c.globalAlpha = v * r.lelah; taruh('lelah', u, r, i, X, Y, r.p[i * 3 + 2]); }
+        if (baris > 0) { c.globalAlpha = v * baris; taruh('baris', u, r, i, X, Y, r.p[i * 3 + 2]); if (baris >= 1) continue; }
+        const b = v * (1 - baris); if (r.lelah < 1 || jenis === 'tank') { c.globalAlpha = b * (r.lelah > 0 && jenis !== 'tank' ? 1 - r.lelah : 1); taruh(jenis, u, r, i, X, Y, r.p[i * 3 + 2]); } if (r.lelah > 0 && jenis !== 'tank') { c.globalAlpha = b * r.lelah; taruh('lelah', u, r, i, X, Y, r.p[i * 3 + 2]); }
       }
     }
     // korps terpilih: tiap divisinya dibingkai putih dan ditautkan ke papan nomornya
