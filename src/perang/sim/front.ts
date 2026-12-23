@@ -67,7 +67,7 @@ export class PantauFront {
     for (const q of kisi.values()) { if (q.n < 3) continue; const k: KeadaanFront = q.desak > q.maju * 1.3 + 12 ? 'terdesak' : q.maju > q.desak * 1.3 + 12 ? 'maju' : 'bertempur'; o.push({ x: q.x / q.n, y: q.y / q.n, w: q.n * 10, k, skor: k === 'terdesak' ? 3 : k === 'maju' ? 2 : 1.6, lawan: k === 'terdesak', milik: q.milik }); }
     for (const u of s.U) {
       const kita = s.kawan(p, u.nat); if (!kita && !s.musuh(p, u.nat)) continue; const milik = u.nat === p, w = Math.sqrt(u.men0) * .5;
-      if (kita && s.apakahTerkepung(u) && u.keadaan !== 'laut') { o.push({ x: u.x, y: u.y, w, k: 'terkepung', skor: 4, lawan: true, milik }); continue; }
+      if (kita && s.apakahTerkepung(u) && !s.berlayar(u)) { o.push({ x: u.x, y: u.y, w, k: 'terkepung', skor: 4, lawan: true, milik }); continue; }
       if (u.pijak && s.hari - u.pijak[2] < 5 && Math.hypot(u.x - u.pijak[0], u.y - u.pijak[1]) < 200) o.push({ x: u.pijak[0], y: u.pijak[1], w, k: 'mendarat', skor: kita ? 2.4 : 3.6, lawan: !kita, milik });
       if (kita && u.jalur && s.berlayar(u)) { const e = u.jalur[u.jalur.length - 1]; let L = Math.hypot(u.jalur[u.jl][0] - u.x, u.jalur[u.jl][1] - u.y); for (let i = u.jl + 1; i < u.jalur.length; i++) L += Math.hypot(u.jalur[i][0] - u.jalur[i - 1][0], u.jalur[i][1] - u.jalur[i - 1][1]); o.push({ x: e[0], y: e[1], w, k: 'berlayar', skor: 1.2, lawan: false, milik, sisa: L / (230 * (T.skala?.kapal ?? 1)) }); }
     }

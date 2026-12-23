@@ -283,7 +283,7 @@ export class Sim {
   pindahkan(u: Korps, x: number, y: number) { this.lepasOp(u); lupakan(u); u.keluar = undefined; if (this.laga) this.laga.lupa(u); if (!this.own(x, y, u.nat)) { const s = this.selKawan(x, y, u.nat, 5); if (s >= 0) { x = (s % this.D.gw + .5) * 10; y = (((s / this.D.gw) | 0) + .5) * 10; } } u.jaga = [x, y]; if (u.keadaan === 'laut') return; u.jalur = null; u.keadaan = 'garis'; u.lepas = 0; }
   bebaskan(u: Korps) { u.jaga = null; u.keluar = undefined; this.lepasOp(u); this.laga?.lupa(u, true); if (u.keadaan !== 'laut') u.keadaan = 'garis'; }
   tambahUnit(o: Operasi, n: number) {
-    if (n > 0) { const c = this.terdekat(o.nat, o.ux, o.uy, 700).filter(u => !u.op).slice(0, n); if (this.laga) this.laga.catatAsal(o, c); for (const u of c) { lupakan(u); u.op = o.id; u.jaga = null; u.jalur = null; u.keadaan = 'serang'; o.unit.push(u.id); } return c.length; }
+    if (n > 0) { const c = this.terdekat(o.nat, o.ux, o.uy, 700).filter(u => !u.op && !u.jenderal === !o.wakil).slice(0, n); if (this.laga) this.laga.catatAsal(o, c); for (const u of c) { lupakan(u); u.op = o.id; u.jaga = null; u.jalur = null; u.keadaan = 'serang'; o.unit.push(u.id); } return c.length; }
     const b = o.unit.map(i => this.uMap.get(i)!).filter(Boolean).sort((a, c) => (a.tipe === 'arm' ? 1 : 0) - (c.tipe === 'arm' ? 1 : 0)).slice(0, -n); if (b.length >= o.unit.length) return 0; b.forEach(u => { this.lepasOp(u); this.laga?.pulang(u); }); return b.length;
   }
   terdekat(nat: number, x: number, y: number, r: number) { return this.U.filter(u => u.nat === nat && u.keadaan !== 'laut' && u.keadaan !== 'mundur' && Math.hypot(u.x - x, u.y - y) < r).sort((a, b) => Math.hypot(a.x - x, a.y - y) - (a.tipe === 'arm' ? 60 : 0) - Math.hypot(b.x - x, b.y - y) + (b.tipe === 'arm' ? 60 : 0)); }
@@ -631,7 +631,7 @@ export class Sim {
     if (o.jenis !== 'darat') { o.jenis = 'darat'; o.lahir = this.hari; } o.status = 'laut';
     if (!o.tiba.length && this.hari - o.lahir > 45) { this.batalkan(o.id); return; }
     // titik pendaratan: sel darat pertama setelah laut
-    let e = s + 14; if (o.hulu) e = Math.max(e, o.len - 12); while (e < o.len && !this.D.walk[this.sel(...(this.titikDi(o, e).slice(0, 2) as [number, number]))]) e += 6;
+    let e = s + 14; if (o.hulu) e = Math.max(e, o.len - (this.pulau ? 40 : 12)); /* di kepulauan turun sebelum kotanya: penjaganya sempat bertempur */ while (e < o.len && !this.D.walk[this.sel(...(this.titikDi(o, e).slice(0, 2) as [number, number]))]) e += 6;
     const [lx, ly, dx, dy] = this.titikDi(o, Math.min(o.len, e)); let darat = false;
     uu.forEach((u, i) => {
       if (o.tiba.includes(u.id)) { u.keadaan = 'serang'; return; }

@@ -12,6 +12,7 @@ export interface DataKomando {
   /** bujur dan lintang; di teater tanpa proyeksi, satuan peta. Laut di antaranya ikut masuk */ wilayah: LL[][];
   /** sebutan pemimpin satuan di luar komando ini; bawaan "jenderal" */ jenderal?: string;
   /** satu kalimat di layar pilih */ teks?: string;
+  /** tulisan pembuka perang untuk komando ini, menggantikan milik skenarionya */ pembuka?: string;
   /** kotak yang dibingkai kamera pembuka: barat laut dan tenggara. Bawaan: kotak wilayahnya */ bingkai?: [LL, LL];
 }
 /** Keadaan yang ikut disimpan: industri, orang, dan latihan yang dipegang jenderal. */

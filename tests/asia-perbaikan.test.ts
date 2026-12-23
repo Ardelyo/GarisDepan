@@ -83,7 +83,7 @@ describe('tulisan dan peta', () => {
   });
   it('jatuhnya Manila tidak disebut sebagai Amerika Serikat yang menyerah', () => { for (const k of ['US', 'UK']) { const m = NEGARA[idN(k)]; expect(m.pemerintah).toBeTruthy(); expect(m.tentara).toMatch(/^Pasukan/); } });
   it('contoh pertama tiap negara utama bisa dijalankan', () => {
-    for (const sk of ['tiongkok37', 'pasifik41']) { const k = SKENARIO.find(q => q.id === sk)!; for (const [n, j] of Object.entries(k.ajar!)) { const s = buat(sk, 3, n); maju(s, .46); if ('garis' in j) { const a = artikan(s, j.garis.map(q => proyeksiAsia(q[0], q[1])), { tahan: true, kelompok: null, halus: 10 }); expect(a.sebab, `${sk} ${n}`).toBe(''); expect(a.unit.length).toBeGreaterThan(0); } else { expect(s.musuh(s.pemain, s.M.milik[kota(j.ke).s]), `${sk} ${n}`).toBe(true); if (j.dari) expect(s.kawan(s.pemain, s.M.milik[kota(j.dari).s])).toBe(true); } } }
+    for (const sk of ['tiongkok37', 'pasifik41']) { const k = SKENARIO.find(q => q.id === sk)!; for (const [n, j] of Object.entries(k.ajar!)) { const s = buat(sk, 3, n); maju(s, .46); if ('garis' in j) { const a = artikan(s, j.garis.map(q => proyeksiAsia(q[0], q[1])), { tahan: true, kelompok: null, halus: 10 }); expect(a.sebab, `${sk} ${n}`).toBe(''); expect(a.unit.length).toBeGreaterThan(0); } else if ('ke' in j) { expect(s.musuh(s.pemain, s.M.milik[kota(j.ke).s]), `${sk} ${n}`).toBe(true); if (j.dari) expect(s.kawan(s.pemain, s.M.milik[kota(j.dari).s])).toBe(true); } } }
   });
   it('sapuan pendudukan sampai ke layar pada bingkai yang sama', () => {
     // hanya bagian penyalinan ke tekstur; kartu grafisnya diganti tiruan
