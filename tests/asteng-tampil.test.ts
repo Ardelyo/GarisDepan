@@ -34,5 +34,5 @@ describe('layar akhir peran', () => {
   it('menyerah tanpa sisa tidak ditulis sebagai "sebagian"', () => { const s = perang('NL', 'jawa'), h = { ...hasilUmum(s)!, sebab: 'runtuh' as const, satuanSelamat: 0, satuanUngsi: 0 }, I = isiPeran(s, h); expect(I.judul).toContain('menyerah'); expect(I.kisah).toContain('ikut menyerah'); expect(NEGARA[s.pemain].kode).toBe('NL'); });
 });
 describe('peta lama', () => {
-  it('hanya peta kepulauan yang membawa lapis kebun, lembar laut, dan daftar front', () => { for (const t of Object.values(TEATER)) { const p = t!.id === 'asteng'; expect(!!muat(t!.folder).lapis?.kebun, t!.id).toBe(p); expect(existsSync(`public/peta/${t!.folder}laut.webp`), t!.id).toBe(p); expect(!!t!.front && !!t!.komando, t!.id).toBe(p); } });
+  it('hanya peta kepulauan yang membawa lapis kebun dan lembar laut; daftar front dan komando juga dipakai Asia', () => { for (const t of Object.values(TEATER)) { const p = t!.id === 'asteng'; expect(!!muat(t!.folder).lapis?.kebun, t!.id).toBe(p); expect(existsSync(`public/peta/${t!.folder}laut.webp`), t!.id).toBe(p); expect(!!t!.front && !!t!.komando, t!.id).toBe(p || t!.id === 'asia'); expect(!!t!.komando && !!t!.skala?.tempo, t!.id).toBe(p); } });
 });
