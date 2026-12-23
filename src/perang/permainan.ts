@@ -68,14 +68,14 @@ export class Permainan {
   private bawah = 0;
   private ukur() {
     const W = this.akar.clientWidth, H = this.akar.clientHeight, d = devicePixelRatio || 1; this.K.ukur(W, H, d); const luas = W > H;
-    this.K.tepi = luas ? [20, 20, 20, 20] : [66, 10, 132, 10]; this.bawah = luas ? 76 : 100; if (this.mode === 'pilih') this.bingkaiPilih(0); this.ukurHalangan();
+    this.K.tepi = luas ? [20, 20, 20, 20] : [66, 10, 205, 10]; this.bawah = luas ? 70 : 140; if (this.mode === 'pilih') this.bingkaiPilih(0); this.ukurHalangan();
   }
 
   /** Kotak kendali yang dihindari label peta. Dihitung saat tata letak berubah saja: layar, jeda, kartu, dan kabar. */
   private ukurHalangan() {
     const h = this.hud, o: Kotak[] = [], L = this.lapis as unknown as { halangan?: Kotak[] }; if (this.mode !== 'main' || !h.tgl) { L.halangan = o; return; } const a = this.akar.getBoundingClientRect();
     const kotak = (...e: (HTMLElement | null | undefined)[]) => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const q of e) { const r = q?.getBoundingClientRect(); if (!r || !r.width) continue; x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); } if (x1 > x0) o.push({ x: x0 - a.left, y: y0 - a.top, w: x1 - x0, h: y1 - y0 }); };
-kotak(h.info); if (!this.ui.classList.contains('usai')) { kotak(h.laju.parentElement); kotak(h.dok); if (this.jeda && !this.kartu) kotak(h.henti); } for (const q of this.antreKabar) if (!q.classList.contains('lama')) kotak(q); L.halangan = o;
+    kotak(h.tgl, h.a.closest('button')); if (!this.ui.classList.contains('usai')) { kotak(h.laju.parentElement); kotak(h.tahan, h.serang, h.udara, h.pasukan); if (this.jeda && !this.kartu) kotak(h.henti); } for (const q of this.antreKabar) if (!q.classList.contains('lama')) kotak(q); L.halangan = o;
   }
   /** Sesudah layar berganti, ketukan kedua dari ketuk ganda jatuh di tombol yang baru muncul di bawah jari. Perisai menelannya sampai layar baru sempat terlihat. */
   private perisai() {
@@ -101,7 +101,7 @@ kotak(h.info); if (!this.ui.classList.contains('usai')) { kotak(h.laju.parentEle
     const K = this.K, L = this.lapis, kam = `${K.x},${K.y},${K.z}`; if ((this.mode === 'main' && !this.jeda) || kam !== this.kamLama || menyala || L.sketsa || L.hantu || L.bidik || this.akhirNanti) this.tDiam = 0; else this.tDiam += dt; this.kamLama = kam;
     if (this.tDiam > 1.5) { if ((this.aLukis += dt) < .25) return false; this.aLukis = 0; } else this.tPeta += dt;
     if ((this.aWarna -= dt) <= 0 || menyala) { this.aWarna = .4; const p = this.mode === 'pilih' ? this.pilihNat : s.pemain; this.peta.setWarna(n => p > 0 ? (s.kawan(n, p) ? 0 : s.musuh(n, p) ? 2 : 1) : 1, this.kilat, s.perang); }
-    this.peta.unggah(s.M, s.hari); const D = L.skala; L.tema = this.tema; L.efek.hemat = this.laras.hemat; L.satuan.hemat = this.laras.hemat < 1;
+    this.peta.unggah(s.M, s.hari); const D = L.skala; L.tema = this.tema; L.efek.hemat = this.laras.hemat; L.satuan.hemat = this.laras.hemat < 1; this.ui.classList.toggle('terang', this.tema === 1 && this.mode === 'main');
     this.ukurGpu(() => this.peta.gambar(K, { tema: this.tema, dingin: s.musim(), rencana: this.rencana, pilih: this.mode === 'pilih' ? this.pilihNat : 0, tebal: Math.max(1.9, Math.min(6.4, D * .15)), t: this.tPeta, dalam: 0 }, this.resolusi()));
     // ketajaman pion & teks tetap; hanya peta yang resolusinya menyesuaikan
     L.gambar(s, dt, Math.min(2.5, devicePixelRatio || 1)); return this.tDiam <= 1.5;
@@ -260,10 +260,10 @@ kotak(h.info); if (!this.ui.classList.contains('usai')) { kotak(h.laju.parentEle
   private buatHud() {
     this.ui.replaceChildren(); this.kartu = null; this.kartuIsi = null; const h = this.hud = {} as Record<string, HTMLElement>; const p = this.sim!.pemain;
     h.tgl = el('div', 'tanggal'); h.a = el('span'); h.b = el('span'); h.bar = el('b'); h.henti = tombol('dijeda', 'Dijeda, ketuk untuk lanjut', () => this.tekanJeda()); h.kabar = el('div', 'kabar'); h.kabar.setAttribute('aria-live', 'polite'); this.antreKabar = [];
-    h.info = tombol('info', [h.tgl, el('div', 'neraca', [h.a, el('i', '', [h.bar]), h.b])], () => this.kartuNegara(p)); h.info.title = 'Kekuatan pasukan kita dan lawan'; const kiri = el('div', 'kiri-atas', [h.info, h.henti, h.kabar]);
+    const kiri = el('div', 'kiri-atas', [h.tgl, tombol('neraca', [el('span', '', [h.a, h.b]), el('i', '', [h.bar])], () => this.kartuNegara(p), 'Kekuatan pasukan kita dan lawan'), h.henti, h.kabar]);
     h.jeda = tombol('', [ikon('jeda', 22)], () => this.tekanJeda(), 'Jeda'); h.laju = tombol('', '1×', () => { this.laju = this.laju % 3 + 1; simp.set('gd-laju', String(this.laju)); if (this.jeda) this.tekanJeda(); this.segarHud(); this.audio.sting('click'); }, 'Kecepatan'); const kanan = el('div', 'kanan-atas', [h.jeda, h.laju, tombol('', [ikon('menu', 22)], () => this.kartuMenu(), 'Menu')]);
-    const alat = (k: string, ic: string, t: string, f: () => void, kelas = '') => h[k] = tombol(`alat ${kelas}`, [ikon(ic, kelas ? 30 : 24), el('span', '', t)], f);
-    const dok = el('div', 'dok', [alat('tahan', 'tahan', 'Bertahan', () => this.pakai('tahan')), alat('serang', 'serang', 'Serang', () => this.pakai('serang'), 'utamakan'), alat('udara', 'udara', 'Udara', () => this.pakai('udara')), alat('pasukan', 'pasukan', 'Pasukan', () => this.kartuPasukan())]); h.dok = dok; h.jmlSiap = el('em'); h.pasukan.append(h.jmlSiap); h.sisaUdara = h.udara.querySelector('span')!; this.ui.append(kiri, kanan, dok); this.ukurHalangan();
+    const alat = (k: string, ic: string, t: string, f: () => void, besar = false, tipe: Tipe = 'inf') => { const u = besar ? 92 : 66; const b = tombol(`alat${besar ? ' besar' : ''}`, [this.pionCanvas(p, tipe, u, '', besar ? .345 : .37), el('span', 'ik', [ikon(ic, besar ? 40 : 29)]), el('span', '', t)], f); h[k] = b; return b; };
+    const dok = el('div', 'dok', [alat('tahan', 'tahan', 'Bertahan', () => this.pakai('tahan')), alat('serang', 'serang', 'Serang', () => this.pakai('serang'), true, 'arm'), alat('udara', 'udara', 'Udara', () => this.pakai('udara')), alat('pasukan', 'pasukan', 'Pasukan', () => this.kartuPasukan())]); h.dok = dok; h.jmlSiap = el('em'); h.pasukan.append(h.jmlSiap); h.sisaUdara = el('em'); h.udara.append(h.sisaUdara); this.ui.append(kiri, kanan, dok); this.ukurHalangan();
   }
   /** alasan serangan udara belum bisa diperintahkan, atau kosong */
   private sebabUdara(): string { const s = this.sim!, n = s.N[s.pemain]; return n.udara > s.hari ? `Pesawat siap lagi dalam ${Math.ceil(n.udara - s.hari)} hari` : n.industri < 14 ? 'Industri belum cukup, butuh 14' : ''; }
@@ -278,7 +278,7 @@ kotak(h.info); if (!this.ui.classList.contains('usai')) { kotak(h.laju.parentEle
     // negeri yang sedang diambil alih tidak "damai": angka terakhir dibekukan sampai layar akhir
     if (!this.ui.classList.contains('usai')) { let a = 0, b = 0; for (const u of s.U) if (s.kawan(u.nat, p)) a += u.men; else if (s.musuh(u.nat, p)) b += u.men; const T = this.tampilNum; T.a = T.a ? T.a + (a - T.a) * .35 : a; T.b = T.b && b ? T.b + (b - T.b) * .35 : b; h.a.textContent = juta(T.a); h.b.textContent = b ? juta(T.b) : 'damai'; h.bar.style.width = `${b ? Math.round(T.a / (T.a + T.b) * 100) : 100}%`; }
     if (h.jeda.dataset.j !== String(this.jeda)) { h.jeda.dataset.j = String(this.jeda); h.jeda.replaceChildren(ikon(this.jeda ? 'main' : 'jeda', 22)); h.jeda.setAttribute('aria-label', this.jeda ? 'Lanjutkan' : 'Jeda'); h.jeda.classList.toggle('henti', this.jeda); h.henti.classList.toggle('tampil', this.jeda); } h.laju.textContent = ['', '1×', '2×', '4×'][this.laju];
-    for (const k of ['serang', 'tahan', 'udara'] as const) h[k].setAttribute('aria-pressed', String(this.alat === k)); const n = s.N[p]; let siap = 0; for (const t of ['inf', 'arm'] as Tipe[]) siap = Math.max(siap, Math.floor(Math.min(n.industri / ISI[t].biaya, n.orang / ISI[t].men))); siap = Math.min(siap, 6 - n.antre.length); h.jmlSiap.textContent = siap > 0 ? `+${siap}` : ''; h.jmlSiap.style.display = siap > 0 ? '' : 'none'; const sisa = Math.ceil(n.udara - s.hari); h.udara.classList.toggle('belum', sisa > 0 || n.industri < 14); h.sisaUdara.textContent = sisa > 0 ? `${sisa} hari` : 'Udara'; h.udara.setAttribute('aria-label', sisa > 0 ? `Udara, siap dalam ${sisa} hari` : 'Udara');
+    for (const k of ['serang', 'tahan', 'udara'] as const) h[k].setAttribute('aria-pressed', String(this.alat === k)); const n = s.N[p]; let siap = 0; for (const t of ['inf', 'arm'] as Tipe[]) siap = Math.max(siap, Math.floor(Math.min(n.industri / ISI[t].biaya, n.orang / ISI[t].men))); siap = Math.min(siap, 6 - n.antre.length); h.jmlSiap.textContent = siap > 0 ? `+${siap}` : ''; h.jmlSiap.style.display = siap > 0 ? '' : 'none'; const sisa = Math.ceil(n.udara - s.hari); h.udara.classList.toggle('belum', sisa > 0 || n.industri < 14); h.sisaUdara.textContent = sisa > 0 ? `${sisa} hari` : ''; h.sisaUdara.style.display = sisa > 0 ? '' : 'none'; h.udara.setAttribute('aria-label', sisa > 0 ? `Udara, siap dalam ${sisa} hari` : 'Udara');
     if (this.kelompok.some(i => !s.uMap.has(i))) { this.kelompok = this.kelompok.filter(i => s.uMap.has(i)); this.segarBilah(); } this.segarContoh(s); this.jagaPelabuhan(s); this.ajarTanda(s); for (const o of s.O) if (o.nat === p) this.awalOperasi(o); this.kartuIsi?.segar();
   }
   /** Sekali seumur pemasangan: begitu korps pemain menampilkan tanda niat di layar, jelaskan apa itu. */
