@@ -95,7 +95,7 @@ export interface Tambahan {
 }
 export interface HasilLaga {
   sebab: 'tanggal' | 'keluar' | 'habis' | 'kuasai';
-  garis: { nama: string; /** saat jatuh, ISO; null = masih dipegang */ jatuh: string | null; sejarah: string | null; /** hari nyata lebih lama (+) atau lebih cepat (-) daripada sejarah; yang tidak jatuh dihitung sampai akhir */ selisih: number }[];
+  garis: { nama: string; /** saat jatuh, ISO; null = masih dipegang */ jatuh: string | null; sejarah: string | null; /** hari nyata lebih lama (+) atau lebih cepat (-) daripada sejarah; yang tidak jatuh dihitung sampai akhir */ selisih: number; /** tanggal sejarahnya hanya dari sumber sekunder */ kira?: boolean }[];
   /** hari nyata sejak mulai sampai garis terakhir jatuh, dan menurut sejarah */ hari: number; hariSejarah: number;
   satuanSelamat: number; satuanHilang: number; satuanIkut: number; /** masih di dalam kota saat berakhir, tidak keluar dan tidak hilang */ satuanDiKota: number;
   /** satuan mesin; tulis lewat orang() */ jiwaSelamat: number; jiwaGugur: number; jiwaTertawan: number; gugurLawan: number;
@@ -346,7 +346,7 @@ export class Laga {
   }
   /** Rekaman pertempuran sampai saat ini; dipakai layar akhir dan bisa dibaca kapan saja. */
   hitungHasil(sebab: HasilLaga['sebab'] = 'tanggal'): HasilLaga {
-    const s = this.s, X = this.X, p = s.N[this.bertahan], garis = this.A.garis.filter(q => q.dinilai !== false).map(q => { const h = X.jatuh[q.nama] ?? (sebab === 'keluar' || sebab === 'habis' ? s.hari : undefined), sj = q.sejarah ? this.hari(q.sejarah) : undefined; return { nama: q.nama, jatuh: h === undefined ? null : this.tgl(h).toISOString(), sejarah: q.sejarah ?? null, selisih: sj === undefined || h === 0 ? 0 : Math.round(this.nyata((h ?? s.hari) - sj) * 10) / 10 }; });
+    const s = this.s, X = this.X, p = s.N[this.bertahan], garis = this.A.garis.filter(q => q.dinilai !== false).map(q => { const h = X.jatuh[q.nama] ?? (sebab === 'keluar' || sebab === 'habis' ? s.hari : undefined), sj = q.sejarah ? this.hari(q.sejarah) : undefined; return { nama: q.nama, jatuh: h === undefined ? null : this.tgl(h).toISOString(), sejarah: q.sejarah ?? null, selisih: sj === undefined || h === 0 ? 0 : Math.round(this.nyata((h ?? s.hari) - sj) * 10) / 10, kira: q.yakin === false }; });
     const ag = this.A.garis.filter(q => q.dinilai !== false), ak = ag[ag.length - 1], hj = ak ? X.jatuh[ak.nama] ?? s.hari : s.hari, kota = s.U.filter(u => u.nat === this.bertahan), pegang = !ak || X.jatuh[ak.nama] === undefined, aman = kota.filter(u => (pegang || !!u.keluar) && !s.apakahTerkepung(u) && !!this.gerbangDekat(u)), selamat = X.selamat.length + aman.length, ikut = Math.max(1, X.ikut), W = this.A.nilai ?? { hari: 4, selamat: 40, patokan: .5 }, sj = garis.filter(q => q.sejarah), sel = sj.length ? sj.reduce((a, q) => a + q.selisih, 0) / sj.length : 0;
     const nilai = Math.round(Math.max(0, Math.min(100, 50 + W.hari * sel + W.selamat * ((selamat + .5 * (kota.length - aman.length)) / ikut - W.patokan))));
     return { sebab, garis, hari: Math.round(this.nyata(hj) * 10) / 10, hariSejarah: ak?.sejarah ? Math.round(this.nyata(this.hari(ak.sejarah)) * 10) / 10 : 0, satuanSelamat: selamat, satuanHilang: X.hilang.filter(q => q.nat === this.bertahan).length, satuanIkut: X.ikut, satuanDiKota: kota.length - aman.length, jiwaSelamat: X.selamat.reduce((a, q) => a + q.men, 0) + aman.reduce((a, u) => a + u.men, 0), jiwaGugur: p.gugur, jiwaTertawan: p.tertawan, gugurLawan: s.N[this.menyerang].gugur, nilai, banding: sel > 1 ? 'lebih lama' : sel < -1 ? 'lebih singkat' : 'setara' };

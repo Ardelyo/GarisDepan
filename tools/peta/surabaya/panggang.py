@@ -22,7 +22,7 @@ def baca_tempat():
         b = b.strip()
         if not b or b[0] == '#': continue
         f = [q.strip() for q in b.split('|')]
-        if f[0] == 'jalan': o['jalan'][f[1]] = f[2], u(f[3]) if len(f) > 3 else None
+        if f[0] == 'jalan': o['jalan'].setdefault(f[1], []).append((f[2], u(f[3]) if len(f) > 3 else None))
         elif f[0] in o: o[f[0]].append((f[1:], u(f[2] if f[0] != 'milik' else f[3])))
         else: o['kota'].append((f, u(f[3])))
     return o
@@ -223,11 +223,12 @@ def utama(keluar, lihat):
     bul = lambda p, k=1: [round(float(v), k) for q in p for v in q]; jd = {}
     for f in V['garis']:
         if f['n'] not in P['jalan']: continue
-        n, k = P['jalan'][f['n']]; p = halus(f['p'], 5).astype('f4')
-        if k: a, b = np.min(k, 0), np.max(k, 0); p = p[((p >= a) & (p <= b)).all(1)]
-        jd[n] = bul(cv2.approxPolyDP(p[:, None], .5, False)[:, 0])
-    assert len(jd) == len(P['jalan']), {n for n, _ in P['jalan'].values()} - set(jd)
-    rupa = dict(nama=meta['nama'], jembatan=[{k: q[k] for k in ('n', 'x', 'y', 'j', 'arah', 'l')} for q in jem], gerbang=[{k: q[k] for k in ('n', 'x', 'y', 'arah', 'jenis')} for q in meta['gerbang']], jalan=[dict(n=n, p=p) for n, p in jd.items()], kali=[dict(n=f['n'].replace(' hilir', ''), p=bul(cv2.approxPolyDP(halus(f['p'], 5).astype('f4')[:, None], .6, False)[:, 0])) for f in kali if f['n'] in ('Kali Mas hilir', 'Kali Mas', 'Kali Surabaya', 'Kanal Wonokromo', 'Kali Pegirian')],
+        for n, k in P['jalan'][f['n']]:
+            p = halus(f['p'], 5).astype('f4')
+            if k: a, b = np.min(k, 0), np.max(k, 0); p = p[((p >= a) & (p <= b)).all(1)]
+            assert n not in jd, n; jd[n] = bul(cv2.approxPolyDP(p[:, None], .5, False)[:, 0])
+    assert len(jd) == sum(map(len, P['jalan'].values())), {n for l in P['jalan'].values() for n, _ in l} - set(jd)
+    rupa = dict(nama=meta['nama'], jembatan=[{k: q[k] for k in ('n', 'x', 'y', 'j', 'arah', 'l', 'yakin')} for q in jem], gerbang=[{k: q[k] for k in ('n', 'x', 'y', 'arah', 'jenis')} for q in meta['gerbang']], jalan=[dict(n=n, p=p) for n, p in jd.items()], kali=[dict(n=f['n'].replace(' hilir', ''), p=bul(cv2.approxPolyDP(halus(f['p'], 5).astype('f4')[:, None], .6, False)[:, 0])) for f in kali if f['n'] in ('Kali Mas hilir', 'Kali Mas', 'Kali Surabaya', 'Kanal Wonokromo', 'Kali Pegirian')],
         raya=[bul(cv2.approxPolyDP(np.asarray(p, 'f4')[:, None], .6, False)[:, 0]) for p in besar_], kota={k['n']: [k['penting'], k['jenis']] for k in kota})
     json.dump(rupa, open(f'{keluar}/rupa.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
     # ------------------------------------------------------------ tekstur
