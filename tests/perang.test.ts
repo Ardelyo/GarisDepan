@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { rakitDunia, type Dunia } from '../src/perang/sim/dunia';
 import { SKENARIO, idN } from '../src/perang/sim/negara';
 import { Sim } from '../src/perang/sim/sim';
@@ -10,7 +10,6 @@ let D: Dunia;
 beforeAll(() => { D = rakitDunia(JSON.parse(readFileSync('public/peta/dunia.json', 'utf8')), new Uint8Array(gunzipSync(readFileSync('public/peta/sel.dat')))); });
 const buat = (id: string, benih = 3) => { const s = new Sim(D, SKENARIO.find(k => k.id === id)!, benih); s.pikirNPC = pikirNPC; return s; };
 
-vi.setConfig({ testTimeout: 30000 });
 describe('medan garis depan', () => {
   it('wilayah hanya berpindah lewat tepi penyerang: tidak ada lubang yang muncul tiba-tiba', () => {
     const s = buat('timur41'); const gw = D.gw; let pindah = 0; let salah = 0;
