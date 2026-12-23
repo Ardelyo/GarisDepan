@@ -38,7 +38,7 @@ export class Lapis {
   private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
   private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: Nama[] = []; private aNama = 9;
   private panahT = new Map<number, PanahTampil>(); private dekatFront = new Map<number, number>();
-  pilih: number[] = []; operasi = 0; sketsa: Sketsa | null = null; semuaPion = false; hantu: P2[] | null = null; bidik: { x: number; y: number; r: number } | null = null; tema: Tema = 0; t = 0;
+  pilih: number[] = []; operasi = 0; sketsa: Sketsa | null = null; semuaPion = false; /** layar pilih komando menulis namanya sendiri */ tanpaNama = false; hantu: P2[] | null = null; bidik: { x: number; y: number; r: number } | null = null; tema: Tema = 0; t = 0;
   /** Persegi panel dan tombol di atas peta (piksel CSS kanvas), diisi oleh antarmuka. Label menghindar atau memudar di bawahnya. */
   halangan: Kotak[] = []; private tirai: (Kotak & { a: number; ada: boolean })[] = []; /** tepi selatan peta, km */ private KH0: number;
   private kotakNama: [number, number, number, number][] = []; /** pusat pion di layar pada bingkai ini, dan lingkaran-lingkaran label yang sudah ditempatkan */ private pusatPion: number[] = []; private terisi: { q: Tempat; p: number[]; r: number; t: number }[] = [];
@@ -62,7 +62,7 @@ export class Lapis {
   gambar(s: Sim | null, dt: number, dpr: number) {
     const { c, K, cv } = this, W = K.W, H = K.H; this.t += dt; const w = Math.round(W * dpr), h = Math.round(H * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (!s) return;
     const D = this.D, B = this.skala; this.atlas.mulaiBingkai(); this.halusPosisi(s, dt, D); this.efek.langkah(dt);
-    this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { this.namaNegara(s, dt); if (this.pulau.aktif) this.kotaPulau(s, dt); else this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
+    this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { if (!this.tanpaNama) this.namaNegara(s, dt); if (this.pulau.aktif) this.kotaPulau(s, dt); else this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
     if (this.pulau.aktif) this.pulau.bawah(c, K, s, this.tema); this.operasiSemua(s, dt, B);
     this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); this.angkaFront(s, dt, B);
     if (this.hantu) this.contoh(s, this.hantu, B);
@@ -146,7 +146,7 @@ export class Lapis {
     const kn = 1 - Math.exp(-dt * 1.4); for (const q of this.nama) { // meluncur hanya di daratan yang sama dan dekat; selebihnya padam, pindah, menyala
       if (q.pindah && q.a <= 0) { q.x = q.tx; q.y = q.ty; q.r = q.tr; q.pindah = false; } q.a = Math.max(0, Math.min(1, q.a + (q.ada && !q.pindah ? dt : -dt) * 2.4)); if (!q.pindah) { q.x += (q.tx - q.x) * kn; q.y += (q.ty - q.y) * kn; q.r += (q.tr - q.r) * kn; }
     }
-    this.nama = this.nama.filter(q => q.ada || q.a > 0); const a = Math.max(0, Math.min(1, (.62 - K.z) / .16)); if (a <= 0) return;
+    this.nama = this.nama.filter(q => q.ada || q.a > 0); const a = Math.max(0, Math.min(1, this.pulau.aktif ? (.34 - K.z) / .09 /* di dekat, yang dibaca satuan dan kotanya */ : (.62 - K.z) / .16)); if (a <= 0) return;
     c.textAlign = 'center'; c.textBaseline = 'middle';
     const asia = this.rapat, besar = (q: Nama) => Math.min(38, q.r * K.z * 2.1 / Math.max(4, NEGARA[q.n].nama.length) * 1.9), isi: [number, number, number, number][] = [], utama = new Set<number>(); if (asia) this.nama.sort((a, b) => a.k - b.k || besar(b) - besar(a) || a.n - b.n);
     for (const q of this.nama) {
@@ -154,7 +154,7 @@ export class Lapis {
       const t = NEGARA[q.n].nama; const fs = besar(q); if (fs < 9.5) continue; const [x, y] = K.kePx(q.x, q.y);
       if (asia) { // banyak negeri kecil berdekatan: nama yang lebih penting menang, pengulangan hanya bila nama utamanya di luar layar
         c.font = `800 ${fs}px Rokkitt`; const w = c.measureText(t).width * .56 + 3, b: [number, number, number, number] = [x - w, y - fs * .5, x + w, y + fs * .5], ada = b[2] > 12 && b[0] < K.W - 12 && b[3] > 0 && b[1] < K.H; const ok = ada && !(q.k && utama.has(q.n)) && !isi.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
-        if (ok) { isi.push(b); utama.add(q.n); } const m = ok ? 1 : 0; q.s = q.s === undefined ? m : q.s + (m - q.s) * (1 - Math.exp(-dt * 7)); if (q.s < .03) continue;
+        if (ok) { isi.push(b); utama.add(q.n); } const m = ok && !(this.pulau.aktif && this.pionLayar.some(p => p[0] > b[0] - 8 && p[0] < b[2] + 8 && p[1] > b[1] - 8 && p[1] < b[3] + 8)) ? 1 : 0; q.s = q.s === undefined ? m : q.s + (m - q.s) * (1 - Math.exp(-dt * 7)); if (q.s < .03) continue;
       } c.font = `800 ${fs}px Rokkitt`; const w = c.measureText(t).width * 1.1, td = this.teduh(x - w / 2, y - fs * .4, x + w / 2, y + fs * .4); if (td < .02) continue; c.globalAlpha = a * .8 * q.a * td * (q.s ?? 1); if (a * q.a * td * (q.s ?? 1) > .3) this.kotakNama.push([x - w / 2, y - fs * .5, x + w / 2, y + fs * .5]); c.letterSpacing = `${fs * .06}px`; c.lineWidth = fs * .16; c.lineJoin = 'round'; c.strokeStyle = this.tema === 1 ? 'rgba(250,247,238,.5)' : 'rgba(8,14,15,.45)'; c.strokeText(t, x, y); c.fillStyle = this.tema === 1 ? 'rgba(38,34,28,.82)' : 'rgba(236,240,236,.86)'; c.fillText(t, x, y);
     }
     c.letterSpacing = '0px'; c.globalAlpha = 1;

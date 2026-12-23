@@ -193,7 +193,7 @@ void main(){
 #ifdef PULAU
   if(uTema==1) hsl=mix(hsl,vec3(.60,.70,.78),(1.-darat)*(1.-smoothstep(.7,1.6,abs(-sd*uZ/uDpr-3.6)))*.38*smoothstep(.14,.3,zu)); // garis air kedua sejajar pantai, seperti peta laut lama
   if(uKomando>0.&&sd<0.){ // garis komando: sejajar pantai, sedikit di lepas pantainya; di darat batasnya sudah terbaca dari pudarnya
-    float dl=min(9.*uDpr,26.*uZ), gk=smoothstep(1.35*uDpr,.35*uDpr,abs(-sd*uZ-dl))*kd*min(1.,uKomando); hsl=mix(hsl,uTema==1?vec3(.17,.22,.22):vec3(.86,.90,.86),gk*(uKomando>1.?.80:.46)); }
+    float sg=(textureLod(tPantai,uv,2.6).r*255.-128.)/8.*uPx, dl=min(8.*uDpr,17.*uZ), gk=smoothstep(1.2*uDpr,.3*uDpr,abs(-sg*uZ-dl))*smoothstep(-30.,-25.,sg)*kd*min(1.,uKomando); hsl=mix(hsl,uTema==1?vec3(.17,.22,.22):vec3(.86,.90,.86),gk*(uKomando>1.?.6:.42)); }
 #endif
   // ---- garis depan
   if(H>0.){

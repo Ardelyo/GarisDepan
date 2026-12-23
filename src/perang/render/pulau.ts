@@ -94,7 +94,7 @@ export class RupaPulau {
     const k = u / 8; c.scale(k, k); c.rotate(-.42); c.fillStyle = terang ? '#2a2822' : '#eef1ea'; c.beginPath(); c.moveTo(0, -7); c.quadraticCurveTo(1.3, -5.5, 1.2, -2.6); c.lineTo(7.4, .6); c.lineTo(7.4, 2.1); c.lineTo(1.1, 1.2); c.lineTo(.7, 4.8); c.lineTo(2.7, 6.1); c.lineTo(2.7, 7); c.lineTo(-2.7, 7); c.lineTo(-2.7, 6.1); c.lineTo(-.7, 4.8); c.lineTo(-1.1, 1.2); c.lineTo(-7.4, 2.1); c.lineTo(-7.4, .6); c.lineTo(-1.2, -2.6); c.quadraticCurveTo(-1.3, -5.5, 0, -7); c.fill();
   }
   bawah(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number) {
-    this.medan.gambarBawah(c, K, tema); this.gugus(c, K, s, tema); this.jalurUngsi(c, K, s, tema); this.rancangan(c, K, s, tema);
+    this.medan.gambarBawah(c, K, tema); this.gugus(c, K, s, tema); this.jalurUngsi(c, K, s, tema); this.rancangan(c, K, s, tema); this.rencana(c, K, s, tema);
     // sekoci pendaratan
     for (const q of this.darat) {
       const A = K.kePx(q.lx, q.ly), B = K.kePx(q.x, q.y); if (Math.max(A[0], B[0]) < -40 || Math.min(A[0], B[0]) > K.W + 40 || Math.max(A[1], B[1]) < -40 || Math.min(A[1], B[1]) > K.H + 40) continue; const v = Math.min(1, q.t / .8, (LAMA_DARAT - q.t) / 3), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, u = Math.max(4.2, Math.min(9, 3.4 + K.z * 3.6)), g = Math.atan2(uy, ux);
@@ -137,14 +137,28 @@ export class RupaPulau {
     const P = s.pulau; if (!P || !s.U.some(u => u.keluar && u.nat === s.pemain && u.keadaan !== 'laut')) return; const terang = tema === 1;
     for (const q of P.daftarPelabuhan(s.pemain, false)) { const m = s.U.filter(u => u.keluar === q.kota.n && u.nat === s.pemain && u.keadaan !== 'laut'); if (!m.length || !q.dipegang) continue; const [x, y] = K.kePx(q.kota.x, q.kota.y), r = 13 + 2 * Math.sin(this.t * 2), [ex, ey] = K.kePx(...T.khusus!.proyeksi(...q.p.keluar)); c.save(); c.strokeStyle = terang ? '#1f5f63' : '#a9dcd6'; c.lineWidth = 1.6; c.globalAlpha = .85; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.globalAlpha = .4; c.setLineDash([2, 7]); c.lineCap = 'round'; c.lineDashOffset = -this.t * 9; c.beginPath(); const L = Math.hypot(ex - x, ey - y) || 1; c.moveTo(x + (ex - x) / L * r, y + (ey - y) / L * r); c.lineTo(ex, ey); c.stroke(); c.restore(); const l = Math.max(5, Math.min(10, 4 + K.z * 4)); for (let i = 0; i < Math.min(3, m.length + 1); i++) this.kapal(c, x + (ex - x) / L * (r + l * 2) - (ey - y) / L * (i - 1) * l * 1.6, y + (ey - y) / L * (r + l * 2) + (ex - x) / L * (i - 1) * l * 1.6, l, Math.atan2(ey - y, ex - x) + .5, s.pemain, tema, 'angkut', .9, false); }
   }
+  /** Rencana staf milik pemain yang menunggu keputusannya: garis putus dengan warna sendiri dan lingkaran sasaran yang bisa diketuk. */
+  private rencana(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number) {
+    if (K.z > 1.6 || s.pemain < 0) return; for (const q of rencanaSiap(s).slice(0, 3)) {
+      const a = K.kePx(q.a.x, q.a.y), b = K.kePx(q.e.x, q.e.y), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 30) continue; const mx = (a[0] + b[0]) / 2 - dy * .16, my = (a[1] + b[1]) / 2 + dx * .16, g = Math.atan2(b[1] - my, b[0] - mx), r = 9, ex = b[0] - Math.cos(g) * r, ey = b[1] - Math.sin(g) * r;
+      for (const [w, l, al] of [[tema === 1 ? '#f6f2e6' : '#0a1112', 4.4, .5], [warnaTeks(s.pemain, tema), 2.1, .95]] as [string, number, number][]) { c.globalAlpha = al; c.strokeStyle = w; c.lineWidth = l; c.lineCap = 'butt'; c.setLineDash([7, 5]); c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(mx, my, ex, ey); c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(b[0], b[1], r, 0, 7); c.stroke(); c.beginPath(); c.moveTo(ex - Math.cos(g - .55) * 9, ey - Math.sin(g - .55) * 9); c.lineTo(ex, ey); c.lineTo(ex - Math.cos(g + .55) * 9, ey - Math.sin(g + .55) * 9); c.stroke(); }
+    } c.globalAlpha = 1;
+  }
   /** Rancangan jenderal yang masih disiapkan: garis titik tipis dengan ujung terbuka, supaya tidak dikira perintah sendiri. */
   private rancangan(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number) {
     if (!s.komando || K.z > 1.6) return; for (const q of s.komando.rancangan(4)) { if (q.status !== 'siap' || q.p.length < 2) continue; const a = K.kePx(...q.p[0]), b = K.kePx(...q.p[q.p.length - 1]), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 26) continue; const mx = (a[0] + b[0]) / 2 - dy * .16, my = (a[1] + b[1]) / 2 + dx * .16, g = Math.atan2(b[1] - my, b[0] - mx); c.save(); c.globalAlpha = .5; c.strokeStyle = tema === 1 ? '#2f6b49' : '#a4d3b1'; c.lineWidth = 1.6; c.lineCap = 'round'; c.setLineDash([1, 6]); c.beginPath(); c.moveTo(a[0], a[1]); c.quadraticCurveTo(mx, my, b[0], b[1]); c.stroke(); c.setLineDash([]); c.beginPath(); c.moveTo(b[0] - Math.cos(g - .5) * 9, b[1] - Math.sin(g - .5) * 9); c.lineTo(b[0], b[1]); c.lineTo(b[0] - Math.cos(g + .5) * 9, b[1] - Math.sin(g + .5) * 9); c.stroke(); c.restore(); }
   }
-  /** ladang atau lapangan di bawah jari */
-  kenaTempat(K: Kamera, s: Sim, px: number, py: number): { jenis: 'ladang' | 'lapangan'; nama: string } | null {
-    const P = s.pulau; if (!P) return null; let b: { jenis: 'ladang' | 'lapangan'; nama: string } | null = null, bd = 24; const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
+  /** ladang, lapangan, atau sasaran rencana staf di bawah jari */
+  kenaTempat(K: Kamera, s: Sim, px: number, py: number): Tempat | null {
+    const P = s.pulau; if (!P) return null; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
   }
+}
+export interface Tempat { jenis: 'ladang' | 'lapangan' | 'rencana'; nama: string }
+/** Rencana staf pemain yang belum dijalankan dan sudah bisa dijalankan, menurut urutan jadwalnya. */
+export function rencanaSiap(s: Sim) {
+  const S = s.siasat; if (!s.pulau || !S || s.pemain < 0) return []; const o: { r: ReturnType<typeof S.daftarRencana>[number]['r']; hari: number; a: { x: number; y: number }; e: { x: number; y: number } }[] = [];
+  for (const q of S.daftarRencana(s.pemain)) { if (q.usai || S.X.rencana[q.r.nama]?.mulai !== undefined || s.komando?.luar(q.r)) continue; const a = S.k(q.r.dari), e = S.k(q.r.ke); if (a && e && s.kawan(s.pemain, s.M.milik[a.s]) && s.musuh(s.pemain, s.M.milik[e.s])) o.push({ r: q.r, hari: q.hari, a, e }); }
+  return o.sort((a, b) => a.hari - b.hari);
 }
 const tinta = new Map<string, string>();
 /** aksen negara yang cukup kontras dengan laut di tema itu */
