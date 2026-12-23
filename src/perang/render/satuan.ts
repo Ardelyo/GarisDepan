@@ -9,22 +9,22 @@ import type { Kamera } from './kamera';
 import { warnaPion } from './pion';
 
 /** jejak: titik-titik km yang baru dilalui, terbaru di depan; p: posisi divisi (x, y, arah) */
-interface Rinci { jejak: number[]; p: number[]; a: number; /** 0 = berbaris di garis, 1 = kolom */ kolom: number; niat: Niat; an: number; hidup: boolean }
+interface Rinci { jejak: number[]; p: number[]; a: number; /** 0 = berbaris di garis, 1 = kolom */ kolom: number; niat: Niat; an: number; hidup: boolean; /** tempat divisi di garis yang terakhir dihitung (x, y, sampai), bingkai hitungnya, dan z saat itu */ g: number[]; gb: number; gz: number }
 const SELA = 15, JARAK_JEJAK = 5;
 /** divisi per korps */
 export const jumlahDivisi = (u: Korps) => u.tipe === 'arm' ? 2 : 3;
 
 export class Satuan {
-  private m = new Map<number, Rinci>(); private t = 0;
+  private m = new Map<number, Rinci>(); private t = 0; private bingkai = 0;
   bersih() { this.m.clear(); }
   /** seberapa terurai pada diameter pion D (px): 0 = hanya pion */
   static urai(D: number) { return Math.max(0, Math.min(1, (D - 35) / 6)); }
 
   langkah(s: Sim, dt: number, pos: (u: Korps) => [number, number]) {
-    this.t += dt; for (const r of this.m.values()) r.hidup = false;
+    this.t += dt; this.bingkai++; for (const r of this.m.values()) r.hidup = false;
     for (const u of s.U) {
       const [x, y] = pos(u); let r = this.m.get(u.id); const n = jumlahDivisi(u);
-      if (!r) { r = { jejak: [x, y], p: [], a: 0, kolom: 0, niat: 'tahan', an: 0, hidup: true }; for (let i = 0; i < n; i++) r.p.push(x, y, Math.atan2(u.hy, u.hx)); this.m.set(u.id, r); } r.hidup = true;
+      if (!r) { r = { jejak: [x, y], p: [], a: 0, kolom: 0, niat: 'tahan', an: 0, hidup: true, g: [], gb: -99, gz: 0 }; for (let i = 0; i < n; i++) r.p.push(x, y, Math.atan2(u.hy, u.hx)); this.m.set(u.id, r); } r.hidup = true;
       const j = r.jejak, lompat = Math.hypot(x - j[0], y - j[1]); if (lompat > 200) { j.length = 0; j.push(x, y); for (let i = 0; i < n; i++) { r.p[i * 3] = x; r.p[i * 3 + 1] = y; } } else if (lompat > JARAK_JEJAK) { j.unshift(x, y); if (j.length > 28) j.length = 28; }
       const jalan = !!u.jalur || u.keadaan === 'mundur' && Math.hypot(u.tx - u.x, u.ty - u.y) > 20; r.kolom += ((jalan ? 1 : 0) - r.kolom) * (1 - Math.exp(-dt * 2.4));
       const niat = u.sadar?.niat ?? 'tahan', tampil = u.nat === s.pemain || niat === 'terobos'; if (niat !== 'tahan' && tampil) { r.niat = niat; r.an = Math.min(1, r.an + dt * 3); } else r.an = Math.max(0, r.an - dt * 2);
@@ -46,10 +46,12 @@ export class Satuan {
     const ur = Satuan.urai(D), k = 1 - Math.exp(-dt * 4.5); if (ur <= 0) { this.debu(c, K, uu, pos, D, tampak); return; } this.debu(c, K, uu, pos, D, tampak);
     const L = Math.max(5, Math.min(15, K.z * 9.5));
     for (const u of uu) {
-      const r = this.m.get(u.id); if (!r || u.keadaan === 'laut') continue; const [x, y] = pos(u), n = jumlahDivisi(u), P: [number, number][] = []; let depan = 0;
+      const r = this.m.get(u.id); if (!r || u.keadaan === 'laut') continue; const [x, y] = pos(u), sx = (x - K.x) * K.z + K.W / 2, sy = (y - K.y) * K.z + K.H / 2; if (sx < -90 || sy < -90 || sx > K.W + 90 || sy > K.H + 90) continue; const n = jumlahDivisi(u), P: [number, number][] = []; let depan = 0;
       const hidup = Math.max(1, Math.round(n * Math.min(1, u.men / u.men0 + .25)));
+      // menelusuri tepi garis mahal: cukup beberapa kali per detik, gerak di antaranya sudah diredam
+      if (this.bingkai - r.gb > 5 + u.id % 4 || Math.abs(r.gz - K.z) > .2) { r.gb = this.bingkai; r.gz = K.z; r.g.length = 0; if (r.kolom < .98) for (let i = 0; i < n; i++) { const q = this.diGaris(s, u, x, y, i, n, 4 + L * .75 / K.z); r.g.push(q[0] - x, q[1] - y, q[2] ? 1 : 0); } else for (let i = 0; i < n; i++) r.g.push(0, 0, 0); }
       for (let i = 0; i < n; i++) {
-        const g = this.diGaris(s, u, x, y, i, n, 4 + L * .75 / K.z), e = this.diJejak(r, x, y, 9 + i * 9), q = r.kolom, tx = g[0] * (1 - q) + e[0] * q, ty = g[1] * (1 - q) + e[1] * q; if (g[2]) depan++; const ox = r.p[i * 3], oy = r.p[i * 3 + 1];
+        const g = [x + r.g[i * 3], y + r.g[i * 3 + 1], r.g[i * 3 + 2]], e = this.diJejak(r, x, y, 9 + i * 9), q = r.kolom, tx = g[0] * (1 - q) + e[0] * q, ty = g[1] * (1 - q) + e[1] * q; if (g[2]) depan++; const ox = r.p[i * 3], oy = r.p[i * 3 + 1];
         r.p[i * 3] += (tx - ox) * k; r.p[i * 3 + 1] += (ty - oy) * k; const A = q > .5 && Math.hypot(tx - ox, ty - oy) > .3 ? Math.atan2(ty - oy, tx - ox) : Math.atan2(u.hy, u.hx); let dA = A - r.p[i * 3 + 2]; dA -= Math.round(dA / (Math.PI * 2)) * Math.PI * 2; r.p[i * 3 + 2] += dA * k; P.push(K.kePx(r.p[i * 3], r.p[i * 3 + 1]));
       }
       const al = ur * tampak(u) * (u.keadaan === 'mundur' ? .6 : 1); c.globalAlpha = al; const [isi] = warnaPion(u.nat), aks = NEGARA[u.nat].aksen;
@@ -81,7 +83,8 @@ export class Satuan {
     c.lineCap = 'round';
     for (const u of uu) {
       const r = this.m.get(u.id); if (!r || u.keadaan === 'laut' || r.kolom < .15 && u.keadaan !== 'serang') continue; const j = r.jejak; if (j.length < 4) continue; const [x, y] = pos(u); let [ax, ay] = K.kePx(x, y); const kuat = Math.max(r.kolom, u.keadaan === 'serang' ? .45 : 0) * tampak(u); c.strokeStyle = NEGARA[u.nat].aksen;
-      for (let i = 0; i < j.length; i += 2) { const [bx, by] = K.kePx(j[i], j[i + 1]), f = 1 - i / j.length; c.globalAlpha = .42 * f * kuat; c.lineWidth = Math.max(1, D * .16 * f); c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); ax = bx; ay = by; }
+      if (ax < -60 || ay < -60 || ax > K.W + 60 || ay > K.H + 60) continue;
+      for (let i = 0; i < j.length;) { const f = 1 - i / j.length; c.globalAlpha = .42 * f * kuat; c.lineWidth = Math.max(1, D * .16 * f); c.beginPath(); c.moveTo(ax, ay); for (let q = 0; q < 3 && i < j.length; q++, i += 2) { [ax, ay] = K.kePx(j[i], j[i + 1]); c.lineTo(ax, ay); } c.stroke(); }
     }
     c.globalAlpha = 1; c.lineCap = 'butt';
   }
