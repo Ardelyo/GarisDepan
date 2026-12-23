@@ -31,7 +31,7 @@ export interface Korps {
   /** pengali tekanan selama serbuan rencana bertanggal */ dorong?: number;
   /** pengali mutu terhadap mutu negaranya: satuan pilihan atau satuan lemah; kosong = 1 */ mutu?: number; /** daerah yang enggan ditinggalkan: x, y, jari-jari km */ rumah?: [number, number, number]; /** dipesan untuk pendaratan atau penjagaan jalur */ tugas?: string;
   /** 0..1 letih pertempuran kota, dan gerbang tempat ia diperintahkan keluar (laga.ts) */ letih?: number; keluar?: string;
-  /** tempat di garis yang ditinggalkan untuk menyerang: nomor garis pertahanannya (0 = tidak ada) dan titiknya */ asal?: [op: number, x: number, y: number]; /** tempat jaganya dipilih mesin, bukan pemain */ wakil?: boolean; /** hari berturut-turut hanya tersambung lewat jalan sempit */ sempit?: number; /** saat keluar kota: tempat dan hari terakhir ia terlihat maju */ henti?: [x: number, y: number, hari: number, dikabari: boolean];
+  /** tempat di garis yang ditinggalkan untuk menyerang: nomor garis pertahanannya (0 = tidak ada, -1 = titik yang dipilih pemain) dan titiknya */ asal?: [op: number, x: number, y: number]; /** tempat jaganya dipilih mesin, bukan pemain */ wakil?: boolean; /** hari berturut-turut hanya tersambung lewat jalan sempit */ sempit?: number; /** saat keluar kota: tempat dan hari terakhir ia terlihat maju */ henti?: [x: number, y: number, hari: number, dikabari: boolean];
 }
 export interface Operasi {
   id: number; nat: number; jenis: 'serang' | 'tahan' | 'darat';

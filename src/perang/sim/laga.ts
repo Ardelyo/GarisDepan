@@ -187,12 +187,12 @@ export class Laga {
   /** satuan yang dikirim menyerang ingat tempatnya di garis, dan kembali ke sana sesudahnya */
   catatAsal(o: Operasi, uu: Korps[]) {
     const s = this.s; if (o.jenis === 'tahan') { for (const u of uu) this.lupa(u); return; } if (this.gelap) o.malam = true;
-    for (const u of uu) { if (u.nat !== this.bertahan) continue; const l = u.op ? s.O.find(q => q.id === u.op) : undefined; if (l && l.jenis !== 'tahan') continue; const [x, y] = u.jaga ?? [u.x, u.y]; u.asal = [l?.id ?? 0, x, y]; }
+    for (const u of uu) { if (u.nat !== this.bertahan) continue; const l = u.op ? s.O.find(q => q.id === u.op) : undefined; if (l && l.jenis !== 'tahan') continue; const [x, y] = u.jaga ?? [u.x, u.y]; u.asal = [l?.id ?? (u.jaga && !u.wakil ? -1 : 0), x, y]; }
   }
   /** kembali ke tempatnya di garis sesudah menyerang */
   pulang(u: Korps) {
-    const q = u.asal, s = this.s; if (!q || !s.uMap.has(u.id)) return; u.asal = undefined; const o = q[0] ? s.O.find(k => k.id === q[0]) : undefined; if (!s.own(q[1], q[2], u.nat)) return;
-    if (o) { o.unit.push(u.id); u.op = o.id; } else u.wakil = true; u.jaga = [q[1], q[2]]; if (u.keadaan !== 'mundur') u.keadaan = 'garis'; u.jalur = null;
+    const q = u.asal, s = this.s; if (!q || !s.uMap.has(u.id)) return; u.asal = undefined; const o = q[0] > 0 ? s.O.find(k => k.id === q[0]) : undefined; if (!s.own(q[1], q[2], u.nat)) return;
+    if (o) { o.unit.push(u.id); u.op = o.id; } else u.wakil = q[0] >= 0; u.jaga = [q[1], q[2]]; if (u.keadaan !== 'mundur') u.keadaan = 'garis'; u.jalur = null;
   }
   /** perintah baru menghapus ingatan lama. `lepas`: pemain melepasnya kembali ke garis, jadi ia boleh pergi lebih jauh dari tempatnya */
   lupa(u: Korps, lepas = false) { u.asal = undefined; u.wakil = undefined; u.sempit = undefined; u.rumah = lepas && this.S.pos && u.nat === this.bertahan && u.nat === this.s.pemain ? [Math.round(u.x), Math.round(u.y), this.S.pos * 3] : undefined; }
@@ -271,7 +271,7 @@ export class Laga {
   /** pengali pertahanan sel: tanah yang baru direbut belum kokoh */
   tahan(i: number) { const S = this.S; return S.rapuh < 1 && this.s.hari - this.s.M.direbut[i] < S.rapuhLama ? S.rapuh : 1; }
   /** tambahan perlindungan satuan yang diperintahkan menahan di garis yang disiapkan */
-  lindung(u: Korps) { return u.nat !== this.bertahan ? 0 : u.jaga ? this.kubu[this.s.sel(u.x, u.y)] : u.op ? 0 : this.S.sendiri - 1; }
+  lindung(u: Korps) { return u.nat !== this.bertahan ? 0 : u.jaga && !u.wakil ? this.kubu[this.s.sel(u.x, u.y)] : u.op ? 0 : this.S.sendiri - 1; }
   kaliLawan() { const q = this.A.sulit ?? [.85, 1, 1.15], v = this.s.sulit; return v < .8 ? q[0] : v < 1.2 ? q[1] : q[2]; }
   /** pengali korban: menyerang di siang hari berarti terlihat oleh meriam kapal, artileri, dan pesawat */
   terbuka(u: Korps) { return this.A.malam && !this.gelap && u.nat === this.bertahan && this.menyerbu(u) ? this.A.malam.terbuka : 1; }

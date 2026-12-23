@@ -72,13 +72,13 @@ export const TEATER_SURABAYA: Teater = {
     pasokan: [{ nama: 'Dermaga', di: [616, 205], pihak: 'IN' }, { nama: 'Dermaga Semampir', di: [822, 232], pihak: 'IN', g: 4 }],
     // Garis pertama, viaduk, dan Wonokromo disebut [S] dan [K]. Tunjungan 21 November dan Darmo hanya dari kronologi Indonesia.
     garis: [
-      { nama: 'Krembangan', p: [[480, 520], [660, 520], [900, 520]], kubu: .4, dinilai: false },
-      { nama: 'Viaduk', p: [[480, 660], [674, 645], [900, 635]], sejarah: '1945-11-14', yakin: false, kubu: .9 },
+      { nama: 'Krembangan', p: [[480, 520], [660, 520], [900, 520]], kubu: .05, dinilai: false },
+      { nama: 'Viaduk', p: [[480, 660], [674, 645], [900, 635]], sejarah: '1945-11-14', yakin: false, kubu: 1.15 },
       { nama: 'Tunjungan', p: [[470, 830], [690, 815], [860, 850]], sejarah: '1945-11-21', yakin: false, kubu: .72 },
       { nama: 'Darmo', p: [[470, 1050], [660, 1050], [860, 1050]], kubu: .54, dinilai: false },
-      { nama: 'Wonokromo', p: [[430, 1290], [560, 1270], [657, 1265], [760, 1275], [900, 1320]], sejarah: '1945-11-28', kubu: 1.08 },
+      { nama: 'Wonokromo', p: [[430, 1290], [560, 1270], [657, 1265], [760, 1275], [900, 1320]], sejarah: '1945-11-28', kubu: .3 },
     ],
-    medan: { bangunan: { laju: .5, tahan: 1.7, tank: .75 }, hutan: { laju: .5, tahan: 2, tank: .5 }, sungai: { laju: .2, tahan: 1.6, tank: .4 }, tambak: { laju: .15, tahan: 1.4, tank: .1 }, sawah: { laju: .6, tahan: 1.05, tank: .4 } },
+    medan: { bangunan: { laju: .5, tahan: 1.7, tank: .75 }, hutan: { laju: .5, tahan: 2, tank: .5 }, sungai: { laju: .2, tahan: 1.6, tank: .4 }, tambak: { laju: .15, tahan: 1.4, tank: .1 }, sawah: { laju: .6, tahan: 1.05, tank: .4 } }, jalan: { raya: 1.6, sisi: .75 },
     datang: [
       // 14 November Hizbullah dari Tebuireng, Jombang, ikut bertempur [A]; sekitar 15 November Resimen Gajah Mada di Kranggan [U]
       { tgl: '1945-11-13', pihak: 'ID', satuan: [B('Mojokerto', 'Hizbullah Jombang', { skala: .8 })], teks: 'Hizbullah Jombang masuk kota dari arah Mojokerto' },
@@ -107,7 +107,7 @@ export const TEATER_SURABAYA: Teater = {
       { id: 'sidotopo', nama: 'Artileri Sidotopo', jenis: 'meriam', pihak: 'ID', di: [883, 551], jangkau: 420, jumlah: 6, jeda: 5, r: 50, kota: 'Sidotopo' }, // [K hlm. 335]
       { id: 'gunungsari', nama: 'Meriam Gunungsari', jenis: 'meriam', pihak: 'ID', di: [405, 1328], jangkau: 420, jumlah: 4, jeda: 5, r: 50, kota: 'Gunungsari' }, // [U, R]
     ],
-    tempur: { maju: 2.6, jenuh: 2.35, pangkat: .9, rayap: .12, rayapDari: .5, tekan: .59, korban: 1, semangat: 1, pulih: 1.13, ganti: .41, letihNaik: .025, letihSerang: .12, letihTurun: .075, beratLetih: .9, rapuh: .7, rapuhLama: 2, sapu: 52, tutup: 12, sendiri: .54, kepung: 3, pos: 150, leher: .5 },
+    tempur: { maju: 2.6, jenuh: 2.35, pangkat: .9, rayap: .12, rayapDari: .5, tekan: .59, korban: 1, semangat: 1, pulih: 1.13, ganti: .41, letihNaik: .025, letihSerang: .12, letihTurun: .075, beratLetih: .9, rapuh: .7, rapuhLama: 2, sapu: 52, tutup: 12, sendiri: .4, kepung: 3, pos: 150, leher: .5 },
     // meriam kapal, artileri, dan pesawat hanya melihat yang menyerang di siang hari; serangan balik 13 sampai 15 November berlangsung dini hari dan malam [U, A]
     malam: { laju: 1, terbuka: 4.5, kejut: 1.8 },
     milisi: { ID: .77, IN: 1 }, orang: { ID: 120000, IN: 90000 }, sulit: [.85, 1, 1.15],
@@ -117,7 +117,7 @@ export const TEATER_SURABAYA: Teater = {
         { nama: 'Tengah', poros: [[660, 330], [660, 560], [670, 820], [660, 1060], [657, 1265], [640, 1480]] },
         { nama: 'Timur', poros: [[800, 300], [800, 600], [810, 860], [790, 1060], [780, 1270], [820, 1480]] },
       ],
-      tahap: [{ sejak: '1945-11-10', langkah: 100, jeda: 2.2, serentak: 3 }, { sejak: '1945-11-13', langkah: 35, jeda: 3, serentak: 2 }, { sejak: '1945-11-20', langkah: 63, jeda: .9, serentak: 3 }], berani: 1.05, kejar: .67, pukul: .5, malam: 4, kebal: 7,
+      tahap: [{ sejak: '1945-11-10', langkah: 110, jeda: 1, serentak: 3 }, { sejak: '1945-11-13', langkah: 20, jeda: 3, serentak: 1 }, { sejak: '1945-11-20', langkah: 58, jeda: .7, serentak: 3 }], berani: 1.05, kejar: .67, pukul: .5, malam: 4, kebal: 7,
     },
     tahan: { mulai: 'Krembangan', lepas: .3, cadangan: .25, balik: 6 },
   },
