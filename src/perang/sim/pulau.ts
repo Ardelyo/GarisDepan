@@ -21,18 +21,22 @@ export interface PelabuhanUngsi { kota: string; pihak: string; /** tempat kapal 
 export interface Ladang { nama: string; kota?: string; di?: LL; pihak: string; /** hari yang dibutuhkan untuk merusaknya; bawaan 2 */ lama?: number }
 export interface AturanPulau {
   udara?: AturanUdara;
+  /** Gugus kapal yang menguasai satu laut selama waktu tertentu: kekuatannya ditambahkan ke armada negaranya di sekitar situ, penuh di tengah dan habis di tepi `r` (satuan mesin). */
+  patroli?: { nat: string; di: LL; r: number; kuat: number; sejak: string; sampai?: string }[];
   ungsi?: { pelabuhan: PelabuhanUngsi[]; /** hari memuat satu satuan; bawaan .8 */ muat?: number; /** bagian tank dan meriam yang ikut; bawaan .3 */ alat?: number;
     /** NPC mengungsikan satuannya sejak tanggal ini atau begitu kota `bila` jatuh; `satuan`: awal nama, dipisah garis tegak */ npc?: { pihak: string; sejak?: string; bila?: string; satuan?: string }[] };
   ladang?: Ladang[];
   /** pendaratan yang dilawan: pengali korban saat turun, kekuatan penjaga yang menggagalkannya (bawaan 2,6), dan konvoi yang gagal pulang membawa sisanya alih-alih lenyap */ darat?: { korban?: number; gagal?: number; pulang?: boolean };
   /** Garnisun kecil, sampai `maks` orang penuh (satuan mesin). Sesudah `hari` hari tanpa satu pun kota sendiri di pulaunya dan lawan di dekatnya, ia menyerah; di rimba atau gunung sebagian `sebar` lolos tercerai-berai. */
   garnisun?: { maks: number; hari?: number; sebar?: number };
+  /** Kota yang terkurung: tanah kawan yang bersambung dengannya tinggal `luas` sel (bawaan 600) atau kurang, lawan berada dalam `jarak` (bawaan 160), dan laut di sekitarnya milik lawan. Sesudah `hari` hari gudang dan airnya menipis: ongkos suplainya naik `naik` sehari (bawaan 3). `kota`: hari khusus untuk kota tertentu */
+  kepung?: { hari: number; naik?: number; luas?: number; jarak?: number; kota?: Record<string, number> };
   /** jari-jari pijakan yang melebar sendiri bila tidak dilawan, sel; bawaan 3 */ pijakan?: number;
   /** pulau pemain yang sudah kosong ikut disapu seperti milik NPC */ sapuPemain?: boolean;
 }
 export type NasibLadang = 'utuh' | 'disiapkan' | 'rusak' | 'sebagian' | 'direbut';
 export interface CatatanUngsi { nama: string; nat: number; men: number; men0: number; hari: number; lewat: string }
-export interface Tambahan { ladang: Record<string, { st: NasibLadang; hari: number }>; selamat: CatatanUngsi[]; karam: { nama: string; nat: number; hari: number }[]; /** hari satuan mulai memuat, menurut nomor satuan */ muat: Record<number, number>; /** hari pelabuhan bisa memberangkatkan lagi */ kapal: Record<string, number>; /** hari berturut-turut tanpa kota */ lepas: Record<number, number>; /** pengungsian NPC yang sudah dimulai */ mulai: number[] }
+export interface Tambahan { ladang: Record<string, { st: NasibLadang; hari: number }>; selamat: CatatanUngsi[]; karam: { nama: string; nat: number; hari: number }[]; /** hari satuan mulai memuat, menurut nomor satuan */ muat: Record<number, number>; /** hari pelabuhan bisa memberangkatkan lagi */ kapal: Record<string, number>; /** hari berturut-turut tanpa kota */ lepas: Record<number, number>; /** pengungsian NPC yang sudah dimulai */ mulai: number[]; /** hari kota mulai terkurung */ kurung: Record<string, number> }
 export type KejadianPulau =
   | { t: 'ladang'; nama: string; st: NasibLadang; nat: number; x: number; y: number }
   | { t: 'garnisun'; cara: 'menyerah' | 'menyebar'; nama: string; nat: number; jiwa: number; x: number; y: number }
@@ -41,7 +45,7 @@ export type KejadianPulau =
 const PETAK = 16; // sel per petak keunggulan
 
 export class Pulau {
-  X: Tambahan = { ladang: {}, selamat: [], karam: [], muat: {}, kapal: {}, lepas: {}, mulai: [] };
+  X: Tambahan = { ladang: {}, selamat: [], karam: [], muat: {}, kapal: {}, lepas: {}, mulai: [], kurung: {} };
   readonly udara: AturanUdara | null; private w: number; private h: number; /** kekuatan udara tiap negara per petak, dan keunggulannya -1..1 */ private kuat: (Float32Array | null)[] = []; private ung: (Float32Array | null)[] = []; private lap: { s: number; x: number; y: number; besar: number; nama: string }[]; private rute = new Map<string, [number, number][] | null>(); private hariKini = -1; /** perang baru dinyatakan sesudah objek ini dibuat, jadi petanya baru dihitung saat pertama dipakai */ private siapUdara = false;
   constructor(private s: Sim, readonly A: AturanPulau) {
     this.udara = A.udara ?? null; this.w = Math.ceil(s.D.gw / PETAK); this.h = Math.ceil(s.D.gh / PETAK);
@@ -67,7 +71,9 @@ export class Pulau {
   /** keunggulan udara di satu titik, -1 (langit milik lawan) sampai 1 */ unggul(nat: number, x: number, y: number) { if (!this.siapUdara) this.segarUdara(); return this.ung[nat]?.[this.petak(x, y)] ?? 0; }
   /** pengali kekuatan penyerang di sel ini */ kaliSerang(a: number, x: number, y: number) { return this.udara ? 1 + (this.udara.darat ?? .2) * this.unggul(a, x, y) : 1; }
   /** Bahaya bagi kapal di satu tempat: 0 aman; dipakai sebagai laju kehilangan. Tanpa aturan udara sama dengan perbandingan armada. */
-  bahayaLaut(nat: number, x: number, y: number) { const s = this.s; let a = s.armada(nat), b = s.armadaMusuh(nat); if (this.udara) { const u = this.unggul(nat, x, y), L = this.udara.laut ?? 1.5; if (u > 0) b /= 1 + L * u; else a /= 1 - L * u; } return Math.max(0, b / (a + .3) - .75); }
+  bahayaLaut(nat: number, x: number, y: number) { const s = this.s; let a = s.armada(nat), b = s.armadaMusuh(nat);
+    for (const q of this.A.patroli ?? []) { if (this.hari(q.sejak) > s.hari || q.sampai && this.hari(q.sampai) < s.hari) continue; const n = idN(q.nat), kita = s.kawan(nat, n); if (!s.N[n]?.hidup || !kita && !s.musuh(nat, n)) continue; const [px, py] = T.khusus!.proyeksi(...q.di), v = q.kuat * Math.max(0, 1 - Math.hypot(px - x, py - y) / q.r); if (kita) a += v; else b += v; }
+    if (this.udara) { const u = this.unggul(nat, x, y), L = this.udara.laut ?? 1.5; if (u > 0) b /= 1 + L * u; else a /= 1 - L * u; } return Math.max(0, b / (a + .3) - .75); }
   /** lapangan sendiri yang menjangkau titik ini */
   terjangkau(nat: number, x: number, y: number) { const U = this.udara; if (!this.siapUdara) this.segarUdara(); return !U || !!this.kuat[nat] && this.kuat[nat]![this.petak(x, y)] > 0; }
   /** keadaan lapangan terbang untuk peta: pemilik, dan hari sampai bisa dipakai */
@@ -77,13 +83,14 @@ export class Pulau {
   /** pengali kekuatan penjaga pantai terhadap satuan yang turun */ kaliPantai(nat: number, x: number, y: number) { return this.udara ? 1 - (this.udara.pantai ?? .35) * this.unggul(nat, x, y) : 1; }
 
   // ------------------------------------------------------------ pengungsian
-  /** pelabuhan pengungsian pihak ini, dengan bahaya lautnya 0..1 */
-  daftarPelabuhan(nat: number) { const s = this.s; return (this.A.ungsi?.pelabuhan ?? []).filter(p => idN(p.pihak) === nat).flatMap(p => { const k = s.siasat!.k(p.kota); return k ? [{ kota: k, p, dipegang: s.kawan(nat, s.M.milik[k.s]), bahaya: Math.min(1, this.bahayaLaut(nat, k.x, k.y) / 3) }] : []; }); }
+  /** pelabuhan pengungsian pihak ini; `bahaya` = perkiraan bagian orang yang hilang di laut bila berangkat hari ini, 0..1 */
+  daftarPelabuhan(nat: number, bahaya = true) { const s = this.s; return (this.A.ungsi?.pelabuhan ?? []).filter(p => idN(p.pihak) === nat).flatMap(p => { const k = s.siasat!.k(p.kota); return k ? [{ kota: k, p, dipegang: s.kawan(nat, s.M.milik[k.s]), bahaya: bahaya ? this.bahayaRute(nat, k, p) : 0 }] : []; }); }
+  private bahayaRute(nat: number, k: Kota, p: PelabuhanUngsi) { const r = this.jalurKeluar(k, p); if (!r) return 1; let q = 0; for (let i = 1; i < r.length; i++) { const L = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); q += this.bahayaLaut(nat, (r[i][0] + r[i - 1][0]) / 2, (r[i][1] + r[i - 1][1]) / 2) * L / 230 * (T.skala?.m ?? 1000) / 1000; } return 1 - Math.exp(-.1 * q); }
   /** pelabuhan terdekat yang masih dipegang dan tersambung lewat darat */
-  private pelabuhanDekat(u: Korps) { const s = this.s, c = s.kompDi(u.x, u.y); let b: Kota | null = null, bd = 1e9; for (const q of this.daftarPelabuhan(u.nat)) { if (!q.dipegang) continue; const e = s.kompDi(q.kota.x, q.kota.y); if (c >= 0 && e >= 0 && c !== e) continue; const d = Math.hypot(q.kota.x - u.x, q.kota.y - u.y); if (d < bd) { bd = d; b = q.kota; } } return b; }
+  private pelabuhanDekat(u: Korps) { const s = this.s, c = s.kompDi(u.x, u.y); let b: Kota | null = null, bd = 1e9; for (const q of this.daftarPelabuhan(u.nat, false)) { if (!q.dipegang) continue; const e = s.kompDi(q.kota.x, q.kota.y); if (c >= 0 && e >= 0 && c !== e) continue; const d = Math.hypot(q.kota.x - u.x, q.kota.y - u.y); if (d < bd) { bd = d; b = q.kota; } } return b; }
   /** Perintah mengungsi: satuan berjalan ke pelabuhan, memuat, lalu berlayar keluar peta. Perintah lain membatalkannya. */
-  ungsikan(u: Korps, kota?: string): boolean { const s = this.s, k = kota ? this.daftarPelabuhan(u.nat).find(q => q.dipegang && q.p.kota === kota)?.kota : this.pelabuhanDekat(u); if (!k || u.keadaan === 'laut') return false; s.pindahkan(u, k.x, k.y); u.keluar = k.n; delete this.X.muat[u.id]; return true; }
-  private pelabuhan(u: Korps) { return this.daftarPelabuhan(u.nat).find(q => q.kota.n === u.keluar); }
+  ungsikan(u: Korps, kota?: string): boolean { const s = this.s, k = kota ? this.daftarPelabuhan(u.nat, false).find(q => q.dipegang && q.p.kota === kota)?.kota : this.pelabuhanDekat(u); if (!k || u.keadaan === 'laut') return false; s.pindahkan(u, k.x, k.y); u.keluar = k.n; delete this.X.muat[u.id]; return true; }
+  private pelabuhan(u: Korps) { return this.daftarPelabuhan(u.nat, false).find(q => q.kota.n === u.keluar); }
   /** tiap langkah; murah bila tidak ada yang mengungsi */
   langkah() {
     const G = this.A.ungsi, s = this.s; if (!G) return;
@@ -120,6 +127,17 @@ export class Pulau {
     }
   }
 
+  // ------------------------------------------------------------ kota terkurung
+  /** tambahan ongkos suplai dari kota yang sudah lama terkurung */
+  paceklik(kota: string) { const K = this.A.kepung, m = K && this.X.kurung[kota]; return m === undefined ? 0 : Math.max(0, this.s.hari - m - (K!.kota?.[kota] ?? K!.hari)) * (K!.naik ?? 3); }
+  private kurung() {
+    const G = this.A.kepung, s = this.s; if (!G) return; const { D, M } = s, g = D.gw, L = G.luas ?? 600, J = G.jarak ?? 160;
+    for (const k of D.kota) {
+      const o = M.milik[k.s]; if (!o || !s.N[o].ikut || !s.U.some(u => s.musuh(o, u.nat) && u.keadaan !== 'laut' && Math.hypot(u.x - k.x, u.y - k.y) < J) || this.bahayaLaut(o, k.x, k.y) < .36) { delete this.X.kurung[k.n]; continue; }
+      const isi = [k.s], cap = new Set(isi); for (let q = 0; q < isi.length && isi.length <= L; q++) for (const d of [1, -1, g, -g]) { const j = isi[q] + d; if (D.walk[j] && !cap.has(j) && s.kawan(o, M.milik[j])) { cap.add(j); isi.push(j); } } if (isi.length <= L) this.X.kurung[k.n] ??= s.hari; else delete this.X.kurung[k.n];
+    }
+  }
+
   // ------------------------------------------------------------ garnisun kecil
   private kecil(u: Korps) { const G = this.A.garnisun; return !!G && u.men0 <= G.maks; }
   /** nasib satuan kecil yang tidak bisa bertahan lagi; kosong = aturan umum */
@@ -137,7 +155,7 @@ export class Pulau {
 
   // ------------------------------------------------------------ harian
   /** sebagian tiap langkah sesudah pergantian hari, supaya tidak ada bingkai yang tersendat */
-  harian() { const h = Math.floor(this.s.hari); if (h === this.hariKini) return; this.hariKini = h; this.segarUdara(); this.ungsiNPC(); this.ladang(); this.garnisun(); }
+  harian() { const h = Math.floor(this.s.hari); if (h === this.hariKini) return; this.hariKini = h; this.segarUdara(); this.ungsiNPC(); this.ladang(); this.garnisun(); this.kurung(); }
   catatKaram(u: Korps) { if (u.keluar && this.A.ungsi) this.X.karam.push({ nama: u.nama, nat: u.nat, hari: this.s.hari }); }
   pulihkan(X: Tambahan) { this.X = { ...this.X, ...X }; this.segarUdara(); this.hariKini = Math.floor(this.s.hari); }
 }

@@ -186,7 +186,7 @@ export interface RencanaDarat {
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
   /** menyerah menunggu setelah sekian hari */ batas?: number;
   /** perbekalan yang dibawa dan direbut: pasokan satuan bernama itu tidak turun di bawah nilai ini selama rencananya berjalan, asal tidak terputus */ bekal?: number;
-  /** sesudah kotanya direbut satu korpsnya menetap di sana */ tetap?: boolean;
+  /** sesudah kotanya direbut satu korpsnya menetap di sana */ tetap?: boolean; /** hari mengamankan kota `ke` sebelum meneruskan ke `lanjut`; bawaan 10, dan pengejaran cepat memakai 1 atau 2 */ jeda?: number;
   /** pemusatan meriam dan pesawat untuk rencana ini: pengali tekanan pasukan penyerangnya selama serbuannya berjalan; bawaan 1 */ tenaga?: number;
 }
 export interface Peristiwa {

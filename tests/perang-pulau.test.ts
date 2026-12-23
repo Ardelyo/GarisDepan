@@ -78,6 +78,21 @@ describe('perang pulau', () => {
     const s = P({ garnisun: { maks: 24000, hari: 2 } }, { perang: [['BB', 'CC']], letak: { CC: [{ kota: 'Pulau', inf: 1, skala: .3 }], BB: [{ kota: 'Pelabuhan B', inf: 2 }], AA: [] } }), u = s.U.find(q => q.nat === CC)!; expect(u.men0).toBeLessThan(24000); duduki(s, 116, 38, 126, 50, BB, 0); s.U.filter(q => q.nat === BB).forEach((q, i) => taruh(q, 1190 + i * 30, 460)); const men = u.men; maju(s, 6);
     expect(s.uMap.has(u.id)).toBe(false); const e = ada(s, 'garnisun'); expect(e.length).toBe(1); expect(e[0].cara).toBe('menyerah'); expect(s.N[CC].tertawan).toBeGreaterThan(men * .5);
   });
+  const LAUT: Partial<Skenario> = { perang: [['BB', 'CC']], blok: { poros: ['BB'], sekutu: ['AA', 'CC'], komintern: [] } }, KUASA = { armada: { BB: [['1937-01-01', 9]], AA: [['1937-01-01', 0]], CC: [['1937-01-01', 0]] } as Record<string, [string, number][]> };
+  const serbu = (jaga: number, A: AturanPulau, tank = 0) => { const s = P(A, { ...LAUT, letak: { CC: jaga ? [{ kota: 'Pulau', inf: jaga }] : [], BB: [{ kota: 'Pelabuhan B', inf: 1, arm: tank, skala: jaga ? .4 : 1 }], AA: [] } }, BB, {}, KUASA), k = s.D.kota.find(q => q.n === 'Pulau')!, U = s.U.filter(u => u.nat === BB); const o = s.siasat!.daratkan(U.map(u => u.id), k.x, k.y); expect(o?.jenis).toBe('darat'); return { s, U, k }; };
+  it('pemain mendaratkan satuannya dengan konvoi dan pijakannya melebar sendiri', () => {
+    const { s, U, k } = serbu(0, { pijakan: 6 }); while (s.hari < 12 && !ada(s, 'mendarat').length) s.langkah(.05); expect(ada(s, 'mendarat').length).toBe(1); maju(s, 8); expect(s.uMap.has(U[0].id)).toBe(true); expect(s.M.milik[k.s]).toBe(BB); let n = 0; for (let y = 38; y < 50; y++) for (let x = 116; x < 126; x++) if (s.M.milik[y * GW + x] === BB) n++; expect(n).toBeGreaterThan(60);
+  });
+  it('pendaratan ke pantai yang dijaga kuat digagalkan dan konvoinya pulang, bukan lenyap', () => {
+    const { s, U } = serbu(4, { darat: { pulang: true, gagal: 1 } }); while (s.hari < 12 && !ada(s, 'gagalDarat').length) s.langkah(.05); expect(ada(s, 'gagalDarat').length).toBeGreaterThan(0); expect(s.uMap.has(U[0].id)).toBe(true); expect(U[0].men).toBeLessThan(U[0].men0); maju(s, 8); const u = s.uMap.get(U[0].id)!; expect(u).toBeDefined(); expect(s.D.walk[s.sel(u.x, u.y)]).toBe(1); expect(s.kawan(BB, s.milikDi(u.x, u.y))).toBe(true);
+  });
+  it('kota yang terkurung di pulau kehabisan pasokan sesudah beberapa hari', () => {
+    const kasus = (kepung?: AturanPulau['kepung']) => { const s = P({ kepung }, { ...LAUT, letak: { CC: [{ kota: 'Pulau', inf: 1 }], BB: [{ kota: 'Pelabuhan B', inf: 1 }], AA: [] } }, -1, {}, KUASA), b = s.U.find(u => u.nat === BB)!; duduki(s, 120, 38, 126, 50, BB); taruh(b, 1250, 440); s.pikirNPC = () => {}; maju(s, 9); return s.pulau!.paceklik('Pulau'); };
+    expect(kasus()).toBe(0); expect(kasus({ hari: 2, naik: 4 })).toBeGreaterThan(8);
+  });
+  it('gugus kapal hanya berbahaya di lautnya dan selama tanggalnya', () => {
+    const s = P({ patroli: [{ nat: 'BB', di: ll(1100, 700), r: 300, kuat: 20, sejak: '1937-07-10', sampai: '1937-07-14' }] }, { letak: { AA: [], BB: [], CC: [] } }, -1, { armada: { AA: 5, BB: 1, CC: 1, DD: 0 } }), b = () => s.pulau!.bahayaLaut(AA, 1100, 700); expect(b()).toBe(0); maju(s, 4); expect(b()).toBeGreaterThan(1); expect(s.pulau!.bahayaLaut(AA, 1100, 200)).toBe(0); maju(s, 5); expect(b()).toBe(0);
+  });
   it('keadaan pulau ikut tersimpan', () => { const s = P({ ...ungsi, ...ladang }, { letak: { BB: [{ kota: 'Pelabuhan B', inf: 2 }], AA: [], CC: [] } }, BB); for (const u of s.U) s.pulau!.ungsikan(u); maju(s, 1.6); const b = bungkus(s), t = pulihkan(s.D, 'uji', b.json, b.medan); expect(t.pulau!.X).toEqual(s.pulau!.X); maju(t, 10); expect(t.pulau!.X.selamat.length).toBe(2); });
 });
 
