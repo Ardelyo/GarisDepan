@@ -12,6 +12,7 @@ import { jalurLaut } from './npc';
 export interface Tambahan {
   /** negara yang memberi jalan tanpa ikut berperang */ pasif: number[];
   /** peristiwa yang sudah terjadi */ sudah: string[];
+  /** satuan pendarat pemain yang sudah sekali disuruh menunggu di pelabuhannya */ siaga?: number[];
   rencana: Record<string, { op: number; tunda: number; unit: number[]; usai: boolean; /** berapa kali ditunda karena pantainya dijaga */ mundur: number; /** kota pertamanya sudah direbut dan serbuan dilanjutkan dari sana */ terus?: boolean; /** pasukannya mengamankan kota yang baru direbut sampai hari ini */ aman?: number; /** dijalankan pemain, sejak hari ini */ mulai?: number }>;
   /** kekuatan laut hari ini */ laut: number[];
   /** gangguan jalur per petak 80 km, 0..1 */ rusak: Record<number, number>;
@@ -189,7 +190,7 @@ export class Siasat {
   private rencana() {
     const s = this.s; let siap = 1; const pesan = (u: Korps, r: RencanaDarat) => (this.A.rencana ?? []).find(q => bernama(u, q.satuan) && !this.X.rencana[q.nama]?.usai) === r; // paling banyak satu korps diberangkatkan ke pelabuhan tiap hari
     for (const r of this.A.rencana ?? []) {
-      const mulai = this.X.rencana[r.nama]?.mulai, h = mulai ?? this.hari(r.tgl); if (s.hari < h - (r.satuan ? 120 : 50)) continue; const id = idN(r.nat), n = s.N[id]; if (!n?.hidup || n.lemah) continue; const sendiri = n.pemain && !s.komando?.luar(r); /* di dalam komando pemain: hanya berjalan bila ia menyuruhnya */ if (sendiri && mulai === undefined) continue;
+      const mulai = this.X.rencana[r.nama]?.mulai, h = mulai ?? this.hari(r.tgl); if (s.hari < h - (r.satuan ? 120 : 50)) continue; const id = idN(r.nat), n = s.N[id]; if (!n?.hidup || n.lemah) continue; const sendiri = n.pemain && !s.komando?.luar(r); /* di dalam komando pemain: hanya berjalan bila ia menyuruhnya */ if (sendiri && mulai === undefined) { if (s.pulau && !r.darat) for (const u of s.U) if (u.nat === id && !u.jaga && !u.wakil && !u.op && !u.jalur && u.keadaan === 'garis' && bernama(u, r.satuan) && !this.X.siaga?.includes(u.id)) { (this.X.siaga ??= []).push(u.id); u.jaga = [u.x, u.y]; } /* pasukan pendarat menunggu di pelabuhannya sampai pemain menyuruh, tidak hanyut ke garis lain */ continue; }
       const z = this.X.rencana[r.nama] ??= { op: 0, tunda: 0, unit: [], usai: false, mundur: 0 }; if (z.usai) continue;
       const terus = !!z.terus && !!r.lanjut, a = this.k(terus ? r.ke : r.dari), e = this.k(terus ? r.lanjut! : r.ke), lepas = () => { for (const i of z.unit) { const u = s.uMap.get(i); if (u && u.tugas === r.nama) { u.tugas = undefined; if (!u.op) s.bebaskan(u); } } z.unit = []; }; if (!a || !e) { z.usai = true; continue; }
       const milik = this.pemilik(e);
