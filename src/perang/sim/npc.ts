@@ -47,8 +47,9 @@ export function pikirNPC(s: Sim, n: Negara) {
     const musim = s.musim() > .5 && T.gentarDingin.includes(NEGARA[id].kode) ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;
     for (const k of S) {
       if (ops.some(o => Math.hypot(o.ux - k.x, o.uy - k.y) < 230)) continue;
+      const giat = s.siasat ? s.siasat.minat(id, k.musuh) : 1; if (giat < .5 && ops.some(o => s.musuh(id, s.milikDi(...o.p[o.p.length - 1])))) continue; // garis yang beku: paling banyak satu serangan terbatas pada satu waktu
       const bisa = siap.filter(u => Math.hypot(u.x - k.x, u.y - k.y) < 330 && !(u.rumah && s.enggan(u, k.x, k.y))).sort((a, b) => s.daya(b) - s.daya(a)).slice(0, 9).reduce((a, u) => a + s.daya(u), 0);
-      const rasio = (bisa * .9 + .2) / ((k.mereka * .62 + .2) * Math.sqrt(k.tahan)); if (rasio * agresif * musim * (s.siasat ? s.siasat.minat(id, k.musuh) : 1) < 1.0) continue;
+      const rasio = (bisa * .9 + .2) / ((k.mereka * .62 + .2) * Math.sqrt(k.tahan)); if (rasio * agresif * musim * giat < 1.0) continue;
       const t = tujuan(s, id, k); if (!t) continue;
       const v = Math.min(3, rasio) * t.nilai * s.R.r(.7, 1.3); if (!best || v > best.v) best = { k, v, p: t.p, kuat: bisa };
     }
@@ -74,7 +75,7 @@ function tujuan(s: Sim, id: number, k: Sektor): { p: [number, number][]; nilai: 
   let b: [number, number] | null = null, bv = 0;
   for (const c of s.D.kota) {
     const o = s.M.milik[c.s]; if (!s.musuh(id, o)) continue; const dx = c.x - k.x, dy = c.y - k.y, d = Math.hypot(dx, dy); if (d < 30 || d > 460) continue;
-    const cs = (dx * k.nx + dy * k.ny) / d; if (cs < .35) continue; const v = (Math.sqrt(c.p) * (s.N[o].ibu >= 0 && s.D.kota[s.N[o].ibu] === c ? 2.4 : 1) + 12) * cs / (1 + d / 260); if (v > bv) { bv = v; b = [c.x, c.y]; }
+    const cs = (dx * k.nx + dy * k.ny) / d; if (cs < .35) continue; const v = (Math.sqrt(c.p) * (s.N[o].ibu >= 0 && s.D.kota[s.N[o].ibu] === c ? 2.4 : 1) + 12) * cs / (1 + d / 260) * (s.siasat ? s.siasat.sasaran(id, c.n) : 1); if (v > bv) { bv = v; b = [c.x, c.y]; }
   }
   if (!b) { for (const d of [240, 150, 90]) { const x = k.x + k.nx * d, y = k.y + k.ny * d; if (s.D.walk[s.sel(x, y)] && s.musuh(id, s.milikDi(x, y))) { b = [x, y]; bv = 9; break; } } }
   if (!b) return null; const p = lengkung([k.x - k.nx * 30, k.y - k.ny * 30], [k.nx, k.ny], b);
@@ -134,9 +135,9 @@ function garisunPantai(s: Sim, n: Negara, punya: Korps[]) {
   if (c) s.pindahkan(c, b.x, b.y);
 }
 
-/** Pihak pendudukan menyisihkan sampai seperenam korpsnya untuk menjaga rel yang paling sering diputus gerilya. */
+/** Pihak pendudukan menyisihkan sampai sepersembilan korpsnya untuk menjaga rel yang paling sering diputus gerilya. */
 function garisunJalur(s: Sim, n: Negara, punya: Korps[]) {
-  if (!T.khusus?.gerilya?.penjaga.includes(NEGARA[n.id].kode)) return; const id = n.id, jg = punya.filter(u => u.tugas === 'rel'), kuota = Math.min(7, Math.floor(punya.length / 6)); const lepas = (u: Korps) => { u.tugas = undefined; s.bebaskan(u); };
+  if (!T.khusus?.gerilya?.penjaga.includes(NEGARA[n.id].kode)) return; const id = n.id, jg = punya.filter(u => u.tugas === 'rel'), kuota = Math.min(5, Math.floor(punya.length / 9)); const lepas = (u: Korps) => { u.tugas = undefined; s.bebaskan(u); };
   for (const u of jg) if (!u.jaga || !s.kawan(id, s.milikDi(u.jaga[0], u.jaga[1]))) { lepas(u); return; } if (jg.length > kuota) { lepas(jg[0]); return; } if (jg.length >= kuota) return;
   const t = s.siasat!.jalurRawan(id).find(q => !s.U.some(u => u.tugas === 'rel' && u.jaga && Math.hypot(u.jaga[0] - q.x, u.jaga[1] - q.y) < 160)); if (!t) return;
   const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && u.tipe === 'inf' && u.tempur < .05 && !(u.rumah && s.enggan(u, t.x, t.y))).sort((x, y) => Math.hypot(x.x - t.x, x.y - t.y) + x.beban * 40 - Math.hypot(y.x - t.x, y.y - t.y) - y.beban * 40)[0]; if (c && Math.hypot(c.x - t.x, c.y - t.y) < 900) { s.pindahkan(c, t.x, t.y); c.tugas = 'rel'; }

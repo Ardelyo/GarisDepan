@@ -56,7 +56,7 @@ export class Cuaca {
   /** 0..1 sawah tergenang */
   sawah(i: number) { const s = this.D.sawah; return s ? s[i] / 255 * this.genang[this.lat[this.z(i)] >= this.A.sawah.batas ? 0 : 1] : 0; }
   /** pengali laju garis depan di sel ini */
-  laju(i: number) { const A = this.A, k = this.los[i]; return (1 - (1 - A.lajuHujan) * this.basah(i)) * (1 - (1 - A.lajuDingin) * this.dingin(i)) * (1 - (1 - A.lajuSawah) * this.sawah(i)) * (k ? A.medan[k - 1].laju : 1) * (1 - (1 - A.lajuRimba) * this.rimba(i)) * (this.rendam?.[i] ? .3 : 1); }
+  laju(i: number) { const A = this.A, k = this.los[i], b = this.basah(i); return (1 - (1 - A.lajuHujan) * b * (b > 0 ? 1 - .5 * Math.max(this.D.rel[i], this.D.jalan[i]) / 255 : 1)) * (1 - (1 - A.lajuDingin) * this.dingin(i)) * (1 - (1 - A.lajuSawah) * this.sawah(i)) * (k ? A.medan[k - 1].laju : 1) * (1 - (1 - A.lajuRimba) * this.rimba(i)) * (this.rendam?.[i] ? .3 : 1); }
   /** 0..1 rimba tropis tanpa jalan */
   private rimba(i: number) { const D = this.D; return this.lat[this.z(i)] < 26 && D.jalan[i] < 120 && D.rel[i] < 120 ? D.hutan[i] / 255 : 0; }
   /** pengali pertahanan medan khusus */

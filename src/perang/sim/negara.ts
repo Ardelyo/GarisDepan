@@ -69,7 +69,7 @@ export interface Letak {
   /** pengali mutu dari mutu negaranya: satuan pilihan > 1, satuan lemah < 1 */ mutu?: number;
   /** ukuran satuan terhadap korps penuh; garnisun pulau kecil .05 sampai .3 */ skala?: number;
   /** terisi berapa dari ukurannya */ isi?: number;
-  /** enggan pergi lebih jauh dari sekian km dari tempat ini */ betah?: number;
+  /** enggan pergi lebih jauh dari sekian km dari tempat ini */ betah?: number; /** kota pusat daerah tugasnya bila bukan `kota` */ pusat?: string; /** sudah berlayar saat skenario dimulai: posisi konvoi dan kota tujuannya */ laut?: { di: LL; tuju: string };
   nama?: string; xp?: number;
 }
 export interface Menang { teks: string; /** semua kota ini di tangan kubu sendiri selama `hari` hari berturut-turut */ kota: string[]; hari: number; /** hari baru dihitung sejak tanggal ini */ sejak?: string; /** atau: masih berdiri pada tanggal ini */ tahan?: string }
@@ -123,6 +123,10 @@ export interface Khusus {
   /** keputusan bertanggal */ peristiwa?: Peristiwa[];
   /** negara yang memberi hak lintas dan pangkalan tetapi tidak ikut berperang, menurut skenario */ pasif?: Record<string, string[]>;
   /** pengali biaya industri memelihara dan melatih korps; bawaan 1 */ perawatan?: Record<string, number>; pelatihan?: Record<string, number>;
+  /** kekuatan penjaga setempat tanpa korps, terhadap nilai umum; bawaan 1 */ milisi?: Record<string, number>; /** tekanan korps yang tidak sedang menyerang, terhadap nilai umum; kecil = garis lebih beku di luar operasi */ tekan?: number;
+  /** Milik negara-negara ini di daratan yang terputus (pulau, semenanjung) menyerah bertahap begitu korps terakhirnya hilang. */ sapu?: string[];
+  /** Tanah yang direbut negara kunci dipegang negara nilai, kecuali tanah asalnya sendiri: sekutu kecil tidak menampung wilayah yang jauh. */ penampung?: Record<string, string>;
+  /** kota yang diutamakan NPC dalam kurun waktu tertentu */ sasaran?: { a: string; kota: string; dari: string; sampai?: string; kali: number }[];
   /** seberapa giat NPC menyerang lawan tertentu dalam kurun waktu tertentu; bawaan 1 */ minat?: { a: string; b: string; dari: string; sampai?: string; kali: number }[];
   /** pengali mutu korps yang baru dilatih; bawaan 1 */ mutuBaru?: Record<string, number>;
   /** nilai negeri terendah selama ibu kotanya masih berdiri; bawaan .2 */ batasBawah?: Record<string, number>;
@@ -133,7 +137,7 @@ export interface Khusus {
 export interface Logistik {
   rel: number; sungai: number; jalan: number; lain: number;
   /** gudang setempat di kota asli berpenduduk minimal sekian ribu */ lumbung: { p: number; g: number };
-  /** pelabuhan: ongkos awal bila laut dikuasai, diperebutkan, atau diblokade */ pelabuhan: { p: number; kuasa: number; rebut: number; blokade: number };
+  /** pelabuhan: ongkos awal bila laut dikuasai, diperebutkan, atau diblokade */ pelabuhan: { p: number; kuasa: number; rebut: number; blokade: number; /** kota di sungai besar yang bisa dicapai kapal laut: bernilai pelabuhan bagi pihak yang tidak kalah di laut */ sungai?: string[] };
   /** sungai yang dilayari kapal */ kapal: [string, LL[]][];
 }
 export interface AturanCuaca {
@@ -148,7 +152,7 @@ export interface Bantuan { nama: string; untuk: string; lewat: string[]; dari: s
 export interface RencanaDarat {
   nama: string; nat: string; tgl: string; dari: string; ke: string; inf: number; arm?: number;
   /** kota tujuan sesudah mendarat */ lanjut?: string;
-  /** awal nama korps yang diutamakan */ satuan?: string; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
+  /** awal nama korps yang diutamakan, pilihan dipisah garis tegak */ satuan?: string; /** serbuan lewat darat dari kota `dari`, bukan pendaratan */ darat?: boolean; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
   /** menyerah menunggu setelah sekian hari */ batas?: number;
 }

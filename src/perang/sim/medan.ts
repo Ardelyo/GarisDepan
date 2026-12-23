@@ -101,6 +101,7 @@ export class Medan {
   }
 
   serahkan(i: number, ke: number, tunda: number) { if (!this.alih.has(i) && this.milik[i] !== ke) this.alih.set(i, { ke, tunda }); }
+  /** sel ini sedang menunggu giliran diserahkan */ berpindah(i: number) { return this.alih.has(i); }
   /** negara yang menyerah tidak lagi menerima tanah */
   batalSerah(ke: number) { for (const [i, q] of this.alih) if (q.ke === ke) { this.alih.delete(i); if (this.diFront[i] < 0) this.pulih.add(i); } }
   /** Majukan medan sebesar dt hari. */

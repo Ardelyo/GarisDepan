@@ -48,6 +48,8 @@ export function rakitDunia(meta: Meta, raw: Uint8Array): Dunia {
   for (let x = 0; x < gw; x++) { walk[x] = 0; walk[(gh - 1) * gw + x] = 0; }
   for (let y = 0; y < gh; y++) { walk[y * gw] = 0; walk[y * gw + gw - 1] = 0; }
   const kotaDi = new Uint16Array(n);
+  // kota pantai yang titik aslinya jatuh di laut digeser ke dalam selnya sendiri: kalau tidak, serangan ke Singapura dikira berakhir di air
+  if (L.berat) for (const k of meta.kota) { const X = (k.s % gw) * 10, Y = ((k.s / gw) | 0) * 10; k.x = Math.min(X + 9, Math.max(X + 1, k.x)); k.y = Math.min(Y + 9, Math.max(Y + 1, k.y)); }
   meta.kota.forEach((k, i) => { if (!kotaDi[k.s]) kotaDi[k.s] = i + 1; });
   for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
     const i = y * gw + x; if (!walk[i]) continue;

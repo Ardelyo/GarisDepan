@@ -13,7 +13,7 @@ const N = (kode: string, nama: string, sifat: string, ibu: string, w: [string, s
 const NEGARA_ASIA: NegaraMeta[] = [
   N('--', 'Tak bertuan', '', '', ['#3a4547', '#d8d8cc', '#8b9198'], '#9aa5a8', .5),
   N('JP', 'Jepang', 'Jepang', 'Tokyo', ['#722430', '#db847f', '#be565e'], '#ff8495', 1.04),
-  N('CN', 'Tiongkok', 'Tiongkok', 'Nanking', ['#083752', '#649ff9', '#0773d1'], '#65bbfa', .42),
+  N('CN', 'Tiongkok', 'Tiongkok', 'Nanking', ['#083752', '#649ff9', '#0773d1'], '#65bbfa', .35),
   N('CP', 'Komunis Tiongkok', 'Komunis Tiongkok', "Yan'an", ['#713764', '#c38eb7', '#a75194'], '#fd8ce3', .5),
   N('MZ', 'Manchukuo', 'Manchukuo', 'Hsinking', ['#5e4335', '#caaf94', '#9e7b59'], '#e2a687', .34),
   N('MJ', 'Mengjiang', 'Mengjiang', 'Kalgan', ['#6c603a', '#e2d797', '#b6a455'], '#cab260', .34),
@@ -56,12 +56,12 @@ const PINGGIR: Record<string, Letak[]> = {
 const LETAK37: Record<string, Letak[]> = {
   ...PINGGIR,
   JP: [
-    L('Tangku', 1, { isi: .55, xp: .4 }), L('Tangshan', 1, { skala: .6 }), L('Mukden', 1, { betah: 1100 }), L('Harbin', 1, { betah: 900 }), L('Ssupingkai', 0, { arm: 1, skala: .5, mutu: .9 }), L('Keijo', 1),
-    L('Hiroshima', 1), L('Kumamoto', 1), L('Nagoya', 1), L('Osaka', 1), L('Tokyo', 1), L('Takao', 1, { skala: .3, nama: 'Garnisun Taiwan' }),
+    L('Tangku', 1, { isi: .8, xp: .4 }), L('Tangshan', 1), L('Shanhaikwan', 1), L('Mukden', 1, { betah: 1100 }), L('Harbin', 1, { betah: 900 }), L('Ssupingkai', 0, { arm: 1, skala: .5, mutu: .9 }), 
+    L('Hiroshima', 1), L('Kumamoto', 1), L('Nagoya', 1), L('Osaka', 1), L('Tokyo', 1), L('Takao', 1, { skala: .45, nama: 'Garnisun Taiwan' }),
   ],
   MZ: [L('Chengteh', 1, { isi: .7, betah: 420 }), L('Mutankiang', 1, { isi: .7, betah: 500 })], MJ: [L('Dolonnor', 1, { skala: .45, betah: 500 })],
   CN: [
-    L('Peiping', 1, { mutu: 1.05 }), L('Paoting', 1), L('Tsinan', 1, { mutu: .75 }), L('Hsuchow', 2), L('Loyang', 1, { mutu: 1.5, xp: .35 }), L('Nanking', 1, { mutu: 1.5, xp: .35 }), L('Soochow', 1, { mutu: 1.5, xp: .35 }), L('Hangchow', 1, { mutu: 1.35, xp: .3 }),
+    L('Peiping', 1, { mutu: .7, isi: .8 }), L('Paoting', 1), L('Tsinan', 1, { mutu: .75 }), L('Hsuchow', 2), L('Loyang', 1, { mutu: 1.5, xp: .35 }), L('Nanking', 1, { mutu: 1.5, xp: .35 }), L('Soochow', 1, { mutu: 1.5, xp: .35 }), L('Hangchow', 1, { mutu: 1.35, xp: .3 }),
     L('Hankow', 2), L('Sian', 2), L('Kanton', 2, { betah: 900 }), L('Foochow', 1, { betah: 700 }), L('Changsha', 1),
   ],
   SX: [L('Taiyuan', 1, { betah: 380 }), L('Kweisui', 1, { mutu: 1.15, betah: 420 })], SC: [L('Chengtu', 2, { isi: .8, betah: 1250 }), L('Chungking', 1, { isi: .8, betah: 1250 }), L('Kangting', 1, { isi: .4, mutu: .7, betah: 350 })],
@@ -77,18 +77,18 @@ const LETAK37: Record<string, Letak[]> = {
 
 // ------------------------------------------------------------ 8 Desember 1941
 /** Tentara Ekspedisi Selatan: divisi pilihan dengan keunggulan udara dan laut, jadi mutunya di atas rata-rata negaranya. */
-const S = 1.35;
+const S = 1.55;
 const LETAK41: Record<string, Letak[]> = {
   ...PINGGIR,
   JP: [
     // Tiongkok utara, tengah, selatan
-    L('Tientsin', 1), L('Kaifeng', 1), L('Paoting', 1), L('Taiyuan', 1), L('Linfen', 1), L('Yuncheng', 1), L('Tsinan', 1), L('Hsuchow', 1), L('Tatung', 1), L('Paotow', 0, { arm: 1, skala: .5, mutu: .8 }),
-    L('Sinyang', 1), L('Yochow', 1), L('Ichang', 1), L('Nanchang', 1), L('Hankow', 1, { isi: .9 }), L('Nanking', 1), L('Hangchow', 1), L('Anking', 1), L('Shanghai', 1, { skala: .5 }), L('Kanton', 1), L('Shangkiu', 1, { skala: .6 }),
+    L('Tientsin', 1, { betah: 700 }), L('Kaifeng', 1, { betah: 700 }), L('Paoting', 1, { betah: 700 }), L('Taiyuan', 1, { betah: 700 }), L('Linfen', 1, { betah: 700 }), L('Yuncheng', 1, { betah: 700 }), L('Tsinan', 1, { betah: 700 }), L('Hsuchow', 1, { betah: 700 }), L('Tatung', 1, { betah: 700 }), L('Paotow', 0, { arm: 1, skala: .5, mutu: .8, betah: 700 }),
+    L('Sinyang', 1, { betah: 700 }), L('Yochow', 1, { betah: 700 }), L('Ichang', 1, { betah: 700 }), L('Nanchang', 1, { betah: 700 }), L('Hankow', 1, { isi: .9, betah: 700 }), L('Nanking', 1, { betah: 700 }), L('Hangchow', 1, { betah: 700 }), L('Anking', 1, { betah: 700 }), L('Shanghai', 1, { skala: .5, betah: 700 }), L('Kanton', 1, { betah: 700 }), L('Shangkiu', 1, { skala: .6, betah: 700 }),
     // Kwantung, Korea, Jepang
     L('Tsitsihar', 1, { betah: 700 }), L('Mutankiang', 2, { betah: 700 }), L('Kiamusze', 1, { betah: 700 }), L('Hailar', 1, { betah: 700 }), L('Liaoyang', 1, { betah: 700 }), L('Harbin', 1, { arm: 1, betah: 700 }), L('Keijo', 1, { betah: 900 }), L('Tokyo', 1), L('Kumamoto', 1),
     // selatan
-    L('Saigon', 1, { nama: 'Divisi ke-5', skala: .5, mutu: S, xp: .5 }), L('Saigon', 1, { nama: 'Divisi ke-18', skala: .45, mutu: S, xp: .45 }), L('Saigon', 0, { arm: 1, nama: 'Kelompok Tank ke-3', skala: .5, mutu: 1.1, xp: .4 }), L('Pursat|Phnom Penh', 1, { nama: 'Divisi Garda', skala: .45, mutu: S, xp: .4 }),
-    L('Phnom Penh', 1, { nama: 'Divisi ke-55', skala: .42, mutu: S }), L('Phnom Penh', 1, { nama: 'Divisi ke-33', skala: .42, mutu: S }), L('Hanoi', 1, { nama: 'Divisi ke-21', skala: .3, betah: 600 }), L('Kanton', 1, { nama: 'Divisi ke-38', skala: .4, mutu: S }),
+    L('Saigon', 1, { nama: 'Divisi ke-5', skala: .5, mutu: S, xp: .5, laut: { di: [102.2, 7.9], tuju: 'Singgora' }, pusat: 'Kuala Lumpur', betah: 650 }), L('Saigon', 1, { nama: 'Divisi ke-18', skala: .45, mutu: S, xp: .45, pusat: 'Kuala Lumpur', betah: 650 }), L('Saigon', 0, { arm: 1, nama: 'Kelompok Tank ke-3', skala: .5, mutu: 1.1, xp: .4, laut: { di: [102.5, 8.3], tuju: 'Singgora' }, pusat: 'Kuala Lumpur', betah: 650 }), L('Pursat|Phnom Penh', 1, { nama: 'Divisi Garda', skala: .45, mutu: S, xp: .4, pusat: 'Kuala Lumpur', betah: 650 }),
+    L('Phnom Penh', 1, { nama: 'Divisi ke-55', skala: .42, mutu: S, xp: .4, pusat: 'Moulmein', betah: 720 }), L('Phnom Penh', 1, { nama: 'Divisi ke-33', skala: .42, mutu: S, xp: .4, pusat: 'Moulmein', betah: 720 }), L('Hanoi', 1, { nama: 'Divisi ke-21', skala: .3, betah: 600 }), L('Kanton', 1, { nama: 'Divisi ke-38', skala: .4, mutu: S }),
     L('Takao', 1, { nama: 'Divisi ke-48', skala: .42, mutu: S, xp: .4 }), L('Takao', 0, { arm: 1, nama: 'Resimen Tank ke-4', skala: .2 }), L('Taihoku', 1, { nama: 'Brigade ke-65', skala: .16, mutu: .8 }), L('Naze', 1, { nama: 'Divisi ke-16', skala: .38, mutu: 1.15 }),
     L('Koror', 1, { nama: 'Detasemen Sakaguchi', skala: .13, mutu: S }), L('Koror', 1, { nama: 'Detasemen Kimura', skala: .07, mutu: S }), L('Koror', 1, { nama: 'Pendarat Laut Sasebo', skala: .07, mutu: 1.2 }), L('Koror', 1, { nama: 'Detasemen Ito', skala: .11, mutu: S }),
     L('Teluk Cam Ranh', 1, { nama: 'Detasemen Kawaguchi', skala: .14, mutu: S }), L('Teluk Cam Ranh', 1, { nama: 'Divisi ke-2', skala: .42, mutu: S }), L('Teluk Cam Ranh', 1, { nama: 'Detasemen Shoji', skala: .12, mutu: S }), L('Takao', 1, { nama: 'Detasemen Tanaka', skala: .07, mutu: S }),
@@ -160,7 +160,7 @@ const KAPAL: [string, LL[]][] = [
   ['Gangga', [[90.3, 23.3], [88.1, 24.6], [87.0, 25.3], [85.15, 25.62], [83.0, 25.3]]], ['Musi', [[104.9, -2.35], [104.75, -2.98]]], ['Batanghari', [[104.0, -1.05], [103.6, -1.6]]], ['Kapuas', [[109.2, 0.0], [110.1, -0.1], [111.5, .1]]], ['Barito', [[114.5, -3.4], [114.75, -2.5], [114.9, -1.0]]], ['Mahakam', [[117.4, -.6], [117.15, -.5], [116.6, -.4]]],
 ];
 const KHUSUS: Khusus = {
-  proyeksi: proyeksiAsia, semangat: .14, jangkau: 130,
+  proyeksi: proyeksiAsia, semangat: .14, jangkau: 130, tekan: .6, milisi: { CN: 1.35, CP: 1.6, GX: 1.5, YN: 1.5, SC: 1.4, SX: 1.1, MA: 1.4, JP: 2.4, MZ: 1.2, MJ: .8, NJ: 1.6, UK: .45, US: .5, NL: .3, TH: .5, PT: .3, IC: .6 }, sapu: ['UK', 'US', 'NL'], penampung: { TH: 'JP', MZ: 'JP', MJ: 'JP', NJ: 'JP', MN: 'SU' },
   ibu: { CN: ['Nanking', 'Hankow', 'Chungking', 'Chengtu'], SX: ['Taiyuan', 'Linfen', 'Kihsien'], NL: ['Batavia', 'Bandung'], US: ['Manila', 'Cebu'], GX: ['Kweilin', 'Paise'], YN: ['Kunming', 'Tali'], UK: ['Delhi', 'Bombay'], IC: ['Hanoi', 'Saigon'] },
   batasBawah: { CN: .05, UK: .02, US: .1, NL: .1, SX: .04, GX: .05, YN: .05, SC: .05, MA: .05, CP: .04, IC: .1, SU: .02, MZ: .1 }, bentukan: { NJ: 'JP', MJ: 'JP' },
   /** Nilai relatif. Sekutu runtuh berturut-turut: Force Z 10 Desember, Cavite 10-25 Desember, Laut Jawa 27 Februari, Samudra Hindia April. Setelah Midway keseimbangan berbalik pelan. */
@@ -170,7 +170,7 @@ const KHUSUS: Khusus = {
     NL: [['1937-01-01', .8], ['1942-02-28', .12]], CN: [['1937-01-01', .5], ['1937-09-25', .04], ['1938-01-01', 0]], SU: [['1937-01-01', .8]], IC: [['1937-01-01', .25]], TH: [['1937-01-01', .2]], PT: [['1937-01-01', .05]],
   },
   pangkalan: { UK: { kota: 'Singapura', sisa: .7 }, NL: { kota: 'Surabaya', sisa: .3 }, US: { kota: 'Manila', sisa: .8 } },
-  logistik: { rel: .3, sungai: .42, jalan: 3.2, lain: 5.4, lumbung: { p: 10, g: 17 }, pelabuhan: { p: 4, kuasa: 7, rebut: 20, blokade: 34 }, kapal: KAPAL },
+  logistik: { rel: .3, sungai: .42, jalan: 2.7, lain: 4.8, lumbung: { p: 10, g: 17 }, pelabuhan: { p: 4, kuasa: 7, rebut: 20, blokade: 34, sungai: ['Chinkiang', 'Nanking', 'Wuhu', 'Anking', 'Kiukiang', 'Hankow', 'Yochow', 'Shasi', 'Ichang', 'Kanton', 'Rangoon', 'Palembang'] }, kapal: KAPAL },
   cuaca: {
     medan: [
       { nama: 'Dataran tinggi los', poligon: [[104, 35], [105, 37], [107, 37.3], [109.5, 38.6], [111.4, 39.6], [112.1, 38.2], [111.8, 36.5], [111.2, 35.6], [110.3, 35.2], [108.5, 34.95], [106.5, 34.7], [104.5, 34.4]], laju: .5, tahan: 1.4 },
@@ -182,7 +182,7 @@ const KHUSUS: Khusus = {
       { nama: 'Thailand dan Indocina', kotak: [97, 9, 107.5, 20], bulan: [5, 6, 7, 8, 9, 10], kuat: .8 }, { nama: 'Tonkin dan Tiongkok selatan', kotak: [102, 20, 120, 26], bulan: [5, 6, 7, 8, 9], kuat: .6 }, { nama: 'Luzon timur', kotak: [121.4, 11, 126.5, 18.6], bulan: [10, 11, 12, 1], kuat: .7 }, { nama: 'Filipina barat', kotak: [117, 9, 121.4, 19], bulan: [6, 7, 8, 9, 10], kuat: .8 }, { nama: 'Jawa dan Nusa Tenggara', kotak: [105, -11, 127, -5.5], bulan: [11, 12, 1, 2, 3], kuat: .45 },
       { nama: 'Khatulistiwa', kotak: [94, -5.5, 141, 7.5], bulan: [10, 11, 12, 1, 2, 3, 4], kuat: .5 }, { nama: 'Madras dan Seilon', kotak: [78, 5, 82, 14], bulan: [10, 11, 12], kuat: .5 }, { nama: 'India', kotak: [66, 8, 89, 30], bulan: [6, 7, 8, 9], kuat: .8 }, { nama: 'Yangtze', kotak: [105, 26, 123, 33.5], bulan: [6, 7], kuat: .7 }, { nama: 'Tiongkok utara', kotak: [105, 33.5, 124, 42], bulan: [7, 8], kuat: .6 },
     ],
-    dingin: [33, 44], sawah: { batas: 8, utara: [5, 6, 7, 8, 9], selatan: [12, 1, 2, 3, 4] }, lajuHujan: .4, lajuDingin: .6, lajuSawah: .65, lajuRimba: .5, tank: .45,
+    dingin: [33, 44], sawah: { batas: 8, utara: [5, 6, 7, 8, 9], selatan: [12, 1, 2, 3, 4] }, lajuHujan: .5, lajuDingin: .6, lajuSawah: .65, lajuRimba: .85, tank: .45,
   },
   gerilya: {
     inti: { CN: .3, SX: .35, GX: .3, SC: .3, YN: .25, MA: .25, CP: .5, US: .3, UK: .06, NL: .06 }, penjaga: ['JP', 'MZ', 'MJ', 'NJ'], rusak: 3, naik: .011, turun: .02,
@@ -193,19 +193,28 @@ const KHUSUS: Khusus = {
     { nama: 'Jalan Burma', untuk: 'CN', lewat: ['Rangoon', 'Lashio', 'Kunming'], dari: '1938-12-01', industri: .5 }, { nama: 'Jembatan udara Assam', untuk: 'CN', lewat: ['Kalkuta', 'Kunming'], dari: '1942-07-01', industri: .3 },
   ],
   pasif: { pasifik41: ['IC'] },
-  perawatan: { CN: .3, CP: .22, GX: .3, YN: .3, SX: .3, MA: .3, SC: .3, XJ: .3, MZ: .3, MJ: .3, NJ: .3, UK: .6, NL: .5, US: .5, TH: .4 }, pelatihan: { JP: 2.4, CN: .45, CP: .4, GX: .45, YN: .5, SX: .5, MA: .5, SC: .5, MZ: .7, NJ: .7, MJ: .7 }, mutuBaru: { CN: .88, CP: .9, SX: .85 },
+  perawatan: { CN: .3, CP: .22, GX: .3, YN: .3, SX: .3, MA: .3, SC: .3, XJ: .3, MZ: .3, MJ: .3, NJ: .3, UK: .6, NL: .5, US: .5, TH: .4 }, pelatihan: { JP: 2.4, CN: .45, CP: .4, GX: .45, YN: .5, SX: .5, MA: .5, SC: .5, UK: 1.8, MZ: .7, NJ: .7, MJ: .7 }, mutuBaru: { CN: .88, CP: .9, SX: .85, UK: .85 },
+  sasaran: [
+    { a: 'JP', kota: 'Peiping', dari: '1937-07-01', sampai: '1938-02-01', kali: 5 }, { a: 'JP', kota: 'Tientsin', dari: '1937-07-01', sampai: '1938-02-01', kali: 4 }, { a: 'JP', kota: 'Paoting', dari: '1937-08-15', sampai: '1938-02-01', kali: 2 }, { a: 'JP', kota: 'Taiyuan', dari: '1937-09-15', sampai: '1938-04-01', kali: 2.5 }, { a: 'JP', kota: 'Kalgan', dari: '1937-08-01', sampai: '1938-02-01', kali: 2.5 },
+    { a: 'JP', kota: 'Shanghai', dari: '1937-08-13', sampai: '1938-03-01', kali: 3 }, { a: 'JP', kota: 'Nanking', dari: '1937-11-10', sampai: '1938-06-01', kali: 2 }, { a: 'JP', kota: 'Hsuchow', dari: '1938-02-01', sampai: '1938-08-01', kali: 3 }, { a: 'JP', kota: 'Kaifeng', dari: '1938-05-01', sampai: '1938-10-01', kali: 2 }, { a: 'JP', kota: 'Hankow', dari: '1938-07-01', sampai: '1939-02-01', kali: 3 }, { a: 'JP', kota: 'Kanton', dari: '1938-10-01', sampai: '1939-02-01', kali: 3 }, { a: 'JP', kota: 'Nanchang', dari: '1939-02-15', sampai: '1939-06-01', kali: 2.5 },
+    { a: 'JP', kota: 'Ichang', dari: '1940-05-01', sampai: '1940-09-01', kali: 3 }, { a: 'JP', kota: 'Changsha', dari: '1937-07-01', sampai: '1944-04-01', kali: .5 }, { a: 'JP', kota: 'Changsha', dari: '1944-04-15', sampai: '1945-01-01', kali: 3 }, { a: 'JP', kota: 'Kweilin', dari: '1944-07-01', sampai: '1945-01-01', kali: 3 }, { a: 'JP', kota: 'Singapura', dari: '1941-12-08', kali: 4 }, { a: 'JP', kota: 'Kuala Lumpur', dari: '1941-12-08', kali: 3 }, { a: 'JP', kota: 'Manila', dari: '1941-12-08', kali: 3 }, { a: 'JP', kota: 'Rangoon', dari: '1942-01-01', kali: 3 },
+  ],
   minat: [
     // Tiongkok bertahan dan jarang menyerang; Jepang berhenti maju setelah Wuhan karena kehabisan rel dan pasukan, sampai Ichi-Go 1944
-    ...['CN', 'CP', 'GX', 'YN', 'SX', 'SC', 'MA'].map(a => ({ a, b: 'JP', dari: '1937-01-01', kali: a === 'GX' ? .8 : .6 })), ...['CN', 'CP', 'GX', 'YN', 'SX', 'SC', 'MA'].flatMap(b => [{ a: 'JP', b, dari: '1938-11-01', kali: .55 }, { a: 'JP', b, dari: '1944-04-15', sampai: '1944-12-15', kali: 1.1 }]),
+    ...['CN', 'CP', 'GX', 'YN', 'SX', 'SC', 'MA'].map(a => ({ a, b: 'JP', dari: '1937-01-01', kali: a === 'GX' ? .5 : .36 })), ...['CN', 'CP', 'GX', 'YN', 'SX', 'SC', 'MA'].flatMap(b => [{ a: 'JP', b, dari: '1938-11-15', kali: .32 }, { a: 'JP', b, dari: '1944-04-15', sampai: '1944-12-15', kali: 1.1 }]),
     { a: 'JP', b: 'UK', dari: '1941-12-01', kali: 1.25 }, { a: 'JP', b: 'UK', dari: '1942-05-20', kali: .45 }, { a: 'JP', b: 'UK', dari: '1944-03-05', sampai: '1944-07-01', kali: .9 }, { a: 'JP', b: 'US', dari: '1941-12-01', kali: 1.2 }, { a: 'JP', b: 'NL', dari: '1941-12-01', kali: 1.3 }, { a: 'UK', b: 'JP', dari: '1941-12-01', sampai: '1943-12-01', kali: .7 }, { a: 'UK', b: 'JP', dari: '1944-11-01', kali: 1.2 },
   ],
   rencana: [
+    { nama: 'Gerak ke Peiping', nat: 'JP', tgl: '1937-07-26', dari: 'Tangku', ke: 'Peiping', inf: 2, darat: true, batas: 90 }, { nama: 'Gerak ke Nanking', nat: 'JP', tgl: '1937-11-20', dari: 'Shanghai', ke: 'Nanking', inf: 3, darat: true, batas: 120, sesudah: ['Shanghai'] },
     { nama: 'Pendaratan Woosung', nat: 'JP', tgl: '1937-08-14', dari: 'Sasebo', ke: 'Woosung', inf: 2, lanjut: 'Shanghai', batas: 120 }, { nama: 'Pendaratan Teluk Hangchow', nat: 'JP', tgl: '1937-11-05', dari: 'Nagasaki', ke: 'Chapoo', inf: 2, lanjut: 'Kwangteh', batas: 90 }, { nama: 'Pendaratan Tsingtao', nat: 'JP', tgl: '1938-01-10', dari: 'Dairen', ke: 'Tsingtao', inf: 1, batas: 200 },
     { nama: 'Pendaratan Amoy', nat: 'JP', tgl: '1938-05-10', dari: 'Mako', ke: 'Amoy', inf: 1, satuan: 'Garnisun Taiwan', batas: 120 }, { nama: 'Pendaratan Teluk Bias', nat: 'JP', tgl: '1938-10-12', dari: 'Mako', ke: 'Teluk Bias', inf: 2, lanjut: 'Kanton', batas: 200 }, { nama: 'Pendaratan Hoihow', nat: 'JP', tgl: '1939-02-10', dari: 'Mako', ke: 'Hoihow', inf: 1, batas: 200 }, { nama: 'Pendaratan Swatow', nat: 'JP', tgl: '1939-06-21', dari: 'Mako', ke: 'Swatow', inf: 1, batas: 120 }, { nama: 'Pendaratan Pakhoi', nat: 'JP', tgl: '1939-11-15', dari: 'Hoihow', ke: 'Pakhoi', inf: 1, lanjut: 'Nanning', batas: 90 },
     // Desember 1941 sampai April 1942
-    { nama: 'Pendaratan Singgora', nat: 'JP', tgl: '1941-12-08', dari: 'Saigon', ke: 'Singgora', inf: 1, arm: 1, satuan: 'Divisi ke-5', antar: true }, { nama: 'Pendaratan Kota Bharu', nat: 'JP', tgl: '1941-12-08', dari: 'Saigon', ke: 'Kota Bharu', inf: 1, satuan: 'Divisi ke-18', lanjut: 'Kuantan' },
+    { nama: 'Gerak ke Kuala Lumpur', nat: 'JP', tgl: '1941-12-10', dari: 'Singgora', ke: 'Kuala Lumpur', inf: 1, arm: 1, satuan: 'Divisi ke-5|Kelompok Tank ke-3', lanjut: 'Singapura', darat: true, batas: 150 }, { nama: 'Gerak ke Rangoon', nat: 'JP', tgl: '1942-01-16', dari: 'Rahaeng', ke: 'Moulmein', inf: 2, satuan: 'Divisi ke-55|Divisi ke-33', lanjut: 'Rangoon', darat: true, batas: 150 },
+    // konvoi Singgora sudah di laut saat skenario mulai, lihat LETAK41
+    { nama: 'Pendaratan Kota Bharu', nat: 'JP', tgl: '1941-12-08', dari: 'Saigon', ke: 'Kota Bharu', inf: 1, satuan: 'Divisi ke-18', lanjut: 'Kuantan' },
     { nama: 'Pendaratan Vigan', nat: 'JP', tgl: '1941-12-10', dari: 'Takao', ke: 'Vigan', inf: 1, satuan: 'Detasemen Tanaka' }, { nama: 'Pendaratan Legazpi', nat: 'JP', tgl: '1941-12-12', dari: 'Koror', ke: 'Legazpi', inf: 1, satuan: 'Detasemen Kimura' }, { nama: 'Pendaratan Miri', nat: 'JP', tgl: '1941-12-16', dari: 'Teluk Cam Ranh', ke: 'Miri', inf: 1, satuan: 'Detasemen Kawaguchi' }, { nama: 'Pendaratan Davao', nat: 'JP', tgl: '1941-12-20', dari: 'Koror', ke: 'Davao', inf: 1, satuan: 'Detasemen Sakaguchi' },
-    { nama: 'Pendaratan Teluk Lingayen', nat: 'JP', tgl: '1941-12-22', dari: 'Takao', ke: 'Dagupan', inf: 1, arm: 1, satuan: 'Divisi ke-48', lanjut: 'Manila' }, { nama: 'Pendaratan Teluk Lamon', nat: 'JP', tgl: '1941-12-24', dari: 'Naze', ke: 'Lucena', inf: 1, satuan: 'Divisi ke-16', lanjut: 'Manila' }, { nama: 'Pendaratan Kuching', nat: 'JP', tgl: '1941-12-24', dari: 'Miri', ke: 'Kuching', inf: 1, satuan: 'Detasemen Kawaguchi', sesudah: ['Miri'] },
+    { nama: 'Pendaratan Teluk Lingayen', nat: 'JP', tgl: '1941-12-22', dari: 'Takao', ke: 'Dagupan', inf: 1, arm: 1, satuan: 'Divisi ke-48', lanjut: 'Manila' }, { nama: 'Susulan Lingayen', nat: 'JP', tgl: '1942-01-05', dari: 'Takao', ke: 'Dagupan', inf: 1, satuan: 'Brigade ke-65', antar: true, sesudah: ['Dagupan'] }, { nama: 'Bala bantuan Luzon', nat: 'JP', tgl: '1942-03-15', dari: 'Takao', ke: 'Dagupan', inf: 1, antar: true, sesudah: ['Dagupan'] },
+    { nama: 'Pendaratan Teluk Lamon', nat: 'JP', tgl: '1941-12-24', dari: 'Naze', ke: 'Lucena', inf: 1, satuan: 'Divisi ke-16', lanjut: 'Manila' }, { nama: 'Pendaratan Kuching', nat: 'JP', tgl: '1941-12-24', dari: 'Miri', ke: 'Kuching', inf: 1, satuan: 'Detasemen Kawaguchi', sesudah: ['Miri'] },
     { nama: 'Pendaratan Tarakan', nat: 'JP', tgl: '1942-01-11', dari: 'Davao', ke: 'Tarakan', inf: 1, satuan: 'Detasemen Sakaguchi', sesudah: ['Davao'] }, { nama: 'Pendaratan Manado', nat: 'JP', tgl: '1942-01-11', dari: 'Davao', ke: 'Manado', inf: 1, satuan: 'Pendarat Laut Sasebo', sesudah: ['Davao'] }, { nama: 'Pendaratan Sandakan', nat: 'JP', tgl: '1942-01-19', dari: 'Miri', ke: 'Sandakan', inf: 1, satuan: 'Detasemen Kawaguchi', sesudah: ['Kuching'] }, { nama: 'Pendaratan Balikpapan', nat: 'JP', tgl: '1942-01-24', dari: 'Tarakan', ke: 'Balikpapan', inf: 1, satuan: 'Detasemen Sakaguchi', sesudah: ['Tarakan'] },
     { nama: 'Pendaratan Kendari', nat: 'JP', tgl: '1942-01-24', dari: 'Manado', ke: 'Kendari', inf: 1, satuan: 'Pendarat Laut Sasebo', sesudah: ['Manado'] }, { nama: 'Pendaratan Ambon', nat: 'JP', tgl: '1942-01-31', dari: 'Davao', ke: 'Ambon', inf: 1, satuan: 'Detasemen Ito', sesudah: ['Davao'] }, { nama: 'Pendaratan Makassar', nat: 'JP', tgl: '1942-02-09', dari: 'Kendari', ke: 'Makassar', inf: 1, satuan: 'Pendarat Laut Sasebo', sesudah: ['Kendari'] }, { nama: 'Pendaratan Banjarmasin', nat: 'JP', tgl: '1942-02-10', dari: 'Balikpapan', ke: 'Banjarmasin', inf: 1, satuan: 'Detasemen Sakaguchi', sesudah: ['Balikpapan'] },
     { nama: 'Pendaratan Palembang', nat: 'JP', tgl: '1942-02-14', dari: 'Teluk Cam Ranh', ke: 'Palembang', inf: 1, satuan: 'Divisi ke-38' }, { nama: 'Pendaratan Denpasar', nat: 'JP', tgl: '1942-02-19', dari: 'Makassar', ke: 'Denpasar', inf: 1, satuan: 'Pendarat Laut Sasebo', sesudah: ['Makassar'] }, { nama: 'Pendaratan Kupang', nat: 'JP', tgl: '1942-02-20', dari: 'Ambon', ke: 'Kupang', inf: 1, satuan: 'Detasemen Ito', sesudah: ['Ambon'] },
