@@ -111,7 +111,8 @@ export class Sim {
   musuh(a: number, b: number) { return this.perang[a * 64 + b] === 1; }
   kawan(a: number, b: number) { return a === b || this.sekutu[a * 64 + b] === 1; }
   milikDi(x: number, y: number) { return this.M.milik[this.sel(x, y)]; }
-  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? (this.sulit < .8 ? .78 : this.sulit < 1.2 ? .9 : 1.1) : 1); }
+  // Soviet di tangan pemain mendapat kelonggaran lebih: tanpa itu ia kalah juga di tingkat Seimbang
+  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? (this.sulit < .8 ? .68 : this.sulit < 1.2 ? .8 : 1) * (this.pemain === 2 ? .82 : 1) : 1); }
   daya(u: Korps) { return this.dayaDasar(u) * (u.men / u.men0) * (.2 + .8 * u.org) * (.4 + .6 * u.sup) * (1 + .45 * u.xp); }
   jiwa(nat: number) { let s = 0; for (const u of this.U) if (u.nat === nat) s += u.men; return s; }
   musim() { const m = this.tanggal.getUTCMonth(), d = this.tanggal.getUTCDate() / 30, t = m + d; return t >= 11 || t < 2.2 ? 1 : t >= 10.2 ? (t - 10.2) / .8 : t < 3.2 ? 1 - (t - 2.2) : 0; }
@@ -673,10 +674,10 @@ export class Sim {
     for (const n of this.N) {
       if (!n.hidup) continue;
       if (n.lemah > 0) { n.lemah += 1; continue; }
-      if (n.ikut) { n.orang = Math.min(1.6e6, n.orang + n.dOrang); n.industri = Math.max(0, Math.min(600, n.industri + n.dIndustri * (n.pemain && n.dIndustri > 0 ? [1.6, 1.35, 1][this.sulit < .8 ? 0 : this.sulit < 1.2 ? 1 : 2] : 1))); } else { n.orang = Math.min(4e5, n.orang + n.dOrang * .3); n.industri = Math.max(0, Math.min(220, n.industri + Math.max(.05, n.dIndustri * .55))); }
+      if (n.ikut) { n.orang = Math.min(1.6e6, n.orang + n.dOrang); n.industri = Math.max(0, Math.min(600, n.industri + n.dIndustri * (n.pemain && n.dIndustri > 0 ? [1.8, 1.5, 1.15][this.sulit < .8 ? 0 : this.sulit < 1.2 ? 1 : 2] : 1))); } else { n.orang = Math.min(4e5, n.orang + n.dOrang * .3); n.industri = Math.max(0, Math.min(220, n.industri + Math.max(.05, n.dIndustri * .55))); }
       const slot = this.slot(n); for (let k = Math.min(slot, n.antre.length) - 1; k >= 0; k--) { const q = n.antre[k]; if (--q.sisa <= 0) { n.antre.splice(k, 1); this.lahirkan(n, q.tipe); if (n.ulang) this.rekrut(n.id, n.ulang); } }
       const ibuJatuh = n.ibu >= 0 && !this.kawan(n.id, this.M.milik[tepiKota[n.ibu].s]) ? 1 : 0;
-      const batas = ibuJatuh ? ((n.id === 4 ? .66 : n.id === 2 ? .62 : n.id === 1 ? .6 : .55) + Math.min(.25, Math.max(0, this.hari - 300) * .0005)) * (n.pemain ? this.sulit < .8 ? .5 : this.sulit < 1.2 ? .65 : .9 : 1) : .2;
+      const batas = ibuJatuh ? ((n.id === 4 ? .66 : n.id === 2 ? .62 : n.id === 1 ? .6 : .55) + Math.min(.25, Math.max(0, this.hari - 300) * .0005)) * (n.pemain ? this.sulit < .8 ? .5 : this.sulit < 1.2 ? .65 : .9 : 1) + (this.pemain >= 0 && this.musuh(this.pemain, n.id) ? this.sulit < .8 ? .08 : this.sulit < 1.2 ? .05 : 0 : 0) : .2;
       if (n.ikut && (n.nilai / n.nilai0 < batas || (this.M.luas[n.id] < 14))) this.menyerah(n);
     }
     this.cekAkhir();
