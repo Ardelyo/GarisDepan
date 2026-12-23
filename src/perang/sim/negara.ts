@@ -157,6 +157,7 @@ export interface RencanaDarat {
   /** awal nama korps yang diutamakan, pilihan dipisah garis tegak */ satuan?: string; /** serbuan lewat darat dari kota `dari`, bukan pendaratan */ darat?: boolean; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
   /** menyerah menunggu setelah sekian hari */ batas?: number;
+  /** perbekalan yang dibawa dan direbut: pasokan satuan bernama itu tidak turun di bawah nilai ini selama rencananya berjalan, asal tidak terputus */ bekal?: number;
 }
 export interface Peristiwa {
   id: string; tgl: string; /** sesudah tanggal ini kesempatannya lewat */ sampai?: string; teks?: string;

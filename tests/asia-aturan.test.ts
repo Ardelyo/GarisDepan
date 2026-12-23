@@ -124,6 +124,12 @@ describe('keputusan bertanggal', () => {
 });
 
 describe('NPC menjaga yang penting', () => {
+  it('satuan yang membawa bekal bertahan selama rencananya, lalu kembali bergantung pada jalur pasokan', () => {
+    const s = buat({ rencana: [{ nama: 'Gerak', nat: 'BB', tgl: '1937-07-20', dari: 'Ibu B', ke: 'A tiga', inf: 1, satuan: 'Divisi Bekal', darat: true, batas: 30, bekal: .6 }] }, { letak: { AA: [{ kota: 'Ibu A', inf: 1 }], BB: [{ kota: 'Ibu B', inf: 1, nama: 'Divisi Bekal' }, { kota: 'Ibu B', inf: 1 }] } }), [u, v] = s.U.filter(q => q.nat === BB), Z = s.siasat!; expect(Z.bekal(u, .2)).toBe(.2); s.hari = 20; expect(Z.bekal(u, .2)).toBe(.6); expect(Z.bekal(u, .9)).toBe(.9); expect(Z.bekal(u, .01)).toBe(.01); expect(Z.bekal(v, .2)).toBe(.2); expect(Z.dipesan(u)).toBe(true); expect(Z.dipesan(v)).toBe(false); s.hari = 60; expect(Z.bekal(u, .2)).toBe(.2); expect(Z.dipesan(u)).toBe(false);
+  });
+  it('pekerjaan harian dicicil, selesai pada hari itu juga, dan sisanya ikut tersimpan', () => {
+    const s = buat({ gerilya: { inti: { AA: .8 }, basis: [], penjaga: ['BB'], rusak: 3, naik: .05, turun: .02 }, logistik: LOG }); while (s.siasat!.X.sisa !== 2) s.langkah(.05); const b = bungkus(s), t = pulihkan(s.D, 'uji', b.json, b.medan); expect(t.siasat!.X.sisa).toBe(2); for (let i = 0; i < 3; i++) t.langkah(.05); expect(t.siasat!.X.sisa).toBe(0);
+  });
   it('kota kunci mendapat satu korps yang menetap', () => {
     const s = buat({ garnisun: { BB: ['B dua'] } }, { letak: { AA: [{ kota: 'A tiga', inf: 1 }], BB: [{ kota: 'Ibu B', inf: 8 }] } }), k = cariKota(s.D, 'B dua')!; maju(s, 30, true); const u = s.U.filter(q => q.tugas === 'kota'); expect(u.length).toBe(1); expect(u[0].nat).toBe(BB); expect(Math.hypot(u[0].x - k.x, u[0].y - k.y)).toBeLessThan(45);
   });

@@ -40,7 +40,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   const ops = s.O.filter(o => o.nat === id && o.jenis === 'serang');
   // batalkan operasi yang jadi jebakan: ujungnya jauh di depan dan suplai putus
   for (const o of ops) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean); if (uu.length && uu.reduce((a, u) => a + u.sup, 0) / uu.length < (T.khusus?.logistik ? .4 : .3)) s.batalkan(o.id); }
-  const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55 && !u.tugas);
+  const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55 && !u.tugas && !s.siasat?.dipesan(u));
   const batas = Math.max(1, Math.min(T.operasi[NEGARA[id].kode] ?? 2, Math.round(punya.length / 11))) + (s.sulit > 1.2 ? 1 : 0);
   if (ops.length < batas && siap.length > 2) {
     const ag = T.agresif[NEGARA[id].kode] ?? .8, agresif = typeof ag === 'number' ? ag : s.hari > ag[1] ? ag[2] : ag[0];
@@ -131,7 +131,7 @@ function garisunPantai(s: Sim, n: Negara, punya: Korps[]) {
     if (jg.some(u => Math.hypot(u.jaga![0] - k.x, u.jaga![1] - k.y) < 170)) continue; const v = Math.sqrt(k.p) / (1 + d / 250); if (v > bv) { bv = v; b = k; }
   }
   const ib = n.ibu >= 0 ? s.D.kota[n.ibu] : null; if (ib && s.M.milik[ib.s] === id && !jg.some(u => Math.hypot(u.jaga![0] - ib.x, u.jaga![1] - ib.y) < 60)) b = ib;
-  if (!b) return; const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && u.tipe === 'inf' && u.tempur < .1 && !u.tugas && !(u.rumah && s.enggan(u, b!.x, b!.y))).sort((x, y) => Math.hypot(x.x - b!.x, x.y - b!.y) - Math.hypot(y.x - b!.x, y.y - b!.y))[0];
+  if (!b) return; const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && u.tipe === 'inf' && u.tempur < .1 && !u.tugas && !s.siasat?.dipesan(u) && !(u.rumah && s.enggan(u, b!.x, b!.y))).sort((x, y) => Math.hypot(x.x - b!.x, x.y - b!.y) - Math.hypot(y.x - b!.x, y.y - b!.y))[0];
   if (c) s.pindahkan(c, b.x, b.y);
 }
 
@@ -140,8 +140,8 @@ function garisunKota(s: Sim, n: Negara, punya: Korps[]) {
   const L = T.khusus?.garnisun?.[NEGARA[n.id].kode]; if (!L) return; const id = n.id, jg = punya.filter(u => u.tugas === 'kota'); const lepas = (u: Korps) => { u.tugas = undefined; s.bebaskan(u); };
   for (const u of jg) if (!u.jaga || !s.kawan(id, s.milikDi(u.jaga[0], u.jaga[1]))) { lepas(u); return; } if (jg.length >= punya.length / 5) return;
   for (const nama of L) {
-    const k = s.siasat!.k(nama); if (!k || s.M.milik[k.s] !== id || jg.some(u => Math.hypot(u.jaga![0] - k.x, u.jaga![1] - k.y) < 40)) continue;
-    const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && u.tipe === 'inf' && u.tempur < .1 && !(u.rumah && s.enggan(u, k.x, k.y))).sort((x, y) => Math.hypot(x.x - k.x, x.y - k.y) - Math.hypot(y.x - k.x, y.y - k.y))[0]; if (!c || Math.hypot(c.x - k.x, c.y - k.y) > 700) continue; s.pindahkan(c, k.x, k.y); c.tugas = 'kota'; return;
+    const k = s.siasat!.k(nama); if (!k || !s.kawan(id, s.M.milik[k.s]) || jg.some(u => Math.hypot(u.jaga![0] - k.x, u.jaga![1] - k.y) < 40)) continue;
+    const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && !s.siasat!.dipesan(u) && u.tipe === 'inf' && u.tempur < .1 && !(u.rumah && s.enggan(u, k.x, k.y))).sort((x, y) => Math.hypot(x.x - k.x, x.y - k.y) - Math.hypot(y.x - k.x, y.y - k.y))[0]; if (!c || Math.hypot(c.x - k.x, c.y - k.y) > 700) continue; s.pindahkan(c, k.x, k.y); c.tugas = 'kota'; return;
   }
 }
 
@@ -150,5 +150,5 @@ function garisunJalur(s: Sim, n: Negara, punya: Korps[]) {
   if (!T.khusus?.gerilya?.penjaga.includes(NEGARA[n.id].kode)) return; const id = n.id, jg = punya.filter(u => u.tugas === 'rel'), kuota = Math.min(5, Math.floor(punya.length / 9)); const lepas = (u: Korps) => { u.tugas = undefined; s.bebaskan(u); };
   for (const u of jg) if (!u.jaga || !s.kawan(id, s.milikDi(u.jaga[0], u.jaga[1]))) { lepas(u); return; } if (jg.length > kuota) { lepas(jg[0]); return; } if (jg.length >= kuota) return;
   const t = s.siasat!.jalurRawan(id).find(q => !s.U.some(u => u.tugas === 'rel' && u.jaga && Math.hypot(u.jaga[0] - q.x, u.jaga[1] - q.y) < 160)); if (!t) return;
-  const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && u.tipe === 'inf' && u.tempur < .05 && !(u.rumah && s.enggan(u, t.x, t.y))).sort((x, y) => Math.hypot(x.x - t.x, x.y - t.y) + x.beban * 40 - Math.hypot(y.x - t.x, y.y - t.y) - y.beban * 40)[0]; if (c && Math.hypot(c.x - t.x, c.y - t.y) < 900) { s.pindahkan(c, t.x, t.y); c.tugas = 'rel'; }
+  const c = punya.filter(u => !u.op && !u.jaga && !u.jalur && !u.tugas && !s.siasat!.dipesan(u) && u.tipe === 'inf' && u.tempur < .05 && !(u.rumah && s.enggan(u, t.x, t.y))).sort((x, y) => Math.hypot(x.x - t.x, x.y - t.y) + x.beban * 40 - Math.hypot(y.x - t.x, y.y - t.y) - y.beban * 40)[0]; if (c && Math.hypot(c.x - t.x, c.y - t.y) < 900) { s.pindahkan(c, t.x, t.y); c.tugas = 'rel'; }
 }
