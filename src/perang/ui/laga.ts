@@ -2,16 +2,19 @@
 import { NEGARA } from '../sim/negara';
 import type { HasilLaga, KejadianLaga } from '../sim/laga';
 import type { Sim } from '../sim/sim';
-import { kotaDekat } from '../goresan';
 import { jarak, lama, meriam, orang, saat, satuan, tank, tanggal } from '../sim/skala';
 import { ribu } from './dasar';
 
+/** Tempat yang disebut di kabar tembakan: kawasan, jembatan, atau stasiun. Tempat orang sakit, tahanan, sekolah, dan makam tidak pernah disebut sebagai sasaran, karena sasarannya pasukan di dekatnya. */
+const BUKAN_SASARAN = new Set(['rumahsakit', 'penjara', 'sekolah', 'makam', 'hotel']);
+export function sekitar(s: Sim, x: number, y: number): string { let n = '', b = 110; for (const k of s.D.kota) { if (k.jenis && BUKAN_SASARAN.has(k.jenis)) continue; const d = Math.hypot(k.x - x, k.y - y); if (d < b) { b = d; n = k.n; } } return n === 'Ampel' ? 'Nyamplungan' : n; }
 /** kabar satu kejadian; kosong bila cukup terlihat di peta */
 export function kabarLaga(s: Sim, e: KejadianLaga): { teks: string; genting: boolean } | null {
   const p = s.pemain, bertahan = s.laga && s.kawan(p, s.laga.bertahan);
   if (e.t === 'garis') return { teks: e.jatuh ? `Garis ${e.nama} ditembus` : `Garis ${e.nama} pulih`, genting: e.jatuh === !!bertahan };
   if (e.t === 'keluar') return s.kawan(e.nat, p) ? { teks: `${e.nama} selamat keluar lewat ${e.lewat}`, genting: false } : null;
-  const di = kotaDekat(s, e.x, e.y, 60), k = di ? ` ${di}` : ''; if (!s.musuh(e.nat, p)) return null; return { teks: e.jenis === 'udara' ? `Pesawat menyerang${k || ' garis kita'}` : e.jenis === 'kapal' ? `Meriam kapal menembaki${k || ' garis kita'}` : `Artileri lawan menembaki${k || ' garis kita'}`, genting: true };
+  if (e.t === 'lepas') return { teks: e.nama ? `Garis ${e.nama} lepas. ${e.ke ? `Gores ${e.ke} di selatan` : 'Tarik yang tersisa'}` : `Garismu lepas. ${e.ke ? `Gores ${e.ke}` : 'Tarik yang tersisa'}`, genting: true };
+  if (!s.musuh(e.nat, p)) return null; const di = sekitar(s, e.x, e.y), k = di ? ` sekitar ${di}` : ' garis kita'; return { teks: `${e.jenis === 'udara' ? 'Pesawat menyerang' : e.jenis === 'kapal' ? 'Meriam kapal menembaki' : 'Artileri lawan menembaki'}${k}`, genting: true };
 }
 
 /** nama tombol dukungan pihak ini, atau kosong bila tidak punya */
