@@ -422,11 +422,11 @@ export class Permainan {
 
   // ------------------------------------------------------------ kartu
   private tutupKartu() {
-    const menu = this.kartuIsi?.jenis === 'menu', j = this.jedaSebelum; this.ui.classList.remove('ada-kartu'); this.kartu?.remove(); this.kartu = null; this.kartuIsi = null; this.lapis.pilih = [...this.kelompok]; this.lapis.operasi = 0;
+    const menu = this.kartuIsi?.jenis === 'menu', j = this.jedaSebelum; this.ui.classList.remove('ada-kartu', 'ada-menu'); this.kartu?.remove(); this.kartu = null; this.kartuIsi = null; this.lapis.pilih = [...this.kelompok]; this.lapis.operasi = 0;
     if (menu && j !== null) { this.jedaSebelum = null; this.setJeda(j); } this.petunjuk(''); this.ukurHalangan();
   }
   private bukaKartu(jenis: string, id: number, isi: (k: HTMLElement) => () => void, di?: P2) {
-    this.tutupKartu(); const k = el('section', `kartu k-${jenis}`); k.addEventListener('pointerdown', e => e.stopPropagation()); const segar = isi(k); this.kartu = k; this.kartuIsi = { jenis, id, segar }; this.ui.append(k); this.ui.classList.add('ada-kartu'); this.petunjuk(''); segar(); this.ukurHalangan(); if (di && this.kartu === k) this.tampakkan(di[0], di[1]);
+    this.tutupKartu(); const k = el('section', `kartu k-${jenis}`); k.addEventListener('pointerdown', e => e.stopPropagation()); const segar = isi(k); this.kartu = k; this.kartuIsi = { jenis, id, segar }; this.ui.append(k); this.ui.classList.add('ada-kartu'); this.ui.classList.toggle('ada-menu', jenis === 'menu'); this.petunjuk(''); segar(); this.ukurHalangan(); if (di && this.kartu === k) this.tampakkan(di[0], di[1]);
   }
   /** geser kamera secukupnya supaya objek kartu tidak tertutup kartunya sendiri */
   private tampakkan(x: number, y: number) {

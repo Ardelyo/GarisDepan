@@ -142,6 +142,7 @@
 
 /* kartu potret duduk di tempat alat; diatur lewat kelas supaya ikut benar saat layar diputar */
 @media (max-aspect-ratio: 9999/10000) { .ada-kartu .dok { visibility: hidden; } }
+.ada-menu .dok { visibility: hidden; }
 
 /* ---------- lanskap & layar lebar: kendali pindah ke kanan, panel ke sisi */
 @media (min-aspect-ratio: 1/1) {
