@@ -6,7 +6,7 @@ import { el, tombol } from './dasar';
 
 const PANAH = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M6 .8 10.600 11 6 8.600 1.400 11z" fill="currentColor"/></svg>';
 const panah = (kelas: string) => { const e = el('i', kelas); e.innerHTML = PANAH; return e; };
-interface Baris { b: BarisFront; e: HTMLElement; panah: HTMLElement; nama: HTMLElement; kata: HTMLElement; putar: number }
+interface Baris { b: BarisFront; e: HTMLElement; panah: HTMLElement; nama: HTMLElement; kata: HTMLElement; putar: number; /** hari perang baris ini mulai tertulis */ lahir: number }
 interface Tepi { x: number; y: number; e: HTMLElement; panah: HTMLElement; sampai: number; kunci: string }
 
 export class DaftarFront {
@@ -16,10 +16,14 @@ export class DaftarFront {
   get jumlah() { return this.baris.size; }
   /** @returns apakah susunannya berubah, jadi letak penghalang label perlu diukur lagi */
   segar(s: Sim): boolean {
-    let luar = 0; const maks = this.K.W > this.K.H || this.K.H < 700 ? 3 : 4, F = this.pantau.segar(s, 4).filter(b => (b.keadaan !== 'terkepung' || s.U.some(u => s.apakahTerkepung(u) && !s.berlayar(u) && Math.hypot(u.x - b.x, u.y - b.y) < 330)) /* konvoi di laut bukan kepungan */ && (b.komando || luar++ < 2)).slice(0, maks) /* front jenderal cukup dua, supaya petanya tidak tertutup */, ada = new Set(F.map(b => b.id)); let ubah = false;
+    const maks = this.K.W > this.K.H || this.K.H < 700 ? 3 : 4, layak = this.pantau.segar(s, 4).filter(b => b.keadaan !== 'terkepung' || s.U.some(u => s.apakahTerkepung(u) && !s.berlayar(u) && Math.hypot(u.x - b.x, u.y - b.y) < 330) /* konvoi di laut bukan kepungan */);
+    // front jenderal cukup dua, supaya petanya tidak tertutup; yang sudah tertulis bertahan, tidak bergantian tiap beberapa jam
+    const luar = layak.filter(b => !b.komando).sort((a, b) => +this.baris.has(b.id) - +this.baris.has(a.id)).slice(0, 2), F = layak.filter(b => b.komando || luar.includes(b)).slice(0, maks); // baris yang baru tertulis bertahan sedikitnya satu setengah hari, menggantikan calon yang belum tertulis
+    for (const [id, q] of this.baris) if (s.hari - q.lahir < 1.5 && !F.some(b => b.id === id)) { const b = this.pantau.semua.find(z => z.id === id), k = F.reduce((a, z, i) => !this.baris.has(z.id) && !(z.komando && z.genting >= 2) ? i : a, -1); if (!b || F.length >= maks && k < 0) continue; if (F.length >= maks) F.splice(k, 1); F.push(b); }
+    const ada = new Set(F.map(b => b.id)); let ubah = false;
     for (const [id, q] of this.baris) if (!ada.has(id)) { q.e.remove(); this.baris.delete(id); ubah = true; }
     for (const b of F) {
-      let q = this.baris.get(b.id); if (!q) { const p = panah('arah'), n = el('b'), k = el('span'), e = tombol('', [n, k, p], () => this.ketuk(b.id)); q = { b, e, panah: p, nama: n, kata: k, putar: 0 }; this.baris.set(b.id, q); ubah = true; } q.b = b;
+      let q = this.baris.get(b.id); if (!q) { const p = panah('arah'), n = el('b'), k = el('span'), e = tombol('', [n, k, p], () => this.ketuk(b.id)); q = { b, e, panah: p, nama: n, kata: k, putar: 0, lahir: s.hari }; this.baris.set(b.id, q); ubah = true; } q.b = b;
       const balik = this.asal?.id === b.id, kata = balik ? 'kembali' : kataFront(b); if (q.nama.textContent !== b.nama) { q.nama.textContent = b.nama; ubah = true; } if (q.kata.textContent !== kata) { q.kata.textContent = kata; ubah = true; }
       const gawat = (z: number) => b.komando && z >= 2 && (b.lawan || b.keadaan !== 'mendarat'); /* merah hanya untuk urusan pemain; front jenderal cukup tertulis */ q.e.classList.toggle('genting', gawat(b.genting)); q.e.classList.toggle('jauh', !b.komando); q.e.classList.toggle('balik', balik); q.e.setAttribute('aria-label', balik ? `${b.nama}, kembali ke tempat semula` : `${b.nama}, ${kataFront(b)}`);
       // tanda tepi hanya untuk yang baru saja menjadi genting, bukan yang sudah genting sejak tadi

@@ -8,6 +8,7 @@ import type { Niat } from '../sim/sadar';
 import type { Kamera } from './kamera';
 import { AtlasPion, PUTAR, warnaDivisi, type JenisRinci } from './pion';
 import { lukisTanda, lukisTerkepung } from './tanda';
+import { baruMendarat } from './pulau';
 
 type P2 = [number, number];
 interface Rinci {
@@ -61,7 +62,7 @@ export class Satuan {
       r.v = Math.min(40, Math.hypot(x - r.lx, y - r.ly)); r.lx = x; r.ly = y;
       if (u.beban > 0 || u.keadaan === 'serang') { r.jaga = true; r.sepi = 0; } else if ((r.sepi += dt) > 3 || r.kolom > .5) r.jaga = false;
       r.mundur += (r.mau - r.mundur) * (1 - Math.exp(-dt * 2.2));
-      r.ak = Math.max(0, Math.min(1, r.ak + (s.apakahTerkepung(u) ? dt : -dt) * 3));
+      r.ak = Math.max(0, Math.min(1, r.ak + (s.apakahTerkepung(u) && !(s.pulau && (s.berlayar(u) || baruMendarat(s, u))) ? dt : -dt) * 3));
       r.capek = u.org < (r.capek ? .37 : .3); r.lelah = Math.max(0, Math.min(1, r.lelah + (r.capek ? dt : -dt) * 2.5));
     }
     for (const [i, r] of this.m) if (!r.hidup) this.m.delete(i);

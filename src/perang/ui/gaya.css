@@ -37,7 +37,7 @@
 .perang { padding: calc(10px + var(--at)) calc(20px + var(--ar)) calc(14px + var(--ab)) calc(20px + var(--al)); }
 .perang-atas { display: flex; align-items: center; margin-left: -14px; } .perang-atas h2 { font: 800 clamp(22px, 6.4vw, 26px)/1 var(--slab); text-shadow: 0 0 8px #000; }
 .perang-bawah { width: 100%; max-width: 440px; }
-.benua { display: flex; gap: clamp(16px, 4.6vw, 26px); } .benua button { min-height: 56px; font: 800 clamp(27px, 8.9vw, 50px)/1 var(--slab) !important; letter-spacing: -.015em; color: #7f8c89 !important; text-shadow: 0 0 14px #000; } .benua button[aria-pressed=true] { color: #fff !important; }
+.benua { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 4.6vw, 26px); } .benua button { min-height: 56px; font: 800 clamp(27px, 8.9vw, 50px)/1 var(--slab) !important; letter-spacing: -.015em; color: #7f8c89 !important; text-shadow: 0 0 14px #000; } .benua button[aria-pressed=true] { color: #fff !important; } .benua button { white-space: nowrap; } /* lebih dari tiga peta: dua baris yang rapat */ .benua button:first-child:nth-last-child(n+4), .benua button:first-child:nth-last-child(n+4) ~ button { min-height: 46px; }
 .gd .sk-perang { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: 84px; padding: 11px 0 12px; text-align: left; border-top: 1px solid #eff2ec38; } .sk-perang:active { background: #eff2ec14 !important; }
 .sk-perang div { display: grid; gap: 3px; } .sk-perang b { font: 700 25px/1.05 var(--din); } .sk-perang i { font: 500 15px/1.2 var(--isi); color: #b9c4be; font-variant-numeric: tabular-nums; } .sk-perang span { margin-top: 2px; font: 500 15.5px/1.32 var(--isi); color: #dbe2de; } .sk-perang svg { flex: none; }
 

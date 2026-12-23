@@ -334,7 +334,7 @@ export class PetaGL {
     // dibuka satu per satu: tiga lembar 4096 piksel yang terbuka bersamaan memakan 170 MB, cukup untuk membuat WebView HP kelas menengah ditutup sistem
     for (let i = 0; i < daftar.length; i++) {
       let b = await buka(await isi[i]); if (usang()) { b.close(); return this.muatan!; } if (b.width > maks) { const c = await createImageBitmap(b, { resizeWidth: maks, resizeHeight: Math.round(b.height * maks / b.width) }); b.close(); b = c; } if (usang()) { b.close(); return this.muatan!; }
-      if (i === 2) this.lebarJalur = b.width; tx.push(tekstur(gl, b, i < 2 ? gl.R8 : gl.RGB8, i < 2 ? gl.RED : gl.RGB, true)!); b.close(); maju(++k / daftar.length);
+      if (i === 2) this.lebarJalur = b.width; const dua = daftar[i].startsWith('laut'); /* dasar laut hanya dua saluran */ tx.push(tekstur(gl, b, i < 2 ? gl.R8 : dua ? gl.RG8 : gl.RGB8, i < 2 ? gl.RED : dua ? gl.RG : gl.RGB, true)!); b.close(); maju(++k / daftar.length);
     }
     const J = this.D.jalurTahun, th = this.tahun; this.tahunPasang = 0; if (J?.tahun.includes(th)) { const im = await this.petakTahun(th, J); if (usang()) { im.forEach(b => b.close()); return this.muatan!; } this.timpa(tx[2], im, J, th); im.forEach(b => b.close()); }
     this.tRupa = tx.splice(4); if (this.jenis === 'PULAU') { if (this.bKomando?.length !== this.D.n) this.bKomando = null; this.tKomando = tekstur(gl, null, gl.R8, gl.RED, false, this.D.gw, this.D.gh)!; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); this.kirimKomando(); } this.tx = tx; this.siap = true; if (this.tahun !== th) void this.setTahun(this.tahun);

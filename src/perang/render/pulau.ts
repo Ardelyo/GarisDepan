@@ -153,6 +153,8 @@ export class RupaPulau {
     const P = s.pulau; if (!P) return null; let b: Tempat | null = null, bd = 24; for (const q of rencanaSiap(s).slice(0, 3)) { const [x, y] = K.kePx(q.e.x, q.e.y); if (Math.hypot(x - px, y - py) < 24) return { jenis: 'rencana', nama: q.r.nama }; } const uji = (x: number, y: number, jenis: 'ladang' | 'lapangan', nama: string) => { const [a, e] = K.kePx(x, y), d = Math.hypot(a - px, e + 8 - py); if (d < bd) { bd = d; b = { jenis, nama }; } }; if (K.z > .24) for (const q of P.daftarLadang()) uji(q.x, q.y, 'ladang', q.l.nama); if (K.z > .28) for (const q of P.daftarLapangan()) uji(q.x, q.y, 'lapangan', q.nama); return b;
   }
 }
+/** pijakan yang masih muda memang belum tersambung ke mana pun; itu bukan kepungan */
+export const baruMendarat = (s: Sim, u: { pijak?: [number, number, number] }) => !!u.pijak && s.hari - u.pijak[2] < 5;
 export interface Tempat { jenis: 'ladang' | 'lapangan' | 'rencana'; nama: string }
 /** Rencana staf pemain yang belum dijalankan dan sudah bisa dijalankan, menurut urutan jadwalnya. */
 export function rencanaSiap(s: Sim) {

@@ -24,7 +24,7 @@ export const kataLadang = (st: NasibLadang, lama: number): string => ({ utuh: 'M
 /** bahaya 0..1 jalur ungsi menjadi kata; angka pastinya tidak bisa diketahui siapa pun */
 export const kataBahaya = (b: number): string => b < .08 ? 'Lautnya masih aman.' : b < .22 ? 'Sebagian kecil bisa hilang di laut.' : b < .45 ? 'Kira-kira seperempat sampai separuh bisa hilang di laut.' : b < .75 ? 'Lebih dari separuh bisa hilang di laut.' : 'Hampir tidak ada yang akan sampai.';
 /** pelabuhan yang masih bisa dipakai satuan ini untuk mengungsi, terdekat dulu */
-export function pelabuhanUngsi(s: Sim, u: Korps) { const c = s.kompDi(u.x, u.y); return (s.pulau?.daftarPelabuhan(u.nat) ?? []).filter(q => q.dipegang && s.kompDi(q.kota.x, q.kota.y) === c).sort((a, b) => Math.hypot(a.kota.x - u.x, a.kota.y - u.y) - Math.hypot(b.kota.x - u.x, b.kota.y - u.y)); }
+export function pelabuhanUngsi(s: Sim, u: Korps) { s.kompDiSiap(); const c = s.kompDi(u.x, u.y); return (s.pulau?.daftarPelabuhan(u.nat) ?? []).filter(q => q.dipegang && s.kompDi(q.kota.x, q.kota.y) === c).sort((a, b) => Math.hypot(a.kota.x - u.x, a.kota.y - u.y) - Math.hypot(b.kota.x - u.x, b.kota.y - u.y)); }
 
 const harike = (t: number) => Math.floor(t / 864e5), hari = (t: number) => tanggal(new Date(t)).replace(/,.*/, '');
 export interface IsiPeran { judul: string; kisah: string; garis: BarisGaris[]; selamat: number; ungsi: number; hilang: number; angka: [string, string][] }
