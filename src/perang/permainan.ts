@@ -198,7 +198,7 @@ export class Permainan {
   private tanyaAkhir(s: Sim) {
     const X = s.laga!.X, sisa = () => s.U.filter(u => u.nat === s.pemain && !u.keluar).map(u => u.id); if (X.sudah.includes('tanya') || !sisa().length) return; X.sudah.push('tanya'); this.batalSketsa(); this.tutupKartu(); if (this.alat !== 'geser') this.pakai(this.alat); this.lepasKelompok();
     this.hud.tanya = el('div', 'tanya', [el('p', '', 'Garis terakhir lepas. Tarik yang tersisa?'), el('div', '', [tombol('ya', 'Keluar kota', () => { this.tutupTanya(); this.tarikKelompok(sisa()); }), tombol('', 'Bertahan terus', () => this.tutupTanya())])]); this.hud.tanya.setAttribute('role', 'alertdialog'); this.hud.tanya.setAttribute('aria-label', 'Garis terakhir lepas'); this.ui.append(this.hud.tanya); this.ui.classList.add('bertanya'); this.setJeda(true);
-    const U = s.U.filter(u => u.nat === s.pemain && !u.keluar), X0 = U.map(u => u.x), Y0 = U.map(u => u.y); this.K.bingkai(Math.min(...X0) - 60, Math.min(...Y0) - 60, Math.max(...X0) + 60, Math.max(...Y0) + 60, .8); // yang tersisa terlihat saat ditanya
+    const U = s.U.filter(u => u.nat === s.pemain && !u.keluar), X0 = U.map(u => u.x), Y0 = U.map(u => u.y); this.K.bingkai(Math.min(...X0) - 170, Math.min(...Y0) - 170, Math.max(...X0) + 170, Math.max(...Y0) + 170, .8); // yang tersisa terlihat saat ditanya
   }
   private tutupTanya() { if (!this.hud.tanya) return; this.hud.tanya.remove(); delete this.hud.tanya; this.ui.classList.remove('bertanya'); this.setJeda(false); }
   /** semua kendali disingkirkan sebelum layar akhir */
