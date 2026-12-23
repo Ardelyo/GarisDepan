@@ -126,6 +126,7 @@ export interface Khusus {
   /** kekuatan penjaga setempat tanpa korps, terhadap nilai umum; bawaan 1 */ milisi?: Record<string, number>; /** tekanan korps yang tidak sedang menyerang, terhadap nilai umum; kecil = garis lebih beku di luar operasi */ tekan?: number;
   /** Milik negara-negara ini di daratan yang terputus (pulau, semenanjung) menyerah bertahap begitu korps terakhirnya hilang. */ sapu?: string[];
   /** Tanah yang direbut negara kunci dipegang negara nilai, kecuali tanah asalnya sendiri: sekutu kecil tidak menampung wilayah yang jauh. */ penampung?: Record<string, string>;
+  /** paling banyak sekian korps penuh dibentuk NPC: garnisun jajahan tidak tumbuh menjadi tentara lapangan */ batasKorps?: Record<string, number>;
   /** kota kunci yang selalu dijaga satu korps NPC selama dipegang, menurut urutan penting */ garnisun?: Record<string, string[]>;
   /** kota yang diutamakan NPC dalam kurun waktu tertentu */ sasaran?: { a: string; kota: string; dari: string; sampai?: string; kali: number }[];
   /** seberapa giat NPC menyerang lawan tertentu dalam kurun waktu tertentu; bawaan 1 */ minat?: { a: string; b: string; dari: string; sampai?: string; kali: number }[];
@@ -159,7 +160,7 @@ export interface RencanaDarat {
 }
 export interface Peristiwa {
   id: string; tgl: string; /** sesudah tanggal ini kesempatannya lewat */ sampai?: string; teks?: string;
-  t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir'; a: string; b: string;
+  t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir' | 'susun'; a: string; b: string; /** susun: satuan bernama milik `a` yang dibentuk di tempatnya, kecuali yang namanya sudah ada */ satuan?: Letak[];
   /** tahun peta yang menentukan tanah mana yang berpindah (gabung, berdiri) */ peta?: number;
   /** syarat: kota di tangan negara itu atau sekutunya */ pegang?: [string, string][];
   /** hanya bila negara `a` bukan pemain */ npc?: boolean; /** korps yang dibentuk (berdiri) */ korps?: number;

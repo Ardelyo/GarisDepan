@@ -94,7 +94,7 @@ export class Siasat {
     const s = this.s, X = this.X;
     for (const p of this.A.peristiwa ?? []) {
       if (X.sudah.includes(p.id) || this.hari(p.tgl) > s.hari) continue; if (p.sampai && this.hari(p.sampai) < s.hari) { X.sudah.push(p.id); continue; }
-      const a = idN(p.a), b = idN(p.b), A = s.N[a], B = s.N[b]; if (!A || !B || !A.hidup || A.lemah || (p.t !== 'berdiri' && (!B.hidup || B.lemah))) { X.sudah.push(p.id); continue; }
+      const a = idN(p.a), b = idN(p.b), A = s.N[a], B = s.N[b]; if (!A || !B || !A.hidup || A.lemah || (p.t !== 'berdiri' && p.t !== 'susun' && (!B.hidup || B.lemah))) { X.sudah.push(p.id); continue; }
       if (p.npc && A.pemain) { X.sudah.push(p.id); continue; }
       if (p.pegang && !p.pegang.every(([n, k]) => { const q = this.k(k); return q && s.kawan(idN(n), this.pemilik(q)); })) continue;
       X.sudah.push(p.id); if (this.lakukan(p, a, b) && p.teks) this.warta(p.teks);
@@ -109,6 +109,7 @@ export class Siasat {
       case 'gabung': return this.gabung(a, b, p.peta!);
       case 'berdiri': return this.berdiri(a, b, p);
       case 'banjir': this.pasangBanjir(); return true;
+      case 'susun': { const ada = new Set(s.U.map(u => u.nama)), L = (p.satuan ?? []).filter(l => { const k = this.k(l.kota); return k && !(l.nama && ada.has(l.nama)) && s.kawan(a, this.pemilik(k)); }); s.susunLetak(a, L); return L.length > 0; }
     }
   }
   private pasangBanjir() { const b = this.s.D.banjir1938; if (b) this.s.cuaca?.setelBanjir(b); }

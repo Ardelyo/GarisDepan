@@ -155,7 +155,7 @@ export class Sim {
     this.U.push(u); this.uMap.set(u.id, u); return u;
   }
   /** Tempatkan korps menurut daftar kota. Yang sekota disebar dalam lingkaran ~26 km di tanah kawan. */
-  private susunLetak(nat: number, L: Letak[]) {
+  susunLetak(nat: number, L: Letak[]) {
     if (!this.N[nat].hidup) return; const g = this.D.gw;
     for (const l of L) {
       const k = this.siasat?.k(l.kota) ?? this.D.kota.find(q => q.n === l.kota); if (!k) continue; const n = l.inf + (l.arm ?? 0), kx = (k.s % g + .5) * 10, ky = (((k.s / g) | 0) + .5) * 10;
@@ -303,7 +303,7 @@ export class Sim {
     let b = a, bw = w[a] * 1.15 + .3 * this.bobotKuasa(a); for (let n = 1; n < NEGARA.length; n++) if (w[n] > bw) { bw = w[n]; b = n; } return b;
   }
   private wAcc = new Float32Array(64);
-  private bobotKuasa(n: number) { return this.N[n].pemain ? 1.3 : besar(n) ? 1 : .34; }
+  private bobotKuasa(n: number) { return this.N[n].pemain ? 1.3 : besar(n) || T.khusus?.bentukan?.[NEGARA[n].kode] ? 1 : .34; }
   /** Rapikan batas antar-sekutu di tanah pendudukan: tonjolan & bercak surut dari tepinya. Seluruh peta disapu sekali sehari, beberapa baris per langkah. */
   private rapikanLangkah(dt: number) {
     const { milik, inti, d8, diFront } = this.M, D = this.D, g = D.gw, w = this.wAcc; const y0 = Math.floor(this.jam.rapi); this.jam.rapi += dt * D.gh; const y1 = Math.min(D.gh - 1, Math.floor(this.jam.rapi)); if (this.jam.rapi >= D.gh - 1) this.jam.rapi = 1;

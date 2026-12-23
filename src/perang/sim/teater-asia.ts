@@ -194,8 +194,10 @@ const KHUSUS: Khusus = {
   ],
   pasif: { pasifik41: ['IC'] },
   perawatan: { CN: .3, CP: .22, GX: .3, YN: .3, SX: .3, MA: .3, SC: .3, XJ: .3, MZ: .3, MJ: .3, NJ: .3, UK: .6, NL: .5, US: .5, TH: .4 }, pelatihan: { JP: 2.4, CN: .45, CP: .4, GX: .45, YN: .5, SX: .5, MA: .5, SC: .5, UK: 1.8, MZ: .7, NJ: .7, MJ: .7 }, mutuBaru: { CN: .88, CP: .9, SX: .85, UK: .85 },
+  batasKorps: { NL: 2.2, US: 3, IC: 1.6, TH: 2, UK: 12, MJ: 1, MZ: 4, NJ: 3, CP: 7, SU: 24, MN: 2, XJ: 2, TB: 1, NP: 1, AF: 2 },
   garnisun: { JP: ['Peiping', 'Nanking', 'Hankow', 'Kanton', 'Singapura', 'Rangoon', 'Hsuchow', 'Taiyuan'], CN: ['Chungking', 'Changsha', 'Sian'] },
   sasaran: [
+    { a: 'JP', kota: 'Hong Kong', dari: '1941-12-08', sampai: '1943-01-01', kali: 5 },
     ...['Hankow', 'Kiukiang', 'Nanchang', 'Sinyang', 'Anking'].map(kota => ({ a: 'JP', kota, dari: '1937-07-01', sampai: kota === 'Anking' ? '1938-05-15' : '1938-06-15', kali: .15 })),
     { a: 'JP', kota: 'Peiping', dari: '1937-07-01', sampai: '1938-02-01', kali: 5 }, { a: 'JP', kota: 'Tientsin', dari: '1937-07-01', sampai: '1938-02-01', kali: 4 }, { a: 'JP', kota: 'Paoting', dari: '1937-08-15', sampai: '1938-02-01', kali: 2 }, { a: 'JP', kota: 'Taiyuan', dari: '1937-09-15', sampai: '1938-04-01', kali: 2.5 }, { a: 'JP', kota: 'Kalgan', dari: '1937-08-01', sampai: '1938-02-01', kali: 2.5 },
     { a: 'JP', kota: 'Shanghai', dari: '1937-08-13', sampai: '1938-03-01', kali: 3 }, { a: 'JP', kota: 'Nanking', dari: '1937-11-10', sampai: '1938-06-01', kali: 2 }, { a: 'JP', kota: 'Hsuchow', dari: '1938-02-01', sampai: '1938-08-01', kali: 3 }, { a: 'JP', kota: 'Kaifeng', dari: '1938-05-01', sampai: '1938-10-01', kali: 2 }, { a: 'JP', kota: 'Hankow', dari: '1938-07-01', sampai: '1939-02-01', kali: 3 }, { a: 'JP', kota: 'Kanton', dari: '1938-10-01', sampai: '1939-02-01', kali: 3 }, { a: 'JP', kota: 'Nanchang', dari: '1939-02-15', sampai: '1939-06-01', kali: 2.5 },
@@ -229,6 +231,9 @@ const KHUSUS: Khusus = {
     { id: 'nanking40', tgl: '1940-03-30', sampai: '1942-01-01', t: 'berdiri', a: 'JP', b: 'NJ', peta: 1941, korps: 2, pegang: [['JP', 'Nanking']], teks: 'Pemerintahan bentukan Jepang berdiri di Nanking di bawah Wang Jingwei' }, { id: 'tonkin40', tgl: '1940-09-22', sampai: '1945-03-01', t: 'lintas', a: 'JP', b: 'IC', npc: true, teks: 'Indocina membuka pangkalannya bagi Jepang' }, { id: 'kamboja41', tgl: '1941-05-09', sampai: '1941-12-07', t: 'gabung', a: 'IC', b: 'TH', peta: 1941, teks: 'Kamboja barat diserahkan kepada Thailand dalam perjanjian Tokyo' },
     // Desember 1941. Thailand menghentikan perlawanan dalam lima jam, bersekutu 21 Desember, dan menyatakan perang 25 Januari 1942. Untuk garis depan di Malaya ketiganya dihitung sekaligus.
     { id: 'thailand41', tgl: '1941-12-08', sampai: '1942-06-01', t: 'sekutu', a: 'TH', b: 'JP', npc: true, teks: 'Thailand memberi jalan kepada pasukan Jepang' }, { id: 'britania41', tgl: '1941-12-08', sampai: '1943-12-01', t: 'perang', a: 'JP', b: 'UK', npc: true, pegang: [['JP', 'Shanghai']] }, { id: 'amerika41', tgl: '1941-12-08', sampai: '1943-12-01', t: 'perang', a: 'JP', b: 'US', npc: true, pegang: [['JP', 'Shanghai']] }, { id: 'hindia41', tgl: '1941-12-08', sampai: '1943-12-01', t: 'perang', a: 'JP', b: 'NL', npc: true, pegang: [['JP', 'Shanghai']] },
+    // Perang yang dimulai tahun 1937 sampai juga ke Desember 1941: tentara selatan dan garnisun koloni dibentuk pada waktunya. Skenario 1941 sudah memilikinya sejak awal.
+    ...['UK', 'US', 'NL'].map(a => ({ id: 'susun' + a, tgl: '1941-11-15', t: 'susun' as const, a, b: a, satuan: LETAK41[a].filter(l => l.nama) })), { id: 'susunJP', tgl: '1941-12-08', sampai: '1942-02-01', t: 'susun', a: 'JP', b: 'JP', npc: true, pegang: [['JP', 'Saigon']], satuan: LETAK41.JP.filter(l => l.nama) },
+    { id: 'susunSU', tgl: '1945-07-01', sampai: '1945-10-01', t: 'susun', a: 'SU', b: 'SU', npc: true, satuan: [L('Voroshilov', 4, { arm: 2, xp: .6 }), L('Khabarovsk', 3, { arm: 1, xp: .6 }), L('Birobidzhan', 1, { xp: .6 }), L('Borzya|Kyakhta', 4, { arm: 3, xp: .6 }), L('Kyakhta', 1, { xp: .6 })] },
     { id: 'soviet45', tgl: '1945-08-09', t: 'perang', a: 'SU', b: 'JP', npc: true },
   ],
 };
@@ -238,7 +243,7 @@ export const TEATER_ASIA: Teater = {
   /** kota memakai penduduk zaman itu, jadi pengalinya mendekati industri perang nyata: Jepang 1, Tiongkok sekitar seperduapuluh per jiwa */
   ekonomi: { JP: .7, CN: .25, CP: .4, MZ: .35, MJ: .3, NJ: .2, SU: .7, MN: .3, UK: .2, US: .25, NL: .11, IC: .18, TH: .35, GX: .28, YN: .28, SX: .28, MA: .28, SC: .2, XJ: .2 },
   armada: { JP: 7, UK: 2, US: 1.5, NL: .8, SU: .8, IC: .25, TH: .2, PT: .05, CN: .04, CP: 0, MA: 0, GX: 0, YN: 0, SX: 0, SC: 0, MZ: .05, MJ: 0, NJ: 0, MN: 0, XJ: 0, TB: 0, NP: 0, BT: 0, AF: 0 },
-  besar: ['JP', 'CN', 'UK', 'US', 'SU'], kapitulasi: { CN: .14, UK: .3, US: .55, NL: .8, MZ: .5, TH: .5, IC: .5, SX: .12, GX: .2, YN: .25, SC: .2, CP: .2, MA: .2, JP: .5 },
+  besar: ['JP', 'CN', 'UK', 'US', 'SU'], kapitulasi: { CN: .14, UK: .3, US: .55, NL: .8, MZ: .5, TH: .5, IC: .5, SX: .12, GX: .2, YN: .25, SC: .2, CP: .2, MA: .2, JP: .5, SU: .04 },
   agresif: { JP: 1.15, CN: .85, UK: .8, US: .8, NL: .7, SU: 1.1, TH: .7, MZ: .5, MJ: .6, NJ: .4, GX: .9, CP: .8 }, operasi: { JP: 5, CN: 3, UK: 2, SU: 5 }, pendarat: {}, selera: {}, ringan: { CN: .9, NL: .8, US: .85 }, gentarDingin: [], pengalaman: { JP: .35, CP: .4 }, penerus: [], tahunAsli: 1937, lebur: {},
   rumpun: [['CN', 'CP', 'MA', 'GX', 'YN', 'SX', 'SC'], ['IC', 'TH'], ['JP', 'MZ']], iklim: 'asia', khusus: KHUSUS,
 };

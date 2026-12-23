@@ -33,7 +33,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   if (!n.ikut) { diplomasi(s, n); return; }
   // produksi: campuran sesuai sifat, cadangan dulu bila garis tipis
   const punya = s.U.filter(u => u.nat === id); const arm = punya.filter(u => u.tipe === 'arm').length;
-  if (n.antre.length < s.slot(n) + 1) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
+  const batasK = T.khusus?.batasKorps?.[NEGARA[id].kode]; if (n.antre.length < s.slot(n) + 1 && (batasK === undefined || punya.reduce((a, u) => a + u.men0, 0) / 45000 + n.antre.length < batasK)) { const mauArm = arm < punya.length * .2 && n.kotor > 2.5; if (n.dIndustri > .05 || n.industri > 170) if (!mauArm || !s.rekrut(id, 'arm')) s.rekrut(id, 'inf'); }
   if (!punya.length) return;
   garisunPantai(s, n, punya); if (s.siasat) { garisunKota(s, n, punya); garisunJalur(s, n, punya); }
   const S = sektor(s, id); if (!S.length) { invasi(s, n, punya); return; }

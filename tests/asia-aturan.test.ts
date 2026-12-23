@@ -116,7 +116,20 @@ describe('keputusan bertanggal', () => {
   it('perang yang diputuskan NPC tidak dipaksakan kepada pemain', () => {
     const P = { peristiwa: [{ id: 'x', tgl: '1937-07-10', t: 'perang' as const, a: 'BB', b: 'CC', npc: true }] }; const s = buat(P); maju(s, 5); expect(s.musuh(BB, CC)).toBe(true); const t = buat(P); t.pemain = BB; t.N[BB].pemain = true; maju(t, 5); expect(t.musuh(BB, CC)).toBe(false);
   });
+  it('satuan bernama dibentuk pada tanggalnya, hanya di kota sendiri, dan tidak pernah dua kali', () => {
+    const s = buat({ peristiwa: [{ id: 's', tgl: '1937-07-09', t: 'susun', a: 'BB', b: 'BB', satuan: [{ kota: 'B dua', inf: 1, nama: 'Divisi Baru', skala: .4 }, { kota: 'Ibu B', inf: 1, nama: 'Divisi Lama' }, { kota: 'A dua', inf: 1, nama: 'Divisi Salah Tempat' }] }] }, { letak: { AA: [{ kota: 'Ibu A', inf: 1 }], BB: [{ kota: 'Ibu B', inf: 1, nama: 'Divisi Lama' }] } }); expect(s.U.some(u => u.nama === 'Divisi Baru')).toBe(false); maju(s, 6);
+    const n = (q: string) => s.U.filter(u => u.nama === q).length; expect(n('Divisi Baru')).toBe(1); expect(n('Divisi Lama')).toBe(1); expect(n('Divisi Salah Tempat')).toBe(0); expect(s.own(s.U.find(u => u.nama === 'Divisi Baru')!.x, s.U.find(u => u.nama === 'Divisi Baru')!.y, BB)).toBe(true);
+  });
   it('bantuan dari luar berhenti bila jalurnya jatuh ke tangan lawan', () => { const s = buat({ bantuan: [{ nama: 'Jalan', untuk: 'AA', lewat: ['A tiga'], dari: '1937-07-01', industri: 5 }] }), t = buat(); maju(s, 6); maju(t, 6); expect(s.N[AA].industri).toBeGreaterThan(t.N[AA].industri + 20); duduki(s, 2, 10, 20, 30, BB); maju(s, 1.1); expect(s.siasat!.X.buka).toEqual([]); });
+});
+
+describe('NPC menjaga yang penting', () => {
+  it('kota kunci mendapat satu korps yang menetap', () => {
+    const s = buat({ garnisun: { BB: ['B dua'] } }, { letak: { AA: [{ kota: 'A tiga', inf: 1 }], BB: [{ kota: 'Ibu B', inf: 8 }] } }), k = cariKota(s.D, 'B dua')!; maju(s, 30, true); const u = s.U.filter(q => q.tugas === 'kota'); expect(u.length).toBe(1); expect(u[0].nat).toBe(BB); expect(Math.hypot(u[0].x - k.x, u[0].y - k.y)).toBeLessThan(45);
+  });
+  it('batas korps menahan garnisun jajahan supaya tidak menjadi tentara lapangan', () => {
+    const L = { letak: { AA: [{ kota: 'Ibu A', inf: 1 }], BB: [{ kota: 'Ibu B', inf: 1 }] } }, isi = (s: Sim) => { s.N[BB].orang = 9e6; s.N[BB].industri = 9e3; maju(s, 60, true); return s.U.filter(u => u.nat === BB).length + s.N[BB].antre.length; }; const bebas = isi(buat({}, L)), batas = isi(buat({ batasKorps: { BB: 2 } }, L)); expect(batas).toBeLessThanOrEqual(2); expect(bebas).toBeGreaterThan(2);
+  });
 });
 
 describe('daratan yang kehilangan pasukannya', () => {
