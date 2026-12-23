@@ -1,14 +1,14 @@
 {
   "name": "Garis Depan",
   "short_name": "Garis Depan",
-  "description": "Game strategi peta: gambar perintah langsung di peta, giliran simultan, hot-seat 2–8 pemain.",
+  "description": "Strategi perang real-time di peta Eropa: gambar panah, tembus garis depan, kepung lawan.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#05080e",
-  "theme_color": "#05080e",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },

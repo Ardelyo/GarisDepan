@@ -9,7 +9,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // versi mengikuti package.json: 0.2.0 -> kode 200
         def versi = new groovy.json.JsonSlurper().parse(file('../../package.json')).version
-        def angka = versi.tokenize('.')*.toInteger()
+        def angka = versi.tokenize('-')[0].tokenize('.')*.toInteger() // akhiran seperti -beta tidak ikut dihitung
         versionCode angka[0] * 10000 + angka[1] * 100 + angka[2]
         versionName versi
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"

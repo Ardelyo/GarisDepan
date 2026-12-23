@@ -1,41 +1,42 @@
-/* Garis Depan service worker: installable + works offline after the first visit.
-   - pages: network first, cached copy when offline (so a new deploy shows up immediately)
-   - hashed build files and everything else same-origin: cache first, refreshed in the background */
-const VERSION = 'gd-v2';
+/* Service worker Garis Depan: main offline sejak kunjungan pertama, dan kode tidak pernah berjalan dengan peta dari versi lain.
+   - DAFTAR diisi saat build (tools/pwa.mjs): tiap berkas beserta hash isinya. Isi sw.js berubah = ada versi baru.
+   - Gudang memakai alamat berhash, jadi berkas versi lama dan baru hidup berdampingan; satu worker hanya menyajikan versinya sendiri.
+   - Pemasangan: semua berkas atau gagal. Yang sudah ada tidak diunduh ulang, dan unduhan yang terputus dilanjutkan di kunjungan berikutnya.
+   - Versi baru tidak menyela perang: ia menunggu, lalu main.ts memintanya menggantikan saat permainan berikutnya dibuka. */
+const VERSI = 'dev'/*VERSI*/;
+const DAFTAR = {/*DAFTAR*/};
+const GUDANG = 'gd-berkas';
+const DASAR = self.registration.scope;
+const kunci = (nama) => `${DASAR}${nama}?gd=${DAFTAR[nama]}`;
 
-self.addEventListener('install', () => self.skipWaiting());
+async function ambil(gudang, nama) {
+  const r = await fetch(DASAR + nama, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${nama}: ${r.status}`);
+  const isi = await r.arrayBuffer(), sidik = [...new Uint8Array(await crypto.subtle.digest('SHA-256', isi))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  // server sedang berganti versi di tengah unduhan: batal, versi lama tetap dipakai
+  if (!sidik.startsWith(DAFTAR[nama])) throw new Error(`${nama}: isi tidak cocok dengan versi ${VERSI}`);
+  // respons dirakit baru: hasil pengalihan server ditolak peramban untuk membuka halaman
+  await gudang.put(kunci(nama), new Response(isi, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } }));
+}
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== VERSION) await caches.delete(key);
-    await self.clients.claim();
-  })());
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const gudang = await caches.open(GUDANG), ada = new Set((await gudang.keys()).map((q) => q.url)), antre = Object.keys(DAFTAR).filter((n) => !ada.has(kunci(n)));
+  await Promise.all(Array.from({ length: 6 }, async () => { while (antre.length) await ambil(gudang, antre.pop()); }));
+})()));
+
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== GUDANG) await caches.delete(k);
+  const gudang = await caches.open(GUDANG), pakai = new Set(Object.keys(DAFTAR).map(kunci));
+  for (const q of await gudang.keys()) if (!pakai.has(q.url)) await gudang.delete(q);
+})()));
+
+// Hanya berganti bila tidak ada jendela lain yang masih menjalankan versi lama.
+self.addEventListener('message', (e) => {
+  if (e.data !== 'ganti') return;
+  e.waitUntil((async () => { const boleh = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).length <= 1; e.ports[0]?.postMessage(boleh); if (boleh) await self.skipWaiting(); })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (req.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const res = await fetch(req);
-        const cache = await caches.open(VERSION);
-        cache.put(req, res.clone());
-        return res;
-      } catch {
-        return (await caches.match(req)) || (await caches.match('./')) || Response.error();
-      }
-    })());
-    return;
-  }
-
-  event.respondWith((async () => {
-    const cache = await caches.open(VERSION);
-    const hit = await cache.match(req);
-    const refresh = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => undefined);
-    return hit || (await refresh) || Response.error();
-  })());
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || !e.request.url.startsWith(DASAR)) return;
+  const nama = decodeURI(e.request.url.slice(DASAR.length).replace(/[?#].*$/, '')) || 'index.html'; if (!Object.prototype.hasOwnProperty.call(DAFTAR, nama)) return;
+  e.respondWith((async () => (await (await caches.open(GUDANG)).match(kunci(nama))) || fetch(e.request))());
 });

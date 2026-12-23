@@ -34,7 +34,7 @@ interface Col {
  * frames/events. Pure TypeScript, no rendering; the director only replays it.
  */
 export function resolveTurn(map: GameMap, input: GameState, orders: Order[][]): { state: GameState; res: Resolution } {
-  const s: GameState = structuredClone(input);
+  const s: GameState = JSON.parse(JSON.stringify(input)); // keadaan memang selalu bisa disimpan sebagai JSON; structuredClone baru ada di WebView 98
   const rng = new Rng(s.rng);
   const P = map.provinces;
   const nC = s.countries.length;

@@ -103,8 +103,37 @@ export class Game {
     window.addEventListener('resize', () => this.r?.resize());
     window.addEventListener('keydown', (e) => this.onKey(e));
     document.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
+    // Web Audio tetap berbunyi saat aplikasi di latar; konteksnya sendiri yang harus ditidurkan
+    document.addEventListener('visibilitychange', () => { const c = (this.audio as unknown as { ctx: AudioContext | null }).ctx; if (c) void (document.hidden ? c.suspend() : c.resume()).catch(() => undefined); });
     this.showLobby();
     requestAnimationFrame(this.loop);
+  }
+
+  // =====================================================================
+  // jalan pulang ke perang real-time
+  // =====================================================================
+  /** Tombol kembali Android (lewat window.perang): tutup yang paling atas dulu, baru pulang. Tidak pernah menolak, jadi pemain tidak terjebak di mode ini. */
+  kembali(): boolean {
+    const atas = [...this.ui.querySelectorAll<HTMLElement>('.modal-bg')].pop();
+    if (atas?.dataset.tutup) atas.click();
+    else if (this.sheetOpen) this.closeSheet();
+    else if (this.els.more?.isConnected && !this.els.more.classList.contains('hidden')) this.toggleMore(false);
+    else this.pulang();
+    return true;
+  }
+
+  private pulang() {
+    const pergi = () => { history.replaceState(null, '', location.pathname + location.search); location.reload(); };
+    if (this.phase === 'lobby') { pergi(); return; }
+    // hasil giliran yang sudah dihitung boleh disimpan; saat merencanakan, simpanan awal giliran tetap yang berlaku
+    const rencana = this.phase === 'plan' || this.phase === 'curtain';
+    const bg = this.modal([
+      h('h2', null, 'Tinggalkan permainan ini?'),
+      h('p', null, rencana ? `Permainan tersimpan pada awal giliran ${this.state.turn}. Perintah yang digambar di giliran ini akan hilang.` : 'Permainan ini disimpan. Lanjutkan kapan saja dari layar pengaturan mode giliran.'),
+      h('div', { class: 'row pulang' },
+        h('button', { class: 'btn', onclick: () => bg.remove() }, 'Tetap di sini'),
+        h('button', { class: 'btn primary', onclick: () => { if (!rencana) this.save(); pergi(); } }, 'Ke perang real-time')),
+    ]);
   }
 
   // =====================================================================
@@ -148,6 +177,7 @@ export class Game {
       onStart: (cfg) => this.start(cfg),
       onContinue: hasSave ? () => this.loadSave() : null,
       onHelp: () => this.help(),
+      onPulang: () => this.pulang(),
     });
   }
 
@@ -349,7 +379,7 @@ export class Game {
   }
 
   private modal(content: HTMLElement[], opts: { onClose?: () => void; dismiss?: boolean } = {}) {
-    const bg = h('div', { class: 'modal-bg' });
+    const bg = h('div', { class: 'modal-bg', 'data-tutup': opts.dismiss === false ? null : '1' });
     const box = h('div', { class: 'panel modal' }, ...content);
     bg.append(box);
     if (opts.dismiss !== false) bg.addEventListener('click', (e) => { if (e.target === bg) { bg.remove(); opts.onClose?.(); } });
@@ -1264,7 +1294,8 @@ export class Game {
         h('button', { class: 'btn', onclick: () => { document.body.classList.toggle('lefty'); bg.remove(); } }, 'Mode kidal')),
       h('div', { class: 'row' },
         h('button', { class: 'btn', onclick: () => { bg.remove(); this.help(); } }, 'Cara main'),
-        h('button', { class: 'btn danger', onclick: () => { this.save(); bg.remove(); this.showLobby(); } }, 'Simpan & ke lobi')),
+        h('button', { class: 'btn danger', onclick: () => { this.save(); bg.remove(); this.showLobby(); } }, 'Simpan & ke lobi'),
+        h('button', { class: 'btn', onclick: () => { bg.remove(); this.pulang(); } }, iconEl('kembali', 18), 'Kembali ke perang real-time')),
       h('p', { class: 'muted', style: 'font-size:12px' }, 'Permainan tersimpan otomatis setiap awal giliran di perangkat ini.'),
     ]);
   }
@@ -1362,7 +1393,7 @@ export class Game {
         this.lastFrame = f;
         if (f.done) this.afterResolution();
         this.updateTally(f);
-        this.audio.setIntensity(this.res?.frames[Math.min(this.res.frames.length - 1, f.day + 1)]?.events.filter((e) => e.t === 'battle').length ?? 0);
+        this.audio.setIntensity(f.done ? 0 : this.res?.frames[Math.min(this.res.frames.length - 1, f.day + 1)]?.events.filter((e) => e.t === 'battle').length ?? 0);
       }
       const f = this.lastFrame!;
       view = this.baseView(s, -1);
