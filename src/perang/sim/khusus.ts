@@ -101,11 +101,11 @@ export class Siasat {
     const s = this.s, X = this.X;
     for (const p of this.A.peristiwa ?? []) {
       if (X.sudah.includes(p.id) || this.hari(p.tgl) > s.hari) continue; if (p.sampai && this.hari(p.sampai) < s.hari) { X.sudah.push(p.id); continue; }
-      const a = idN(p.a), b = idN(p.b), A = s.N[a], B = s.N[b]; if (!A || !B || !A.hidup || A.lemah || (p.t !== 'berdiri' && p.t !== 'susun' && (!B.hidup || B.lemah))) { X.sudah.push(p.id); continue; }
+      const a = idN(p.a), b = idN(p.b), A = s.N[a], B = s.N[b]; if (!A || !B || !A.hidup || A.lemah || (p.t !== 'berdiri' && p.t !== 'susun' && p.t !== 'kabar' && (!B.hidup || B.lemah))) { X.sudah.push(p.id); continue; }
       if (p.npc && A.pemain || p.t === 'minta' && !A.pemain) { X.sudah.push(p.id); continue; }
       if (p.pegang && !p.pegang.every(([n, k]) => { const q = this.k(k); return q && s.kawan(idN(n), this.pemilik(q)); })) continue; const G = p.dekat;
       if (G && !G.kota.some(q => { const k = this.k(q); return k && s.U.some(u => u.nat === idN(G.nat) && u.keadaan !== 'laut' && Math.hypot(u.x - k.x, u.y - k.y) < G.km); })) continue;
-      X.sudah.push(p.id); if (this.lakukan(p, a, b) && p.teks) this.warta(p.teks);
+      X.sudah.push(p.id); if (this.lakukan(p, a, b) && p.teks) this.warta(p.teks, ...(p.di ? this.A.proyeksi(...p.di) : [0, 0]) as [number, number]);
     }
   }
   private lakukan(p: Peristiwa, a: number, b: number): boolean {
@@ -118,6 +118,7 @@ export class Siasat {
       case 'gabung': return this.gabung(a, b, p.peta!);
       case 'berdiri': return this.berdiri(a, b, p);
       case 'banjir': this.pasangBanjir(); return true;
+      case 'kabar': return true;
       case 'susun': { const ada = new Set(s.U.map(u => u.nama)), L = (p.satuan ?? []).filter(l => { const k = this.k(l.kota); return k && !(l.nama && ada.has(l.nama)) && s.kawan(a, this.pemilik(k)); }); s.susunLetak(a, L); return L.length > 0; }
     }
   }
@@ -216,7 +217,7 @@ export class Siasat {
       // pendaratan lain pada hari yang sama di dekatnya membagi perhatian penjaga pantai
       for (const q of this.A.rencana ?? []) { const y = q !== r && q.tgl === r.tgl && q.nat === r.nat ? this.X.rencana[q.nama] : undefined, k = y && !y.usai ? this.k(q.ke) : undefined; if (k && Math.hypot(k.x - e.x, k.y - e.y) < 700) for (const i of y!.unit) { const u = s.uMap.get(i); if (u?.tugas === q.nama) serbu += s.daya(u) * .6; } }
       // pantai yang dijaga kuat membuat konvoi menunggu; terlalu lama menunggu berarti rencananya gagal
-      if (!sendiri && (jaga > serbu * 1.05 || !r.darat && (s.pulau?.udara ? s.pulau.bahayaLaut(id, e.x, e.y) > .36 : s.armada(id) < s.armadaMusuh(id) * .9))) { z.mundur++; z.tunda = s.hari + 5; continue; }
+      if (!sendiri && !r.nekat && (jaga > serbu * 1.05 || !r.darat && (s.pulau?.udara ? s.pulau.bahayaLaut(id, e.x, e.y) > .36 : s.armada(id) < s.armadaMusuh(id) * .9))) { z.mundur++; z.tunda = s.hari + 5; continue; }
       const p = r.darat ? this.jalurDarat(a, e, terus ? undefined : r.lanjut, id) : r.sungai ? this.jalurHulu(a, e, r.sungai) : this.jalur(a, e, r.lanjut); if (!p) { z.tunda = s.hari + 10; if (++z.mundur > 5) { z.usai = true; lepas(); } continue; }
       if (s.komando) s.komando.sedang = n.pemain && !sendiri; const o = s.serang(id, p, ada.map(u => u.id), r.darat ? 'serang' : 'darat'); if (s.komando) s.komando.sedang = false; if (o) { z.op = o.id; o.nama = r.nama; if (r.tenaga) for (const u of ada) u.dorong = r.tenaga; if (r.sungai) o.hulu = true; } else z.tunda = s.hari + 5;
     }

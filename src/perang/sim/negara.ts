@@ -1,5 +1,6 @@
 /** Identitas negara dan aturan tiap teater (peta). Indeks negara mengikuti daftar negara di peta/<teater>/dunia.json. */
 import { TEATER_ASIA } from './teater-asia';
+import { TEATER_ASTENG } from './teater-asteng';
 import { TEATER_SURABAYA } from './teater-surabaya';
 import type { AturanFront } from './front';
 import type { DataKomando } from './komando';
@@ -184,14 +185,14 @@ export interface RencanaDarat {
   /** kota tujuan sesudah mendarat */ lanjut?: string; /** sungai di Logistik.kapal yang disusuri konvoinya dari muara sampai ke dermaga kota `ke` */ sungai?: string;
   /** awal nama korps yang diutamakan, pilihan dipisah garis tegak */ satuan?: string; /** serbuan lewat darat dari kota `dari`, bukan pendaratan */ darat?: boolean; /** bila tujuannya sudah menjadi tanah kawan, pasukannya diantar ke sana lewat laut */ antar?: boolean;
   /** hanya bila kota-kota ini sudah di tangan kubu penyerang */ sesudah?: string[];
-  /** menyerah menunggu setelah sekian hari */ batas?: number;
+  /** menyerah menunggu setelah sekian hari */ batas?: number; /** tetap menyerang walau penjaganya lebih kuat, seperti di Abucay Januari 1942 */ nekat?: boolean;
   /** perbekalan yang dibawa dan direbut: pasokan satuan bernama itu tidak turun di bawah nilai ini selama rencananya berjalan, asal tidak terputus */ bekal?: number;
   /** sesudah kotanya direbut satu korpsnya menetap di sana */ tetap?: boolean; /** hari mengamankan kota `ke` sebelum meneruskan ke `lanjut`; bawaan 10, dan pengejaran cepat memakai 1 atau 2 */ jeda?: number;
   /** pemusatan meriam dan pesawat untuk rencana ini: pengali tekanan pasukan penyerangnya selama serbuannya berjalan; bawaan 1 */ tenaga?: number;
 }
 export interface Peristiwa {
   id: string; tgl: string; /** sesudah tanggal ini kesempatannya lewat */ sampai?: string; teks?: string;
-  /** minta: `b` meminta jalan lewat negeri `a` yang dipimpin pemain; diterima berarti bersekutu, ditolak berarti perang */ t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir' | 'susun' | 'minta'; a: string; b: string; /** susun: satuan bernama milik `a` yang dibentuk di tempatnya, kecuali yang namanya sudah ada */ satuan?: Letak[];
+  /** minta: `b` meminta jalan lewat negeri `a` yang dipimpin pemain; diterima berarti bersekutu, ditolak berarti perang */ t: 'perang' | 'lintas' | 'sekutu' | 'gabung' | 'berdiri' | 'banjir' | 'susun' | 'minta' | 'kabar'; a: string; b: string; /** tempat yang ditunjuk kabarnya */ di?: LL; /** susun: satuan bernama milik `a` yang dibentuk di tempatnya, kecuali yang namanya sudah ada */ satuan?: Letak[];
   /** tahun peta yang menentukan tanah mana yang berpindah (gabung, berdiri) */ peta?: number;
   /** syarat: kota di tangan negara itu atau sekutunya */ pegang?: [string, string][]; /** syarat: ada korps negara ini dalam sekian km dari salah satu kota */ dekat?: { nat: string; km: number; kota: string[] };
   /** hanya bila negara `a` bukan pemain */ npc?: boolean; /** korps yang dibentuk (berdiri) */ korps?: number;
@@ -228,6 +229,7 @@ export function daftarkanTeater(t: Teater) { if (TEATER[t.id]) return; TEATER[t.
 export const cariSkenario = (id: string) => SKENARIO.find(k => k.id === id);
 if (ASIA_AKTIF) daftarkanTeater(TEATER_ASIA);
 daftarkanTeater(TEATER_SURABAYA);
+daftarkanTeater(TEATER_ASTENG);
 /** Cara lain: nyalakan teater Asia hanya bila berkas petanya benar-benar ada. Panggil sekali sebelum menu dibuka. */
 export async function cariTeaterAsia(base: string): Promise<boolean> {
   if (TEATER.asia) return true;
