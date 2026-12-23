@@ -3,7 +3,7 @@ export type Bentuk = 'belah' | 'bulat' | 'kotak';
 export type Blok = 'poros' | 'sekutu' | 'komintern' | '';
 export interface NegaraMeta {
   kode: string; nama: string; sifat: string; ibu: string;
-  /** warna isi wilayah per tema: operasi (gelap), atlas (terang), satelit */
+  /** warna isi wilayah per tema: operasi (gelap), atlas (terang), satelit. Tiap pasangan yang berperang di kedua skenario berjarak dE2000 >= 12 setelah diwarnai shader. */
   w: [string, string, string];
   /** warna panah & aksen */
   aksen: string;
@@ -13,12 +13,12 @@ const N = (kode: string, nama: string, sifat: string, ibu: string, w: [string, s
 
 const NEGARA_EROPA: NegaraMeta[] = [
   N('--', 'Tak bertuan', '', '', ['#3a4547', '#d8d8cc', '#8b9198'], '#9aa5a8', .5),
-  N('DE', 'Jerman', 'Jerman', 'Berlin', ['#2a3136', '#777a68', '#a3303f'], '#d6dde0', 1.12),
+  N('DE', 'Jerman', 'Jerman', 'Berlin', ['#2a3136', '#777a68', '#5b6b65'], '#d6dde0', 1.12),
   N('SU', 'Uni Soviet', 'Soviet', 'Moskwa', ['#552a2f', '#b98268', '#b0525c'], '#e0455c', .82),
-  N('UK', 'Britania Raya', 'Britania', 'London', ['#33502f', '#6f96cb', '#5966b4'], '#4fc76a', 1),
+  N('UK', 'Britania Raya', 'Britania', 'London', ['#1c4a2b', '#6f96cb', '#5966b4'], '#4fc76a', 1),
   N('FR', 'Prancis', 'Prancis', 'Paris', ['#2d3f68', '#8f9ae2', '#4c8dc4'], '#7fa8f2', .78),
-  N('IT', 'Italia', 'Italia', 'Roma', ['#4d4f2d', '#a59a5c', '#8d7a3a'], '#c9bd55', .66),
-  N('PL', 'Polandia', 'Polandia', 'Warsawa', ['#5b3b4c', '#d59aa4', '#b06a92'], '#e88fae', .72),
+  N('IT', 'Italia', 'Italia', 'Roma', ['#4d4b20', '#a59a5c', '#8d7a3a'], '#c9bd55', .66),
+  N('PL', 'Polandia', 'Polandia', 'Warsawa', ['#5b3b4c', '#d59aa4', '#b272a9'], '#e88fae', .72),
   N('ES', 'Spanyol', 'Spanyol', 'Madrid', ['#5a4a2c', '#ddc98d', '#a8935a'], '#e3b95a', .66),
   N('PT', 'Portugal', 'Portugal', 'Lisboa', ['#48582f', '#b3c79a', '#6f9d84'], '#b2d07c', .62),
   N('IE', 'Irlandia', 'Irlandia', 'Dublin', ['#5e7549', '#bcd4a6', '#7ba06c'], '#9bd47e', .6),
@@ -30,15 +30,15 @@ const NEGARA_EROPA: NegaraMeta[] = [
   N('NL', 'Belanda', 'Belanda', 'Amsterdam', ['#62462c', '#e6b98a', '#c08a50'], '#f0a350', .66),
   N('BE', 'Belgia', 'Belgia', 'Brussel', ['#575131', '#e0d29a', '#b3a55c'], '#e6d468', .68),
   N('CH', 'Swiss', 'Swiss', 'Bern', ['#584742', '#ecd2c4', '#b39c98'], '#e0c0b8', .86),
-  N('SK', 'Slowakia', 'Slowakia', '', ['#3b3f63', '#a79dbb', '#7680b0'], '#9aa6e4', .6),
-  N('HU', 'Hungaria', 'Hungaria', 'Budapest', ['#44502e', '#a5ad8c', '#73906c'], '#b4cc7c', .66),
+  N('SK', 'Slowakia', 'Slowakia', '', ['#5d5477', '#a89db6', '#8e8da6'], '#9aa6e4', .6),
+  N('HU', 'Hungaria', 'Hungaria', 'Budapest', ['#505431', '#a5ad8c', '#73906c'], '#b4cc7c', .66),
   N('RO', 'Rumania', 'Rumania', 'Bukares', ['#625530', '#c4ab66', '#97894e'], '#d6c36c', .62),
   N('YU', 'Yugoslavia', 'Yugoslavia', 'Beograd', ['#4a4063', '#b7a0c6', '#8177b4'], '#aba0ec', .64),
-  N('BG', 'Bulgaria', 'Bulgaria', 'Sofia', ['#50593f', '#a6b98a', '#649c80'], '#b9d08e', .64),
+  N('BG', 'Bulgaria', 'Bulgaria', 'Sofia', ['#565a48', '#a6b98a', '#649c80'], '#b9d08e', .64),
   N('GR', 'Yunani', 'Yunani', 'Athena', ['#3d4f7c', '#86a9dd', '#4f9fbd'], '#7fb2f5', .74),
   N('TR', 'Turki', 'Turki', 'Ankara', ['#66412c', '#e2aa80', '#b5745c'], '#eb9574', .76),
   N('EE', 'Estonia', 'Estonia', 'Tallinn', ['#575069', '#d8c493', '#7ba3b8'], '#c3b2ee', .62),
-  N('LV', 'Latvia', 'Latvia', 'Riga', ['#604754', '#d3a9b4', '#a6687e'], '#dc8ca6', .62),
+  N('LV', 'Latvia', 'Latvia', 'Riga', ['#604754', '#d3a9b4', '#977692'], '#dc8ca6', .62),
   N('LT', 'Lituania', 'Lituania', 'Vilnius', ['#54562f', '#d3d49c', '#a0a355'], '#d8dc6e', .62),
   N('IQ', 'Irak', 'Irak', 'Bagdad', ['#47473d', '#d2ba7c', '#a09064'], '#d8c184', .5),
   N('IR', 'Iran', 'Iran', 'Teheran', ['#604a50', '#d3a6a6', '#a88468'], '#dfab80', .52),
