@@ -6,7 +6,7 @@
 import { NEGARA, T, idN, type Letak } from './negara';
 import type { Dunia, Kota } from './dunia';
 import type { Korps, Negara, Operasi, Sim } from './sim';
-import { lama, saat, tanggal } from './skala';
+import { lama, saat, tanggal, waktu } from './skala';
 
 export type XY = [x: number, y: number];
 export interface Gerbang {
@@ -42,14 +42,14 @@ export interface Setelan {
   /** laju kikisan operasi yang setara atau sedikit kalah: garis yang dijaga rapat pun tergerus. Mulai dari perbandingan `rayapDari` */ rayap: number; rayapDari: number;
   /** tekanan satuan yang tidak sedang beroperasi, terhadap nilai umum */ tekan: number;
   /** pengali korban orang, hilangnya semangat, pulihnya semangat, dan pengisian orang */ korban: number; semangat: number; pulih: number; ganti: number;
-  /** letih naik per hari di garis yang sengit dan turun di belakang; semangat tertinggi = 1 - beratLetih x letih */ letihNaik: number; letihTurun: number; beratLetih: number;
+  /** letih naik per hari di garis yang sengit dan turun di belakang; semangat tertinggi = 1 - beratLetih x letih. `letihSerang`: tambahan per hari bagi satuan bertahan yang sedang menyerang */ letihNaik: number; letihSerang: number; letihTurun: number; beratLetih: number;
   /** tanah yang baru direbut belum kokoh: pengali pertahanannya, dan berapa hari */ rapuh: number; rapuhLama: number;
   /** Daerah tanpa satuan bertahan yang sudah tertinggal di belakang ujung-ujung sektor diduduki patroli dengan laju ini (satuan per hari di tanah lapang); 0 = mati. Inilah yang membuat garis melengkung, bukan berjari-jari */ sapu: number;
   /** pengali laju menutupnya kantong kosong dan terputus */ tutup: number;
   /** ketahanan satuan pihak bertahan yang tidak diberi perintah menahan atau menyerang, terhadap yang diperintah; bawaan 1 */ sendiri: number;
   /** pengali cepatnya satuan yang terputus kehabisan bekal dan semangat; bawaan 1 = kira-kira dua minggu permainan */ kepung: number;
 }
-export const SETELAN: Setelan = { maju: 1, jenuh: 2.1, pangkat: .8, rayap: 0, rayapDari: .6, tekan: 1, korban: 1, semangat: 1, pulih: 1, ganti: 1, letihNaik: 0, letihTurun: .06, beratLetih: .5, rapuh: 1, rapuhLama: 2, sapu: 0, tutup: 1, sendiri: 1, kepung: 1 };
+export const SETELAN: Setelan = { maju: 1, jenuh: 2.1, pangkat: .8, rayap: 0, rayapDari: .6, tekan: 1, korban: 1, semangat: 1, pulih: 1, ganti: 1, letihNaik: 0, letihSerang: 0, letihTurun: .06, beratLetih: .5, rapuh: 1, rapuhLama: 2, sapu: 0, tutup: 1, sendiri: 1, kepung: 1 };
 /** Penyerang NPC: tiap sektor maju selangkah menyusuri porosnya, berhenti mengamankan, lalu giliran sektor yang paling tertinggal. */
 export interface RencanaSerang {
   sektor: { nama: string; poros: XY[] }[];
@@ -57,7 +57,7 @@ export interface RencanaSerang {
   /** semangat terendah satuan yang diikutkan, dan paling banyak satuan per langkah */ siap?: number; maks?: number;
   /** keunggulan yang diminta sebelum bergerak; turun pelan selama menunggu */ berani?: number;
   /** Laju menurut perlawanan, 0..1. Langkah yang murah disambung cepat dan lebih panjang bila di depannya kosong; langkah yang mahal disusul jeda lebih lama. Bawaan 0: jeda tetap */ kejar?: number;
-  /** tambahan jeda, sebagai bagian jeda, bila ujung sektor dipukul mundur; tiap pukulan berikutnya makin kecil artinya. Bawaan .7 */ pukul?: number;
+  /** tambahan jeda, sebagai bagian jeda, bila ujung sektor dipukul mundur; tiap pukulan berikutnya makin kecil artinya. Bawaan .7 */ pukul?: number; /** hari permainan yang hilang bila langkahnya dipukul serangan balik dua satuan atau lebih di malam hari; tiap pukulan berikutnya makin kecil artinya. Bawaan 0 */ malam?: number;
 }
 /** Pihak bertahan bila dipegang NPC: garis demi garis, lalu keluar lewat gerbang. */
 export interface RencanaTahan { /** nama garis pertama yang dipegang */ mulai?: string; /** bagian garis yang lepas sebelum mundur ke garis berikutnya */ lepas?: number; /** bagian satuan yang disimpan di belakang garis */ cadangan?: number; /** hari antara dua serangan balik; 0 = tidak pernah */ balik?: number }
@@ -69,11 +69,12 @@ export interface AturanLaga {
   /** pertempuran dihentikan pada saat ini */ akhir: string;
   /** pengaruh tiap lapisan peta, menurut namanya di dunia.json */ medan: Record<string, RuasMedan>;
   /** sel sungai berjembatan: sisa hambatan airnya; bawaan .25. Jembatan diambil dari daftar `jembatan` di dunia.json; peta tanpa daftar itu memakai sungai yang dilewati jalan atau rel */ jembatan?: number;
-  datang?: Datang[]; pergi?: Pergi[]; dukungan?: Dukungan[];
+  datang?: Datang[]; pergi?: Pergi[]; dukungan?: Dukungan[]; /** kabar bertanggal untuk pemain; tidak menyentuh pertempurannya */ warta?: { tgl: string; teks: string; di?: XY }[];
   tempur?: Partial<Setelan>; /** kekuatan penjaga setempat tanpa satuan, terhadap nilai umum */ milisi?: Record<string, number>;
   /** kekuatan lawan pemain di tingkat Santai, Seimbang, Berat; bawaan .85, 1, 1.15 */ sulit?: [number, number, number];
   /** orang pengganti yang tersedia, dalam satuan mesin (sebelum dikali skala.orang) */ orang?: Record<string, number>;
   /** hujan: dari, sampai, pengali laju */ hujan?: { dari: string; sampai: string; laju: number }[];
+  /** Siang dan malam, menurut jam di layar. `laju`: pengali laju garis penyerang di malam hari. `terbuka`: pengali korban satuan bertahan yang menyerang di siang hari, saat meriam dan pesawat lawan melihatnya. `kejut`: pengali daya satuan bertahan yang menyerang di malam hari; bawaan 1. Pesawat tidak terbang malam */ malam?: { laju: number; terbuka: number; kejut?: number };
   serang?: RencanaSerang; tahan?: RencanaTahan;
   /** nilai akhir = 50 + hari x rata-rata selisih hari nyata + selamat x (bagian satuan selamat - patokan) */ nilai?: { hari: number; selamat: number; patokan: number };
 }
@@ -86,7 +87,7 @@ export interface Tambahan {
   tembak: Record<string, { sisa: number; siap: number }>;
   sektor: { op: number; nanti: number; capai: number; mundur: number; /** semangat rata-rata satuan pada langkah terakhir */ org?: number }[];
   tahan: { ke: number; sejak: number; balik: number; keluar: boolean }; hasil?: HasilLaga;
-  /** Garis umum penyerang: ujung tiap sektor menurut arah majunya, [melintang, sejauh]. Diperbarui tiap penyerang berpikir dan tiap hari. */ umum?: { a: XY; t: [number, number][] };
+  /** Garis umum penyerang: ujung tiap sektor menurut arah majunya, [melintang, sejauh]. Diperbarui tiap penyerang berpikir dan tiap hari. */ umum?: { a: XY; t: [number, number][] }; /** sel tonjolan kosong yang sedang surut, sampai hari ke berapa */ surut?: Record<number, number>;
 }
 export interface HasilLaga {
   sebab: 'tanggal' | 'keluar' | 'habis' | 'kuasai';
@@ -122,7 +123,7 @@ const lagaBaru = (A: AturanLaga): Tambahan => ({ sudah: [], tunda: [], jatuh: {}
 export class Laga {
   X: Tambahan; readonly S: Setelan; readonly bertahan: number; readonly menyerang: number;
   /** gerbang beserta sel daratnya */ readonly gerbang: (Gerbang & { nat: number; s: number; x: number; y: number })[]; private pasokan: { nama: string; nat: number; s: number; x: number; y: number; g: number }[];
-  /** sel tiap garis bernama */ readonly selGaris: number[][]; /** tambahan pertahanan garis yang disiapkan, per sel */ private kubu: Float32Array; private titikNama = new Map<string, Kota>(); private tekanN = new Float32Array(64 * 64); private milisiN: number[]; private lajuHujan = 1;
+  /** sel tiap garis bernama */ readonly selGaris: number[][]; /** tambahan pertahanan garis yang disiapkan, per sel */ private kubu: Float32Array; private titikNama = new Map<string, Kota>(); private tekanN = new Float32Array(64 * 64); private milisiN: number[]; private lajuHujan = 1; /** sekarang malam, dan teaternya membedakan siang dan malam */ gelap = false;
   constructor(private s: Sim, readonly A: AturanLaga, private tank: Float32Array) {
     this.X = lagaBaru(A); this.S = { ...SETELAN, ...A.tempur }; this.bertahan = idN(A.bertahan); this.menyerang = idN(A.menyerang); this.tekanN.fill(this.S.tekan); this.milisiN = NEGARA.map(q => A.milisi?.[q.kode] ?? 1);
     const g = s.D.gw, taruh = (nama: string, di: XY) => { const c = this.selDarat(di[0], di[1]), k = { nama, s: c, x: (c % g + .5) * 10, y: (((c / g) | 0) + .5) * 10 }; this.titikNama.set(nama, { n: nama, x: k.x, y: k.y, p: 0, c: 0, s: c }); return k; };
@@ -166,7 +167,7 @@ export class Laga {
   /** Laju menurut keunggulan setempat. `op`: penyerang utamanya sedang beroperasi, jadi garis setara pun terkikis pelan. */
   deras(r: number, op: boolean) { const S = this.S, k = op && S.rayap > 0 ? S.rayap * Math.max(0, Math.min(1, (r - S.rayapDari) / (1 - S.rayapDari))) : 0; return r <= 1 ? k : k + (1 - k) * Math.min(1, Math.pow((r - 1) / S.jenuh, S.pangkat)); }
   /** Pengali laju sel: hujan, dan sel sulit (sungai, tambak) yang sudah terjepit penyerang tidak bertahan sebagai pita tipis di belakang garis. */
-  laju(i: number, a: number) { const { D, M } = this.s; let v = this.S.maju * this.lajuHujan; if (D.laju[i] < .5) { let w = 0; for (const q of M.d8) { const j = i + q; if (D.walk[j] && this.s.kawan(a, M.milik[j])) w++; } if (w >= 5) v *= Math.min(6, .6 / D.laju[i]); } return v; }
+  laju(i: number, a: number) { const { D, M } = this.s; let v = this.S.maju * this.lajuHujan * (this.gelap && a === this.menyerang ? this.A.malam!.laju : 1); if (D.laju[i] < .5) { let w = 0; for (const q of M.d8) { const j = i + q; if (D.walk[j] && this.s.kawan(a, M.milik[j])) w++; } if (w >= 5) v *= Math.min(6, .6 / D.laju[i]); } return v; }
   private susunUmum() {
     const R = this.A.serang; if (!R || !this.S.sapu) return; let ax = 0, ay = 0; for (const q of R.sektor) { const e = q.poros[q.poros.length - 1]; ax += e[0] - q.poros[0][0]; ay += e[1] - q.poros[0][1]; } const L = Math.hypot(ax, ay) || 1; ax /= L; ay /= L;
     this.X.umum = { a: [ax, ay], t: R.sektor.map(q => { const [x, y] = titik(q.poros, this.capaian(q.poros, this.menyerang)); return [x * -ay + y * ax, x * ax + y * ay] as [number, number]; }).sort((a, b) => a[0] - b[0]) };
@@ -178,17 +179,34 @@ export class Laga {
     const x0 = i % g, y0 = (i / g) | 0, w = (c: number) => this.s.D.riak[c] || 1; b += ((w(i) + w(i - 1) + w(i + 1) + w(i - g) + w(i + g)) / 5 - 1) * 60 + 22 * Math.sin(x0 * .19 + 1.3 * Math.sin(y0 * .11)); // tepinya mengikuti kerutan tanah, bukan penggaris
     const q = (b - 10 - u) / 40; return q <= 0 ? 0 : this.S.sapu * Math.min(1, q) * Math.max(.2, this.s.D.laju[i]) * this.lajuHujan;
   }
+  private satuanDi = new Set<number>();
+  /**
+   * Sel penyambung dua bagian tanah. Bila salah satu bagiannya kecil dan tidak berisi satuan, sambungannya ditahan dulu sampai ujungnya kosong:
+   * tonjolan surut dari ujungnya, tidak putus di pangkal lalu tertinggal sebagai lubang. Mengepung satuan tetap bisa.
+   */
+  leher(i: number, d: number, dijaga: boolean): number {
+    const { D, M } = this.s, g = D.gw, m = M.milik, o = [-g, 1 - g, 1, g + 1, g, g - 1, -1, -g - 1], punya = (q: number) => m[i + o[q & 7]] === d, cabang: number[] = [];
+    for (let k = 0; k < 8; k += 2) if (punya(k) && !(punya(k + 1) && punya(k + 2))) cabang.push(i + o[k]); if (cabang.length < 2) return 1;
+    for (const a of cabang) { const l = new Set([i, a]), q = [a]; let isi = false; for (let z = 0; z < q.length && q.length < 220 && !isi; z++) { isi = this.satuanDi.has(q[z]); for (let k = 0; k < 8; k += 2) { const j = q[z] + o[k]; if (m[j] === d && !l.has(j)) { l.add(j); q.push(j); } } } if (!isi && q.length < 220) { const S = this.X.surut ??= {}; for (const j of q) S[j] = this.s.hari + .4; return .03; } }
+    return dijaga ? 1 : .06;
+  }
+  /** laju surutnya tonjolan kosong yang tinggal tersambung satu sel; 0 = tidak sedang surut */
+  surut(i: number) { return this.X.surut && this.X.surut[i] >= this.s.hari ? 6 * this.S.tutup : 0; }
   /** pengali pertahanan sel: tanah yang baru direbut belum kokoh */
   tahan(i: number) { const S = this.S; return S.rapuh < 1 && this.s.hari - this.s.M.direbut[i] < S.rapuhLama ? S.rapuh : 1; }
   /** tambahan perlindungan satuan yang diperintahkan menahan di garis yang disiapkan */
   lindung(u: Korps) { return u.nat !== this.bertahan ? 0 : u.jaga ? this.kubu[this.s.sel(u.x, u.y)] : u.op ? 0 : this.S.sendiri - 1; }
   kaliLawan() { const q = this.A.sulit ?? [.85, 1, 1.15], v = this.s.sulit; return v < .8 ? q[0] : v < 1.2 ? q[1] : q[2]; }
+  /** pengali korban: menyerang di siang hari berarti terlihat oleh meriam kapal, artileri, dan pesawat */
+  terbuka(u: Korps) { return this.A.malam && !this.gelap && u.op && u.nat === this.bertahan ? this.A.malam.terbuka : 1; }
+  /** serangan malam pihak yang mengenal kampungnya */
+  kejut(u: Korps) { return this.gelap && u.nat === this.bertahan ? this.A.malam!.kejut ?? 1 : 1; }
   batasOrg(u: Korps) { return Math.max(u.org, 1 - this.S.beratLetih * (u.letih ?? 0)); }
 
   // ------------------------------------------------------------ tembakan bantuan
   /** Keadaan dukungan satu pihak, untuk tombol dan NPC. `siap`: hari permainan sampai bisa dipakai lagi. */
   daftarDukungan(nat: number) { const s = this.s, kode = NEGARA[nat].kode; return (this.A.dukungan ?? []).filter(d => d.pihak === kode).map(d => { const z = this.X.tembak[d.id] ??= { sisa: d.jumlah, siap: 0 }, k = d.kota ? this.tempat(d.kota) : undefined, ada = z.sisa > 0 && (!d.dari || this.hari(d.dari) <= s.hari) && (!d.sampai || this.hari(d.sampai) > s.hari) && (!k || s.kawan(nat, s.M.milik[k.s])); return { d, sisa: z.sisa, ada, siap: Math.max(0, z.siap - s.hari) }; }); }
-  private bisa(nat: number, x: number, y: number) { return this.daftarDukungan(nat).filter(q => q.ada && !q.siap && (!q.d.jangkau || Math.hypot(q.d.di[0] - x, q.d.di[1] - y) <= q.d.jangkau)).sort((a, b) => Math.hypot(a.d.di[0] - x, a.d.di[1] - y) - Math.hypot(b.d.di[0] - x, b.d.di[1] - y)); }
+  private bisa(nat: number, x: number, y: number) { return this.daftarDukungan(nat).filter(q => q.ada && !q.siap && !(this.gelap && q.d.jenis === 'udara') && (!q.d.jangkau || Math.hypot(q.d.di[0] - x, q.d.di[1] - y) <= q.d.jangkau)).sort((a, b) => Math.hypot(a.d.di[0] - x, a.d.di[1] - y) - Math.hypot(b.d.di[0] - x, b.d.di[1] - y)); }
   /** Alasan tidak bisa menembak ke titik itu (tanpa titik: di mana pun), atau kosong. */
   sebabTembak(nat: number, x?: number, y?: number): string {
     const l = this.daftarDukungan(nat); if (!l.length) return 'Tidak ada tembakan bantuan'; const ada = l.filter(q => q.ada); if (!ada.length) return 'Tembakan bantuan sudah habis'; const siap = ada.filter(q => !q.siap); if (!siap.length) return `Siap lagi dalam ${lama(Math.min(...ada.map(q => q.siap)))}`;
@@ -201,8 +219,11 @@ export class Laga {
 
   // ------------------------------------------------------------ jalan waktu
   langkah(dt: number) {
-    const S = this.S, s = this.s; this.keluarkan(); if (!S.letihNaik) return; const dekat = s.M;
-    for (const u of s.U) { const l = u.letih ?? 0, v = u.tempur > .06 ? l + dt * S.letihNaik * Math.min(1, u.tempur * 1.5) * (u.op ? 1.25 : 1) : l - dt * S.letihTurun * u.sup * (dekat.diFront[s.sel(u.x, u.y)] >= 0 ? .3 : 1); u.letih = Math.max(0, Math.min(1, v)); }
+    const S = this.S, s = this.s; this.keluarkan(); if (this.X.surut) for (const k in this.X.surut) if (this.X.surut[k] < s.hari) delete this.X.surut[k];
+    this.satuanDi.clear(); for (const u of s.U) this.satuanDi.add(s.sel(u.x, u.y)); this.gelap = !!this.A.malam && waktu(s.tanggal) === 'malam';
+    if (this.A.malam && !this.gelap && s.pemain === this.bertahan && !this.X.sudah.includes('siang') && s.U.some(u => u.op && u.nat === s.pemain && u.tempur > .2)) { this.X.sudah.push('siang'); this.warta('Menyerang siang hari mahal: meriam dan pesawat lawan melihat kita. Malam lebih aman'); }
+    if (!S.letihNaik) return; const dekat = s.M;
+    for (const u of s.U) { const l = u.letih ?? 0, v = u.tempur > .06 ? l + dt * S.letihNaik * Math.min(1, u.tempur * 1.5) * (u.op ? 1.25 : 1) + (u.op && u.nat === this.bertahan ? dt * S.letihSerang : 0) : l - dt * S.letihTurun * u.sup * (dekat.diFront[s.sel(u.x, u.y)] >= 0 ? .3 : 1); u.letih = Math.max(0, Math.min(1, v)); }
   }
   /** pekerjaan harian; true berarti pertempuran sudah berakhir */
   harian() { this.cuaca(); this.susunUmum(); this.jadwal(); this.nilaiGaris(false); }
@@ -218,6 +239,7 @@ export class Laga {
       const id = `p${i}`; if (X.sudah.includes(id) || this.hari(q.tgl) > s.hari) continue; X.sudah.push(id); if (this.hari(q.tgl) < 0) continue; const nat = idN(q.pihak); if (nat < 1 || q.npc && s.N[nat].pemain) continue; const awal = q.satuan.split('|'), uu = s.U.filter(u => u.nat === nat && awal.some(a => u.nama.startsWith(a))), k = this.tempat(q.lewat, nat); if (!k) continue; this.titikNama.set(k.n, k);
       for (const u of uu) this.tarik(u, k.n); if (uu.length && q.teks) this.warta(q.teks, k.x, k.y);
     }
+    for (const [i, q] of (this.A.warta ?? []).entries()) { const id = `w${i}`; if (X.sudah.includes(id) || this.hari(q.tgl) > s.hari) continue; X.sudah.push(id); if (this.hari(q.tgl) >= 0) this.warta(q.teks, q.di?.[0], q.di?.[1]); }
   }
   /** bagian garis bernama yang di tangan lawan pihak bertahan */
   porsiLepas(i: number) { const s = this.s, c = this.selGaris[i]; let n = 0; for (const j of c) if (s.musuh(this.bertahan, s.M.milik[j])) n++; return c.length ? n / c.length : 0; }
@@ -255,6 +277,9 @@ export class Laga {
     const st = R.sektor.map((q, i) => { const z = X.sektor[i] ??= { op: 0, nanti: 0, capai: 0, mundur: 0 }, L = panjang(q.poros), d = this.capaian(q.poros, id), o = z.op ? s.O.find(k => k.id === z.op) : undefined; return { q, z, L, d, o }; });
     for (const k of st) {
       const { z, o, d } = k; if (z.op && !o) { z.op = 0; z.nanti = s.hari + T0.jeda * s.R.r(.8, 1.2) * (1 - kj * Math.max(-1, Math.min(1, ((z.org ?? .7) - .7) / .2))); z.capai = Math.max(z.capai, d); }
+      if (o && this.gelap && R.malam && s.hari - o.lahir > .5 && s.O.some(q => q.nat === this.bertahan && q.jenis === 'serang' && q.unit.length > 1 && q.unit.filter(i => { const u = s.uMap.get(i)!; return u.tempur > .15 && Math.hypot(u.x - o.ux, u.y - o.uy) < 95; }).length > 1)) { // dipukul di malam hari: langkahnya dihentikan dan disusun ulang siang nanti
+        s.batalkan(o.id); z.op = 0; z.capai = Math.max(z.capai, d); z.nanti = s.hari + R.malam / (1 + .35 * z.mundur++); continue;
+      }
       if (o) { const uu = o.unit.map(i => s.uMap.get(i)!).filter(Boolean), org = uu.reduce((a, u) => a + u.org, 0) / Math.max(1, uu.length); z.org = org; if (org < .34 || s.hari - o.lahir > 14) { s.batalkan(o.id); z.op = 0; z.nanti = s.hari + T0.jeda * 1.5; continue; } jalan++; this.dukung(id, o); }
       else if (d < z.capai - 18) { z.capai = d; z.nanti = Math.max(z.nanti, s.hari) + T0.jeda * (R.pukul ?? .7) / (1 + .25 * z.mundur++); } // direbut kembali: rencananya disusun ulang
     }
@@ -288,7 +313,7 @@ export class Laga {
   /** serangan balik pendek ke satuan lawan yang baru maju dan belum pulih */
   private balas(id: number, punya: Korps[]) {
     const s = this.s; for (const v of s.U.filter(q => s.musuh(id, q.nat) && q.org < .6 && !q.jalur).sort((a, b) => a.org - b.org).slice(0, 4)) {
-      const uu = punya.filter(u => !u.op && u.org > .7 && Math.hypot(u.x - v.x, u.y - v.y) < 190).sort((a, b) => Math.hypot(a.x - v.x, a.y - v.y) - Math.hypot(b.x - v.x, b.y - v.y)).slice(0, 4); if (uu.length < 2) continue; const lawan = this.dekat(id, v.x, v.y, 110); if (uu.reduce((a, u) => a + s.daya(u), 0) < lawan * 1.3) continue;
+      const uu = punya.filter(u => !u.op && u.org > .7 && Math.hypot(u.x - v.x, u.y - v.y) < 190).sort((a, b) => Math.hypot(a.x - v.x, a.y - v.y) - Math.hypot(b.x - v.x, b.y - v.y)).slice(0, 4); if (uu.length < 2) continue; const lawan = this.dekat(id, v.x, v.y, 110); if (uu.reduce((a, u) => a + s.daya(u), 0) < lawan * (this.A.malam && !this.gelap ? 1.9 : 1.3)) continue;
       const a = uu[0], o = s.serang(id, [[a.x, a.y], [(a.x + v.x) / 2, (a.y + v.y) / 2], [v.x, v.y]], uu.map(u => u.id)); if (o) { this.X.tahan.balik = s.hari; this.tembak(id, v.x, v.y); return; }
     }
   }

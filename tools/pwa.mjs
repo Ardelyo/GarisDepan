@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 export const TAK_DISIMPAN = ['sw.js', 'galat.html'];
 /** Tanpa berkas ini satu peta tidak bisa dibuka, jadi build yang kehilangan salah satunya tidak boleh dirilis. */
 const PETA = ['dunia.json', 'sel.dat', 'relief.webp', 'pantai.webp', 'jalur.webp', 'lahan.webp'];
-export const WAJIB = ['index.html', ...PETA.map((f) => `peta/${f}`), ...PETA.map((f) => `peta/asia/${f}`)];
+export const WAJIB = ['index.html', ...PETA.map((f) => `peta/${f}`), ...PETA.map((f) => `peta/asia/${f}`), ...PETA.map((f) => `peta/surabaya/${f}`)];
 const hash = (d) => createHash('sha256').update(d).digest('hex').slice(0, 32);
 
 export function daftarBerkas(dist) {

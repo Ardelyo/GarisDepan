@@ -1,5 +1,6 @@
 /** Identitas negara dan aturan tiap teater (peta). Indeks negara mengikuti daftar negara di peta/<teater>/dunia.json. */
 import { TEATER_ASIA } from './teater-asia';
+import { TEATER_SURABAYA } from './teater-surabaya';
 import type { AturanLaga } from './laga';
 import type { Skala } from './skala';
 export type Bentuk = 'belah' | 'bulat' | 'kotak';
@@ -64,6 +65,7 @@ export interface Skenario {
   /** susunan awal menurut kota; negara tanpa daftar ini disebar di perbatasannya menurut `pasukan` */ letak?: Record<string, Letak[]>;
   /** ibu kota pada tanggal mulai bila bukan yang tertulis di NegaraMeta */ ibu?: Record<string, string>;
   /** nomor lapisan pemilik awal (oNNNN dan iNNNN) bila bukan menurut tahunnya, untuk dua skenario di tahun yang sama */ batas?: number;
+  /** latar sebelum perang dimulai, dan catatan sejarah di layar akhir beserta sumbernya; tiap butir satu paragraf */ catatan?: { latar: string[]; penutup: string[]; sumber: string };
   /** syarat menang menurut negara pemain; tanpa ini berlaku aturan umum (kekuatan besar lawan tumbang) */ menang?: Record<string, Menang>;
 }
 /** Korps yang mulai di satu tempat. Beberapa ejaan kota boleh ditulis dengan garis tegak: 'Hsuchow|Xuzhou'. */
@@ -194,6 +196,7 @@ export const ASIA_AKTIF: boolean = true;
 export function daftarkanTeater(t: Teater) { if (TEATER[t.id]) return; TEATER[t.id] = t; SKENARIO.push(...t.skenario); }
 export const cariSkenario = (id: string) => SKENARIO.find(k => k.id === id);
 if (ASIA_AKTIF) daftarkanTeater(TEATER_ASIA);
+daftarkanTeater(TEATER_SURABAYA);
 /** Cara lain: nyalakan teater Asia hanya bila berkas petanya benar-benar ada. Panggil sekali sebelum menu dibuka. */
 export async function cariTeaterAsia(base: string): Promise<boolean> {
   if (TEATER.asia) return true;

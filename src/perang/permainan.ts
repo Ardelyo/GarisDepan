@@ -268,7 +268,7 @@ export class Permainan {
     const lama = this.simpanLama, dulu = this.simpanDulu, jalan = () => this.mulaiPerang(), sebut = (f: Berkas, t: string) => { const kt = el('small', '', `${namaPemain(f)}, ${tanggalPanjang(new Date(f.tanggal))}\n${t}`); kt.style.whiteSpace = 'pre-line'; return kt; };
     const isi = [el('span', '', `Pimpin ${M.nama}`), ikon('panah')]; const mulai = lama ? tombolYakin('utama', isi, () => [el('span', '', 'Ya, mulai'), dulu ? sebut(dulu, 'akan dihapus') : sebut(lama, 'tetap ada di menu')], jalan) : tombol('utama', isi, jalan);
     const rekor = M.kode === 'PL' || T.id !== 'eropa' ? this.rekor(M.kode) : 0;
-    const bawah = el('div', 'pilih-bawah lembar', [j, el('div', 'pilih-nama', [this.pionCanvas(n, 'arm', 62), el('div', '', [el('h2', '', M.nama), el('p', '', kisah(k.id, M.kode) ?? (s.laga ? k.sub : M.ibu ? `Ibu kota ${M.ibu}. Negara kecil: cari sekutu atau celah.` : 'Negara kecil: cari sekutu atau celah.')), tuju && el('p', 'tujuan', `Tujuan: ${tuju}`), rekor > 0 && el('p', 'rekor', `Rekormu ${rekor} hari.`)])]), im, tk, mulai]);
+    const bawah = el('div', 'pilih-bawah lembar', [j, el('div', 'pilih-nama', [this.pionCanvas(n, 'arm', 62), el('div', '', [el('h2', '', M.nama), el('p', '', kisah(k.id, M.kode) ?? (s.laga ? k.sub : M.ibu ? `Ibu kota ${M.ibu}. Negara kecil: cari sekutu atau celah.` : 'Negara kecil: cari sekutu atau celah.')), tuju && el('p', 'tujuan', `Tujuan: ${tuju}`), rekor > 0 && el('p', 'rekor', `Rekormu ${rekor} hari.`)])]), k.catatan && this.catatan('Sebelum 10 November', k.catatan.latar), im, tk, mulai]);
     const w = el('div', 'pilih', [atas, bawah]); this.ui.append(w); (j.querySelector('[aria-pressed=true]') as HTMLElement | null)?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
   /** rekor hari bertahan; tiap teater punya catatannya sendiri karena kode negaranya bisa sama */
@@ -592,11 +592,13 @@ export class Permainan {
     const w = el('div', 'akhir', [el('div', 'akhir-isi', [el('div', 'akhir-kepala', [el('h2', '', menang ? 'Perang usai' : `${M.nama} menyerah`), !menang && el('div', 'bertahan', [el('b', '', ribu(hari)), el('span', '', 'hari bertahan')]), el('p', '', kisah)]),
       el('div', 'lembar', [uk, el('div', 'aksi', [menang && tombol('', 'Teruskan bermain', () => { w.remove(); this.perisai(); s.teruskan(); this.mode = 'main'; this.setJeda(false); void this.simpanKini(); }), tombol('isi', 'Ke menu', () => this.keMenu())])])])]); this.akar.append(w); void aman.then(ok => { if (!ok) w.querySelector('.lembar')!.prepend(el('p', 'galat-simpan', `${this.tutur} Perang ini belum tersimpan.`)); }); this.audio.sting(menang ? 'capture' : 'curtain');
   }
+  /** tulisan sejarah yang dibuka bila diminta */
+  private catatan(judul: string, isi: string[], sumber = '') { const d = el('details', 'catatan', [el('summary', '', judul), ...isi.map(t => el('p', '', t)), sumber && el('p', 'sumber', `Sumber: ${sumber}`)]); return d; }
   /** Akhir pertempuran kota: garis demi garis terhadap sejarah, dan berapa yang selamat keluar. Tidak ada yang menyerah. */
   private layarLaga(s: Sim) {
     const M = NEGARA[s.pemain], h = s.laga!.X.hasil ?? s.laga!.hitungHasil(), I = isiHasil(h, M.nama), dulu = this.rekor(M.kode); this.tutupKartu(); this.perisai(); void hapusSimpanan(); if (I.hari > dulu) simp.set(this.kunciRekor(M.kode), String(I.hari)); this.mode = 'akhir'; this.petunjuk(''); this.audio.setIntensity(0); this.audio.tidur();
     const gr = el('div', 'ukur garis-kota'), uk = el('div', 'ukur'); for (const [a, b, c] of I.garis) gr.append(el('span', '', a), el('span', '', c), el('span', '', b)); uk.style.marginTop = '14px'; for (const [a, b] of I.angka) uk.append(el('span', '', a), el('span'), el('span', '', b));
-    const w = el('div', 'akhir kota', [el('div', 'akhir-isi', [el('div', 'akhir-kepala', [el('h2', '', I.judul), el('div', 'bertahan', [el('b', '', ribu(I.hari)), el('span', '', 'hari bertahan')]), el('p', '', I.kisah)]), el('div', 'lembar', [gr, uk, el('div', 'aksi', [tombol('isi', 'Ke menu', () => this.keMenu())])])])]); this.akar.append(w); this.audio.sting('curtain');
+    const w = el('div', 'akhir kota', [el('div', 'akhir-isi', [el('div', 'akhir-kepala', [el('h2', '', I.judul), el('div', 'bertahan', [el('b', '', ribu(I.hari)), el('span', '', 'hari bertahan')]), el('p', '', I.kisah)]), el('div', 'lembar', [gr, uk, s.sk.catatan && this.catatan('Catatan sejarah', s.sk.catatan.penutup, s.sk.catatan.sumber), el('div', 'aksi', [tombol('isi', 'Ke menu', () => this.keMenu())])])])]); this.akar.append(w); this.audio.sting('curtain');
   }
 }
 export type { Kejadian };

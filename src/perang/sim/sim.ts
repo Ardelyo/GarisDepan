@@ -348,10 +348,10 @@ export class Sim {
         for (const u of e) {
           const R = JANGKAU[u.tipe] * jk, dx = cx - u.x, dy = cy - u.y, q = (dx * dx + dy * dy) / (R * R); if (q >= 1) continue;
           let w = (1 - q) * (1 - q); const p = this.pw.get(u.id) ?? this.daya(u);
-          if (this.kawan(d, u.nat)) { w *= u.keadaan === 'mundur' || u.sadar?.niat === 'istirahat' ? .25 : 1 + .4 * u.parit + (Z ? Z.lindung(u) : 0); pd += p * w; nd++; nk = Math.min(nk, dx * dx + dy * dy); bat.push({ u, w, a: false }); }
+          if (this.kawan(d, u.nat)) { w *= u.keadaan === 'mundur' || u.sadar?.niat === 'istirahat' ? .25 : 1 + .4 * u.parit + (Z ? Z.lindung(u) : 0); pd += p * w; nd++; nk = Math.min(nk, (dx * dx + dy * dy) / (12 + 28 * u.org) ** 2); bat.push({ u, w, a: false }); }
           else if (this.musuh(d, u.nat)) {
             if (u.keadaan === 'mundur') continue; let f = u.nat === this.pemain ? .2 : .3;
-            if (u.op) { const r = Math.sqrt(q) * R + 1e-3; const c = (dx * u.hx + dy * u.hy) / r; f = u.keadaan === 'serang' ? (c > 0 ? .4 + 1.75 * c * c : .2) : .22; }
+            if (u.op) { const r = Math.sqrt(q) * R + 1e-3; const c = (dx * u.hx + dy * u.hy) / r; f = u.keadaan === 'serang' ? (c > 0 ? .4 + 1.75 * c * c : .2) : .22; if (Z) f *= Z.kejut(u); }
             else if (u.jaga) f = .12;
             else if (u.sadar) { const n = u.sadar.niat; if (n === 'terobos') { const r = Math.sqrt(q) * R + 1e-3, c = (dx * u.hx + dy * u.hy) / r; f = c > 0 ? .4 + 1.5 * c * c : .15; } else if (n === 'kejar') f = .55; else if (n === 'istirahat' || n === 'lolos') f = .06; }
             if (tekan && !u.op && u.sadar?.niat !== 'terobos') f *= tekan[u.nat * 64 + d]; f *= u.org < .3 ? .4 : 1; w *= f; const z = C && u.tipe === 'arm' ? p * w * C.tank(i) : Z && u.tipe === 'arm' ? p * w * Z.dayaTank(i) : p * w; if (u.op) vo += z; pa[u.nat] += z; vmax += LAJU_MAJU[u.tipe] * z; vw += z; bat.push({ u, w, a: true });
@@ -364,8 +364,9 @@ export class Sim {
         if (sapu[i] && !nd) { const a = this.musuhTetangga(i, d); if (a) { M.laju[i] = 48 * D.riak[i]; M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
         else if (!nd && M.d8.some(q => sapu[i + q] && this.musuh(d, M.milik[i + q]))) { M.laju[i] = 0; continue; }
       }
-      if (this.kosong[i] || (sup0 === 0 && (!nd || Z && nk > 1600))) { const a = this.musuhTetangga(i, d); if (a && this.supDi(a, i) > 0) { M.laju[i] = (nd && !Z ? 10 : 24) * D.riak[i] * (C ? C.laju(i) : Z ? Z.S.tutup : 1); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
-      if (Z && !nd) { const v = Z.patroli(i, d), a = v && this.musuhTetangga(i, d); if (a) { M.laju[i] = v * D.riak[i]; M.penyerang[i] = a; M.kontak[i] *= .7; continue; } } // tidak ada yang menjaga: patroli lawan masuk
+      if (this.kosong[i] || (sup0 === 0 && (!nd || Z && nk > 1))) { const a = this.musuhTetangga(i, d); if (a && this.supDi(a, i) > 0) { M.laju[i] = (nd && !Z ? 10 : 24) * D.riak[i] * (C ? C.laju(i) : Z ? Z.S.tutup : 1); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
+      if (Z && nk > 1) { const v = Z.surut(i), a = v && this.musuhTetangga(i, d); if (a) { M.laju[i] = v * D.riak[i] * Z.leher(i, d, false); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
+      if (Z && !nd) { const v = Z.patroli(i, d), a = v && this.musuhTetangga(i, d); if (a) { M.laju[i] = v * D.riak[i] * Z.leher(i, d, false); M.penyerang[i] = a; M.kontak[i] *= .7; continue; } } // tidak ada yang menjaga: patroli lawan masuk
       let a = 0, at = 0, am = 0; for (let n = 1; n < NEGARA.length; n++) if (pa[n]) { at += pa[n]; if (pa[n] > am) { am = pa[n]; a = n; } }
       let udA = 1, udD = 1; for (const s of this.serbuUdara) if ((s.x - cx) ** 2 + (s.y - cy) ** 2 < s.r * s.r) { if (this.kawan(s.nat, d)) udD *= 1.25; else udD *= s.tekan ?? .55; if (a && this.kawan(s.nat, a)) udA *= 1.12; }
       const milisi = (A?.milisi ? MILISI * (A.milisi[NEGARA[d].kode] ?? 1) : MILISI) * (M.inti[i] === d ? 1 : .55) * (.35 + .65 * Math.min(1, sup0 * 1.6)) * (nd ? 1 : .8) * (Z ? Z.milisi(d) : 1);
@@ -374,7 +375,7 @@ export class Sim {
       if (at > 0 && a) {
         // baling-baling: lawan yang hampir kosong diterobos, lawan setara nyaris diam
         const gg = Z ? Z.deras(r, vo > vw * .5) : r <= 1 ? 0 : Math.min(1, Math.pow((r - 1) / 2.1, .8));
-        M.laju[i] = gg * (vmax / vw) * D.laju[i] * D.riak[i] * (C ? C.laju(i) : Z ? Z.laju(i, a) : cuaca) * (.4 + .6 * this.supDi(a, i)) * 1.5; M.penyerang[i] = a;
+        M.laju[i] = gg * (vmax / vw) * D.laju[i] * D.riak[i] * (C ? C.laju(i) : Z ? Z.laju(i, a) : cuaca) * (.4 + .6 * this.supDi(a, i)) * 1.5; M.penyerang[i] = a; if (Z && M.laju[i]) M.laju[i] *= Z.leher(i, d, nk <= 1);
       } else M.laju[i] = 0;
       // korban: hukum kuadrat, tiap pihak rugi sebanding kekuatan lawan setempat
       let sentuh = 0;
@@ -392,7 +393,7 @@ export class Sim {
       const e = ac.get(u.id); this.pw.set(u.id, this.daya(u));
       if (!e || !e[1]) { u.tempur *= .8; continue; }
       const kena = Math.min(3, e[0] / e[1]), seru = e[2] / e[1], ofs = u.keadaan === 'serang' ? .8 : .95; u.tempur += (seru - u.tempur) * .35;
-      const f = kena * (.25 + .75 * seru) * dt * ofs * terlindung(u); const hl = Math.min(u.men * .3, u.men0 * .0062 * f * kr);
+      const f = kena * (.25 + .75 * seru) * dt * ofs * terlindung(u) * (this.laga ? this.laga.terbuka(u) : 1); const hl = Math.min(u.men * .3, u.men0 * .0062 * f * kr);
       u.men -= hl; u.gugur += hl; this.N[u.nat].gugur += hl; u.tank = Math.max(0, u.tank - u.tank0 * .011 * f); u.art = Math.max(0, u.art - u.art0 * .005 * f);
       u.org = Math.max(0, u.org - .125 * f * (u.sup < .3 ? 1.9 : 1) * ks); u.xp = Math.min(1, u.xp + .0035 * f); u.luka += f;
     }
