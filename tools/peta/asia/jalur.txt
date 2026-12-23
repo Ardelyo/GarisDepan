@@ -1,0 +1,337 @@
+# Rel dan jalan masa itu. Baris: jenis|nama|tahun buka|catatan|kota; kota; Tempat@bujur,lintang; ...
+# jenis: rel, jalan, karavan (jalan tanah/unta, tipis), sungai (sungai yang tidak ada di Natural Earth; angka lebar di kolom tahun)
+# Tahun buka 0 = sudah ada sebelum Juli 1937; boleh tahun-bulan (1937-09). Rel India dan Jepang diambil dari Natural Earth, bukan dari sini.
+# ================================================================ REL TIONGKOK
+rel|Peiping-Hankow|0||Peiping; Paoting; Shihkiachwang; Hantan; Anyang; Sinsiang; Chengchow; Hsuchang; Loho; Sinyang; Hankow
+rel|Kanton-Hankow|0|selesai 1936|Hankow; Hsienning; Yochow; Changsha; Chuchow; Hengyang; Chenhsien; Shiuchow; Kanton
+rel|Tientsin-Pukow|0||Tientsin; Tsangchow; Tehchow; Tsinan; Yenchow; Hsuchow; Pengpu; Nanking
+rel|Tsaochwang-Taierhchwang|0||Yenchow; Zaozhuang@117.55,34.86; Taierhchwang; Yunhe@117.95,34.38
+rel|Lunghai|0||Lienyunkang; Yunhe@117.95,34.38; Hsuchow; Shangkiu; Lanfeng; Kaifeng; Chengchow; Loyang; Lingpao; Tungkwan; Sian; Paoki
+rel|Peiping-Mukden|0||Peiping; Tientsin; Tangku; Tangshan; Shanhaikwan; Chinchow; Mukden
+rel|Peiping-Suiyuan|0||Peiping; Nankou; Kalgan; Tatung; Jining@113.10,41.03; Kweisui; Paotow
+rel|Chengtai|0|sepur 1000 mm|Shihkiachwang; Yangquan@113.57,37.86; Taiyuan
+rel|Tungpu utara|0|sepur 1000 mm|Tatung; Shuoxian@112.43,39.32; Yuanping@112.70,38.72; Taiyuan
+rel|Tungpu selatan|0|sepur 1000 mm|Taiyuan; Jiexiu@111.91,37.03; Linfen; Yuncheng; Puchow@110.32,34.85
+rel|Kiaotsi|0||Tsingtao; Weihsien; Tsinan
+rel|Nanking-Shanghai|0||Nanking; Chinkiang; Wusih; Soochow; Shanghai; Woosung
+rel|Shanghai-Hangchow-Ningpo|0||Shanghai; Kashing; Hangchow; Shaohsing; Ningpo
+rel|Soochow-Kashing|0|1936|Soochow; Kashing
+rel|Chekiang-Kiangsi|0|sampai Nanchang Januari 1936|Hangchow; Kinhwa; Chuhsien; Shangjao; Yingtan@117.03,28.24; Nanchang
+rel|Nanchang-Pingsiang|1937-09|tersambung September 1937|Nanchang; Zhangshu@115.55,28.06; Pingsiang; Chuchow
+rel|Kiukiang-Nanchang|0||Kiukiang; Tehan; Nanchang
+rel|Huainan|0|1936|Tianjiaan@117.01,32.63; Hofei; Yuxikou@118.30,31.43
+rel|Nanking-Wuhu|0||Nanking; Wuhu; Suancheng@118.75,30.95
+rel|Kanton-Kowloon|0||Kanton; Shilong@113.87,23.11; Hong Kong
+rel|Kanton-Samshui|0||Kanton; Samshui@112.89,23.16
+rel|Swatow-Chaochow|0|dibongkar 1939|Swatow; Chaochow@116.63,23.67
+rel|Yunnan-Indocina|0|sepur 1000 mm, 1910; diputus di perbatasan 1940|Kunming; Yiliang@103.15,24.92; Kaiyuan@103.26,23.71; Hekou@103.95,22.52
+rel|Kopihshih-Mengtsz|0|sepur 600 mm|Kaiyuan@103.26,23.71; Mengtsz; Gejiu@103.16,23.36
+rel|Hunan-Kwangsi|1938|Hengyang-Kweilin 1938, Liuchow 1939|Hengyang; Kweilin; Liuchow; Laibin@109.23,23.74
+rel|Kweichow-Kwangsi|1941|sampai Kinchengkiang Februari 1941|Liuchow; Yishan@108.65,24.49; Jinchengjiang@108.05,24.70
+rel|Tehchow-Shihkiachwang|1941|buatan Jepang|Tehchow; Shihkiachwang
+rel|Sinsiang-Kaifeng|1939|buatan Jepang, memintas celah Chengchow|Sinsiang; Kaifeng
+rel|Peiping-Chengteh|1938|buatan Jepang|Peiping; Gubeikou@117.16,40.69; Chengteh
+rel|Hainan barat|1941|buatan Jepang, bijih besi|Yulin (Hainan); Basuo@108.63,19.10; Shilu@109.05,19.25
+rel|Tayeh|0|bijih besi|Shihhuiyao@115.08,30.21; Tieshan@114.90,30.21
+# ================================================================ REL MANCHURIA
+rel|Mantetsu|0||Dairen; Yingkow; Liaoyang; Mukden; Ssupingkai; Hsinking; Harbin
+rel|Cabang Port Arthur|0||Dairen; Port Arthur
+rel|Timur Tiongkok barat|0||Harbin; Angangxi@123.80,47.15; Zhalantun@122.74,48.01; Hailar; Manchouli
+rel|Timur Tiongkok timur|0||Harbin; Hengdaohezi@129.05,44.80; Mutankiang; Suifenho
+rel|Mukden-Antung|0||Mukden; Benxi@123.77,41.30; Antung
+rel|Mukden-Kirin|0||Mukden; Fushun; Meihekou@125.70,42.53; Kirin
+rel|Hsinking-Tumen-Rashin|0||Hsinking; Kirin; Dunhua@128.23,43.37; Yenki; Tumen@129.84,42.97; Rashin
+rel|Tumen-Kiamusze|0|1937|Tumen@129.84,42.97; Mutankiang; Linkou@130.27,45.28; Kiamusze
+rel|Linkou-Hutou|0||Linkou@130.27,45.28; Jixi@130.97,45.30; Mishan@131.87,45.53; Hutou
+rel|Tungning|1939||Tungning; Suiyang@130.89,44.43
+rel|Ssupingkai-Tsitsihar|0||Ssupingkai; Tungliao; Taonan; Angangxi@123.80,47.15; Tsitsihar
+rel|Hsinking-Halunarshan|0||Hsinking; Baicheng@122.84,45.62; Ulanhot@122.07,46.08; Halunarshan
+rel|Harbin-Peian-Heiho|0||Harbin; Suihua@126.98,46.64; Peian; Longzhen@126.70,48.70; Sunwu@127.33,49.42
+rel|Tsitsihar-Peian|0||Tsitsihar; Peian
+rel|Suihua-Kiamusze|1941||Suihua@126.98,46.64; Tieli@128.03,46.98; Kiamusze
+rel|Harbin-Lafa|0||Harbin; Lafa@127.35,43.82
+rel|Chinchow-Chengteh|0||Chinchow; Chaoyang@120.45,41.57; Yebaishou@119.65,41.40; Chengteh
+rel|Yebaishou-Chihfeng|0||Yebaishou@119.65,41.40; Chihfeng
+rel|Tunghwa|1939||Meihekou@125.70,42.53; Tunghwa; Manpo@126.29,41.15
+# ================================================================ REL KOREA, TAIWAN
+rel|Keifu|0||Fusan; Taikyu; Taiden; Keijo
+rel|Keigi|0||Keijo; Kaijo; Heijo; Shingishu; Antung
+rel|Honam|0||Taiden; Iri@126.95,35.95; Koshu; Moppo
+rel|Zenra|0||Iri@126.95,35.95; Reisui
+rel|Keigen|0||Keijo; Tetsugen@127.20,38.25; Genzan
+rel|Kankyo|0||Genzan; Kanko; Joshin; Ranan; Seishin; Kainei@129.75,42.43; Tumen@129.84,42.97
+rel|Yuki-Rashin|0||Rashin; Yuki@130.40,42.33; Tumen@129.84,42.97
+rel|Heigen|1941||Heijo; Genzan
+rel|Chuo|1942||Keijo; Genshu@127.95,37.35; Anto@128.73,36.56; Eisen@128.94,35.97; Fusan
+rel|Manpo|1939||Heijo; Junten@125.93,39.43; Kokai@126.60,40.97; Manpo@126.29,41.15
+rel|Keijo-Jinsen|0||Keijo; Jinsen
+rel|Heijo-Chinnampo|0||Heijo; Chinnampo
+rel|Taiwan barat|0||Kiirun; Taihoku; Shinchiku@120.97,24.80; Taichu; Kagi@120.45,23.48; Tainan; Takao; Heito@120.49,22.67
+rel|Taiwan utara-timur|0||Kiirun; Giran@121.75,24.75; Suo@121.85,24.60
+rel|Taiwan timur|0|sepur 762 mm|Karenko; Taito@121.15,22.76
+# ================================================================ REL SOVIET DAN MONGOLIA
+rel|Trans-Siberia Timur Jauh|0||Archara@130.09,49.42; Birobidzhan; Khabarovsk; Iman; Spassk; Voroshilov; Vladivostok
+rel|Voroshilov-Suifenho|0||Voroshilov; Suifenho
+rel|Nakhodka|0||Uglovaya@132.10,43.33; Nakhodka
+rel|Khasan|1941||Baranovsky@131.95,43.62; Khasan
+rel|Borzya-Manchouli|0||Olovyannaya@115.56,50.95; Borzya; Manchouli
+rel|Borzya-Bain Tumen|1939|untuk Khalkhin Gol|Borzya; Ereentsav@115.73,49.88; Bain Tumen
+rel|Turksib|0|1930|Semipalatinsk; Zhangiztobe@81.17,49.20; Ayaguz; Aktogay@79.66,46.95; Ushtobe@77.98,45.25; Alma-Ata; Chu@73.76,43.60; Lugovaya@72.77,42.95; Dzhambul@71.38,42.90; Arys@68.80,42.43; Tashkent
+rel|Lugovaya-Frunze|0||Lugovaya@72.77,42.95; Frunze
+rel|Tashkent-Ferghana|0||Tashkent; Khojent@69.62,40.28; Kokand@70.94,40.53; Andizhan@72.34,40.78; Osh
+rel|Karafuto timur|0||Otomari; Toyohara; Odomari-Shikuka@143.10,49.22
+rel|Karafuto barat|0||Honto@141.85,46.68; Maoka; Kushunnai@142.00,48.00
+rel|Karafuto lintang|0|1928|Toyohara; Maoka
+# ================================================================ REL ASIA TENGGARA
+rel|Jawa utara|0|1067 mm|Merak; Serang; Rangkasbitung; Batavia; Karawang; Cikampek; Cirebon; Tegal; Pekalongan; Semarang
+rel|Jawa Priangan|0|1067 mm|Batavia; Buitenzorg; Sukabumi; Cianjur; Bandung
+rel|Jawa Cikampek-Bandung|0|1067 mm|Cikampek; Purwakarta; Bandung
+rel|Jawa selatan|0|1067 mm|Bandung; Tasikmalaya; Banjar; Kroya; Kebumen; Purworejo; Yogyakarta; Klaten; Surakarta; Ngawi; Madiun; Kertosono; Mojokerto; Surabaya
+rel|Jawa Cirebon-Cilacap|0|1067 mm|Cirebon; Purwokerto; Kroya; Cilacap
+rel|Jawa Semarang-Yogyakarta|0|sebagian bergigi|Semarang; Ambarawa; Magelang; Yogyakarta
+rel|Jawa Semarang-Surakarta|0|NIS 1435 mm|Semarang; Gundih@110.90,-7.21; Surakarta
+rel|Jawa Semarang-Surabaya|0|1067 mm|Semarang; Gambringan@111.10,-7.13; Cepu; Bojonegoro; Lamongan; Surabaya
+rel|Jawa trem Rembang|0|SJS, trem uap|Semarang; Kudus; Pati; Rembang; Blora; Cepu
+rel|Jawa Kediri-Malang|0|1067 mm|Kertosono; Kediri; Tulungagung; Blitar; Malang; Bangil; Surabaya
+rel|Jawa timur|0|1067 mm|Bangil; Pasuruan; Probolinggo; Lumajang; Jember; Banyuwangi
+rel|Jawa Jember-Panarukan|0|1067 mm|Jember; Bondowoso; Panarukan
+rel|Madura|0|trem uap|Bangkalan@112.73,-7.04; Sampang@113.25,-7.19; Pamekasan; Sumenep
+rel|Jawa Garut|0||Garut; Tasikmalaya
+rel|Aceh|0|trem 750 mm|Kutaraja; Sigli; Bireuen@96.70,5.20; Lhokseumawe; Langsa; Pangkalan Brandan
+rel|Deli|0|DSM 1067 mm|Pangkalan Brandan; Binjai@98.49,3.60; Medan; Tebing Tinggi; Kisaran@99.62,2.98; Rantauprapat
+rel|Deli Belawan|0|DSM|Medan; Belawan
+rel|Deli Siantar|0|DSM|Tebing Tinggi; Pematangsiantar
+rel|Deli Tanjungbalai|0|DSM|Kisaran@99.62,2.98; Tanjungbalai
+rel|Sumatra Barat|0|sebagian bergigi, batu bara Ombilin|Padang; Padang Panjang; Solok@100.65,-0.80; Sawahlunto
+rel|Sumatra Barat Payakumbuh|0|bergigi|Padang Panjang; Fort de Kock; Payakumbuh
+rel|Sumatra Selatan|0|ZSS 1067 mm|Oosthaven; Tanjungkarang; Kotabumi; Martapura (Sumatra); Baturaja; Prabumulih; Palembang
+rel|Sumatra Selatan Lubuklinggau|0|ZSS|Prabumulih; Lahat; Lubuklinggau
+rel|Borneo Utara|0||Jesselton; Beaufort@115.75,5.35; Tenom@115.94,5.13
+rel|Malaya barat|0|FMSR 1000 mm|Singapura; Johor Bahru; Kluang; Gemas; Seremban; Kuala Lumpur; Slim River; Kampar; Ipoh; Taiping; Prai@100.42,5.38; Sungai Petani; Gurun; Alor Setar; Jitra; Padang Besar@100.32,6.66; Hat Yai
+rel|Malaya timur|0|selesai 1931|Gemas; Mentakab@102.35,3.48; Kuala Lipis; Gua Musang@101.97,4.88; Kuala Krai; Kota Bharu; Sungai Golok@101.97,6.03; Yala@101.28,6.54; Hat Yai
+rel|Malaya Port Swettenham|0||Kuala Lumpur; Port Swettenham
+rel|Siam selatan|0|1000 mm|Bangkok; Ratchaburi@99.82,13.54; Phetchaburi; Prachuap Khiri Khan; Chumphon; Ban Don; Thung Song; Phatthalung@100.08,7.62; Hat Yai; Singgora
+rel|Siam Nakhon|0||Thung Song; Nakhon Si Thammarat
+rel|Siam Trang|0||Thung Song; Trang
+rel|Siam utara|0|1922|Bangkok; Ayutthaya; Lop Buri; Nakhon Sawan; Phitsanulok; Uttaradit; Lampang; Chiang Mai
+rel|Siam timur laut|0||Ayutthaya; Saraburi@100.91,14.53; Khorat; Surin; Ubon
+rel|Siam Khon Kaen|0|1933|Khorat; Khon Kaen
+rel|Siam Udon|1941||Khon Kaen; Udon Thani
+rel|Siam timur|0|1926|Bangkok; Prachin Buri; Aranyaprathet
+rel|Kamboja|0||Phnom Penh; Pursat; Battambang; Sisophon
+rel|Kamboja Aranyaprathet|1942|sambungan 1941-42|Sisophon; Aranyaprathet
+rel|Transindochinois|0|tersambung 2 Oktober 1936|Hanoi; Nam Dinh; Thanh Hoa; Vinh; Dong Hoi; Dong Ha; Hue; Tourane; Quang Ngai; Qui Nhon; Nha Trang; Phan Rang; Phan Thiet; Saigon
+rel|Hanoi-Haiphong|0||Hanoi; Haiphong
+rel|Hanoi-Yunnan|0||Hanoi; Yen Bai@104.87,21.70; Lao Kay; Hekou@103.95,22.52
+rel|Hanoi-Lang Son|0||Hanoi; Bac Giang@106.20,21.27; Lang Son
+rel|Saigon-My Tho|0||Saigon; My Tho
+rel|Saigon-Loc Ninh|0||Saigon; Loc Ninh@106.59,11.84
+rel|Da Lat|0|bergigi|Phan Rang; Da Lat
+rel|Burma utama|0|1000 mm|Rangoon; Pegu; Toungoo; Pyinmana; Thazi; Mandalay
+rel|Burma Lashio|0|viaduk Gokteik|Mandalay; Maymyo; Hsipaw; Lashio
+rel|Burma Myitkyina|0||Mandalay; Shwebo; Naba@96.19,24.25; Mogaung; Myitkyina
+rel|Burma Monywa|0||Mandalay; Monywa; Ye-u@95.43,22.77
+rel|Burma Myingyan|0||Thazi; Meiktila; Myingyan@95.39,21.46
+rel|Burma Prome|0||Rangoon; Letpadan@95.75,17.79; Prome
+rel|Burma Martaban|0|Moulmein dengan feri|Pegu; Sittang; Bilin; Thaton@97.37,16.92; Martaban@97.61,16.54
+rel|Burma Ye|0||Moulmein; Ye@97.85,15.25
+rel|Burma Shan|0||Thazi; Kalaw@96.56,20.63; Shwenyaung@96.93,20.76
+rel|Burma Bassein|0|Irrawaddy dengan feri|Letpadan@95.75,17.79; Henzada@95.46,17.65; Bassein
+rel|Luzon utara|0|MRR 1067 mm|Manila; San Fernando; Tarlac; Dagupan; San Fernando (La Union)
+rel|Luzon Cabanatuan|0|MRR|Manila; Cabanatuan
+rel|Luzon selatan|0|tersambung penuh 1938|Manila; Lucena; Naga; Legazpi
+rel|Luzon Batangas|0|MRR|Manila; Batangas
+rel|Panay|0||Iloilo; Capiz
+rel|Cebu|0||Cebu; Danao@124.03,10.52
+# ================================================================ JALAN TIONGKOK
+jalan|Jalan Burma|1938|Lashio-Kunming 1.154 km; ditutup Britania Juli-Oktober 1940|Lashio; Wanting; Lungling; Paoshan; Tali; Chuxiong@101.55,25.04; Kunming
+jalan|Yunnan-Kweichow|0||Kunming; Qujing@103.80,25.50; Annan@105.22,25.83; Kweiyang
+jalan|Szechwan-Kweichow|0|1935|Kweiyang; Tsunyi; Chungking
+jalan|Szechwan timur|0||Chungking; Neijiang@105.05,29.58; Chengtu
+jalan|Szechwan-Shensi|0|1936-37|Chengtu; Mianyang@104.74,31.47; Kwangyuan; Hanchung; Paoki; Sian
+jalan|Barat laut|0|jalur pasokan Soviet|Sian; Pingliang; Lanchow; Wuwei; Changyeh; Kiuchuan; Yumen; Ansi@95.80,40.52; Hami; Turfan; Tihwa; Wusu@84.68,44.43; Kuldja; Zharkent
+jalan|Sinkiang selatan|0|jalan tanah|Turfan; Karashahr; Kucha; Aksu; Kashgar
+karavan|Taklamakan selatan|0||Kashgar; Yarkand; Khotan; Keriya@81.67,36.85; Cherchen@85.53,38.14; Charkhlik; Tunhwang
+jalan|Lanchow-Sining|0||Lanchow; Sining
+karavan|Sining-Lhasa|0||Sining; Dulan@98.09,36.30; Yushu; Nagchu; Lhasa
+jalan|Lanchow-Ningsia|0||Lanchow; Zhongning@105.67,37.49; Ningsia; Wuyuan; Paotow
+jalan|Szechwan-Sikang|1940||Chengtu; Yaan@103.00,29.98; Kangting
+karavan|Teh Tibet|0||Kangting; Batang; Chamdo; Lhasa
+karavan|Lhasa-India|0|jalan dagang Chumbi|Lhasa; Gyantse; Yatung@88.92,27.48; Gangtok
+karavan|Lhasa-Shigatse|0||Gyantse; Shigatse
+jalan|Hunan-Kweichow|0||Changsha; Changteh; Chihkiang; Kweiyang
+jalan|Hunan-Hengyang|0||Changsha; Hengyang
+jalan|Shaoyang|0||Hengyang; Shaoyang; Chihkiang
+jalan|Kweichow-Kwangsi|0||Kweiyang; Tuhshan; Hechi@108.06,24.70; Liuchow
+jalan|Kwangsi|0||Kweilin; Liuchow; Kunlunkwan; Nanning; Lungchow; Lang Son
+jalan|Kwangsi-Paise|0||Nanning; Paise; Annan@105.22,25.83
+jalan|Kweilin-Wuchow|0||Kweilin; Wuchow; Kanton
+jalan|Hupeh barat|0||Patung; Enshih; Qianjiang@108.77,29.53; Chungking
+jalan|Honan-Hupeh|0||Loyang; Nanyang; Laohokow; Siangyang; Kingmen@112.20,31.03; Shasi; Ichang
+jalan|Laohokow-Hanchung|0||Laohokow; Yunxian@110.82,32.83; Ankang; Hanchung
+jalan|Honan-Anhwei|0||Hsuchang; Chowkow; Fowyang; Lihuang; Hofei
+jalan|Kiangsi-Kwangtung|0||Nanchang; Kian; Kanhsien; Shiuchow; Kanton
+jalan|Kiangsi timur|0||Nanchang; Shangkao; Changsha
+jalan|Fukien|0||Foochow; Nanping; Chongan@118.03,27.76; Shangjao
+jalan|Fukien selatan|0||Foochow; Quanzhou@118.59,24.91; Amoy; Swatow; Waichow; Kanton
+jalan|Changting|0||Kanhsien; Changting; Zhangzhou@117.65,24.51
+jalan|Chekiang selatan|0||Kinhwa; Lishui; Wenchow
+jalan|Hangchow-Tunki|0||Hangchow; Tunki; Kingtehchen@117.18,29.27; Nanchang
+jalan|Hangchow-Nanking|0||Hangchow; Huchow; Kwangteh; Nanking
+jalan|Shensi utara|0||Sian; Tungchwan@109.08,35.08; Yan'an; Suide; Yulin
+jalan|Shansi selatan|0||Taiyuan; Changchih; Jincheng@112.85,35.50; Loyang
+jalan|Shantung|0||Weihsien; Chefoo; Weihaiwei
+jalan|Shantung selatan|0||Tsinan; Linyi; Hsuchow
+jalan|Kiangsu utara|0||Hsuchow; Hwaiyin; Yencheng; Nantung
+jalan|Kiangsu Grand Canal|0||Hwaiyin; Yangchow
+jalan|Luichow|0||Kanton; Kongmoon; Yangjiang@111.98,21.86; Fort Bayard; Pakhoi; Nanning
+jalan|Hainan|0||Hoihow; Wanning@110.39,18.80; Yulin (Hainan)
+jalan|Peiping-Jehol|0||Peiping; Chengteh; Chihfeng
+# ================================================================ JALAN MONGOLIA, MANCHURIA, SOVIET
+jalan|Kalgan-Urga|0|jalan mobil dan unta|Kalgan; Zhangbei@114.71,41.15; Erenhot@111.97,43.65; Sainshand; Ulan Bator
+jalan|Urga-Kyakhta|0||Ulan Bator; Altan Bulak; Kyakhta
+jalan|Urga-Bain Tumen|0||Ulan Bator; Undurkhan@110.65,47.32; Bain Tumen; Tamsag Bulak; Nomonhan
+karavan|Urga-Kobdo|0||Ulan Bator; Tsetserleg; Uliastai; Kobdo; Ulankom
+karavan|Suiyuan-Hami|0|jalur Hedin|Kweisui; Pailingmiao; Ejina@101.07,41.96; Hami
+jalan|Hailar-Nomonhan|0||Hailar; Nomonhan; Halunarshan
+jalan|Heiho|0||Tsitsihar; Nenjiang@125.22,49.18; Aihun@127.40,49.95
+jalan|Khabarovsk-Vladivostok|0|1935|Khabarovsk; Iman; Spassk; Voroshilov; Vladivostok
+jalan|Frunze-Karakol|0||Alma-Ata; Frunze; Naryn@75.99,41.43; Torugart@75.40,40.55; Kashgar
+jalan|Pamir|0|1934|Osh; Murghab@73.97,38.17; Khorog; Stalinabad
+jalan|Tacheng|0||Ayaguz; Tacheng; Wusu@84.68,44.43
+jalan|Altay|0||Tihwa; Altay
+# ================================================================ JALAN JEPANG, KOREA, TAIWAN
+jalan|Tokaido|0||Tokyo; Yokohama; Shizuoka; Hamamatsu; Nagoya; Kyoto; Osaka
+jalan|Sanyodo|0||Osaka; Himeji; Okayama; Hiroshima; Shimonoseki
+jalan|Oshu Kaido|0||Tokyo; Utsunomiya; Koriyama; Sendai; Morioka; Aomori
+jalan|Kyushu|0||Yawata; Fukuoka; Kumamoto; Kagoshima
+jalan|Hokuriku|0||Kyoto; Fukui; Kanazawa; Toyama; Niigata; Akita; Aomori
+jalan|Hokkaido|0||Hakodate; Sapporo; Asahikawa; Obihiro; Kushiro
+jalan|Korea barat|0||Fusan; Taikyu; Taiden; Keijo; Heijo; Shingishu
+jalan|Taiwan|0||Taihoku; Taichu; Tainan; Takao
+# ================================================================ JALAN HINDIA BELANDA
+jalan|Jalan Raya Pos|0|Anyer-Panarukan 1808-1811, kerja paksa|Anyer@105.92,-6.05; Serang; Batavia; Buitenzorg; Cianjur; Bandung; Sumedang; Cirebon; Tegal; Pekalongan; Semarang; Kudus; Rembang; Tuban; Surabaya; Pasuruan; Probolinggo; Panarukan; Banyuwangi
+jalan|Jawa pedalaman|0||Bandung; Garut; Tasikmalaya; Banjar; Purwokerto; Yogyakarta; Surakarta; Ngawi; Madiun; Kediri; Malang; Lumajang; Jember; Banyuwangi
+jalan|Kalijati-Lembang|0|Ciater, Maret 1942|Eretan Wetan; Subang; Bandung
+jalan|Wonosobo-Magelang|0||Purwokerto; Wonosobo; Magelang; Semarang
+jalan|Madura|0||Bangkalan@112.73,-7.04; Pamekasan; Sumenep
+jalan|Bali|0||Gilimanuk@114.45,-8.17; Singaraja; Denpasar; Gilimanuk@114.45,-8.17
+jalan|Lombok|0||Ampenan; Selong@116.53,-8.65
+jalan|Sumbawa|0||Sumbawa Besar; Bima
+jalan|Flores|0|1925|Reo@120.50,-8.33; Ruteng@120.46,-8.61; Ende; Maumere; Larantuka@122.98,-8.34
+jalan|Timor|0||Kupang; Soe@124.28,-9.86; Atambua; Dili; Baucau
+jalan|Sumatra pantai timur|0||Kutaraja; Sigli; Lhokseumawe; Langsa; Medan; Pematangsiantar; Balige; Sibolga; Padang Sidempuan; Fort de Kock; Sawahlunto; Muara Bungo; Lubuklinggau; Lahat; Baturaja; Kotabumi; Tanjungkarang
+jalan|Sumatra pantai barat|0||Fort de Kock; Padang; Painan@100.57,-1.35; Bengkulu; Lahat
+jalan|Alas|0||Medan; Kabanjahe@98.49,3.10; Kutacane; Blangkejeren@97.34,3.99
+jalan|Gayo|0||Bireuen@96.70,5.20; Takengon
+jalan|Aceh barat|0||Kutaraja; Meulaboh; Tapaktuan@97.18,3.26
+jalan|Riau|0||Payakumbuh; Pekanbaru
+jalan|Rengat|0||Sawahlunto; Rengat
+jalan|Jambi|0||Muara Bungo; Muara Tebo; Jambi; Palembang
+jalan|Palembang|0||Palembang; Prabumulih; Lahat
+jalan|Bangka|0||Muntok; Pangkalpinang
+jalan|Kalimantan Barat|0||Pontianak; Singkawang; Sambas
+jalan|Kapuas|0||Pontianak; Sanggau; Sintang
+jalan|Hulu Sungai|0||Banjarmasin; Kandangan; Tanjung@115.38,-2.17; Tanah Grogot; Balikpapan
+jalan|Sulawesi Selatan|0||Bulukumba@120.19,-5.55; Makassar; Parepare; Palopo; Kolonodale
+jalan|Bone|0||Makassar; Watampone; Parepare
+jalan|Kendari|0||Kendari; Kolaka
+jalan|Poso|0||Kolonodale; Poso; Donggala
+jalan|Minahasa|0||Manado; Langoan; Kotamobagu@124.32,0.73; Gorontalo
+# ================================================================ JALAN MALAYA, SIAM, INDOCINA, BURMA
+jalan|Malaya barat|0|aspal, dipakai pasukan sepeda Jepang|Singgora; Hat Yai; Jitra; Alor Setar; Gurun; Sungai Petani; Taiping; Ipoh; Kampar; Slim River; Kuala Lumpur; Seremban; Gemas; Segamat@102.82,2.51; Kluang; Johor Bahru; Singapura
+jalan|Malaya pesisir|0||Kuala Lumpur; Port Swettenham; Malaka; Muar; Batu Pahat; Johor Bahru
+jalan|Malaya Betong|0|jalan Patani-Kroh|Patani; Betong; Grik@101.13,5.43; Taiping
+jalan|Malaya Kuantan|0||Kuantan; Jerantut@102.36,3.94; Raub; Kuala Lumpur
+jalan|Malaya Mersing|0||Endau; Mersing; Kota Tinggi@103.90,1.73; Johor Bahru
+jalan|Malaya Kelantan|0||Kota Bharu; Kuala Krai
+jalan|Malaya Terengganu|0||Kota Bharu; Kuala Terengganu; Dungun
+jalan|Sarawak|0||Kuching; Serian@110.57,1.17
+jalan|Miri|0||Miri; Seria; Brunei
+jalan|Mae Sot|0|jalan tanah|Rahaeng; Mae Sot; Kawkareik@98.24,16.56; Moulmein
+jalan|Siam utara|0||Lampang; Chiang Rai; Kengtung; Taunggyi; Meiktila
+jalan|Siam timur laut|0||Khorat; Khon Kaen; Udon Thani; Nakhon Phanom
+jalan|Burma Mandalay|0||Rangoon; Pegu; Toungoo; Pyinmana; Meiktila; Mandalay
+jalan|Burma Irrawaddy|0||Rangoon; Prome; Magwe; Yenangyaung; Meiktila
+jalan|Burma Lashio|0||Mandalay; Maymyo; Hsipaw; Lashio
+jalan|Burma Mawchi|0||Toungoo; Loikaw; Taunggyi
+jalan|Burma Tenasserim|0||Pegu; Sittang; Bilin; Thaton@97.37,16.92; Moulmein; Tavoy; Mergui
+jalan|Burma Bhamo|0||Wanting; Bhamo; Myitkyina
+jalan|Burma Kalewa|0|jalan gerobak|Shwebo; Ye-u@95.43,22.77; Kalewa; Tamu
+jalan|Imphal|0||Dimapur; Kohima; Imphal
+jalan|Imphal-Tamu|1942|dibuka mendadak 1942|Imphal; Tamu
+jalan|Arakan|0||Maungdaw@92.37,20.82; Buthidaung
+jalan|RC1|0||Lang Son; Hanoi; Thanh Hoa; Vinh; Dong Hoi; Dong Ha; Hue; Tourane; Qui Nhon; Nha Trang; Phan Thiet; Saigon; Phnom Penh; Battambang; Sisophon
+jalan|RC4|0||Lang Son; Cao Bang
+jalan|RC6|0||Hanoi; Son La@103.92,21.33; Dien Bien Phu
+jalan|RC7|0||Vinh; Xieng Khouang@103.37,19.33; Luang Prabang
+jalan|RC9|0||Dong Ha; Lao Bao@106.59,16.62; Savannakhet
+jalan|RC13|0||Saigon; Loc Ninh@106.59,11.84; Kratie; Stung Treng; Pakse; Savannakhet; Thakhek@104.83,17.41; Vientiane; Luang Prabang
+jalan|RC14|0||Saigon; Ban Me Thuot; Kon Tum; Tourane
+jalan|RC20|0||Saigon; Da Lat; Phan Rang
+jalan|Mekong|0||Saigon; My Tho; Can Tho; Ca Mau
+# ================================================================ JALAN FILIPINA
+jalan|Luzon jalan 3|0||Manila; San Fernando; Tarlac; Dagupan; San Fernando (La Union); Vigan; Laoag@120.59,18.20; Aparri
+jalan|Luzon jalan 5|0||Manila; Cabanatuan; Bayombong@121.15,16.48; Tuguegarao; Aparri
+jalan|Bataan|0||San Fernando; Dinalupihan@120.46,14.88; Balanga; Mariveles@120.49,14.44
+jalan|Baguio|0||Dagupan; Baguio
+jalan|Luzon jalan 1|0||Manila; Lucena; Naga; Legazpi
+jalan|Leyte|0||Tacloban; Ormoc@124.61,11.01
+jalan|Mindanao Sayre|0||Cagayan de Misamis; Malaybalay; Kabacan@124.82,7.11; Davao
+jalan|Mindanao Cotabato|0||Cotabato; Kabacan@124.82,7.11
+jalan|Cebu|0||Cebu; Toledo@123.64,10.38
+# ================================================================ JALAN INDIA, AFGANISTAN
+jalan|Grand Trunk|0||Kalkuta; Asansol; Benares; Allahabad; Kanpur; Agra; Delhi; Ambala; Lahore; Rawalpindi; Peshawar; Jalalabad; Kabul
+jalan|Bombay-Agra|0||Bombay; Indore; Gwalior; Agra
+jalan|Bombay-Madras|0||Bombay; Poona; Bangalore; Madras
+jalan|Pantai timur India|0||Madras; Bezwada; Vizagapatam; Cuttack; Kalkuta
+jalan|India tengah|0||Benares; Jubbulpore; Nagpur; Haidarabad; Bangalore
+jalan|India selatan|0||Madras; Trichinopoly; Madurai; Cochin
+jalan|Afganistan|0||Kabul; Ghazni; Kandahar
+jalan|Celah Bolan|0||Quetta; Multan; Lahore
+jalan|Kashmir|0||Rawalpindi; Srinagar
+karavan|Karakoram|0|Celah Karakoram 5.540 m, hanya kafilah|Srinagar; Leh; Karakoram@77.82,35.51; Yarkand
+karavan|Gilgit|0|Celah Mintaka|Srinagar; Gilgit; Mintaka@74.85,37.00; Tashkurgan@75.23,37.77; Kashgar
+jalan|Shillong|0||Gauhati; Shillong; Silchar; Imphal
+jalan|Assam|0||Gauhati; Tezpur; Dimapur; Ledo
+jalan|Seilon|0||Galle; Kolombo; Kandy; Trincomalee
+jalan|Seilon utara|0||Kandy; Anuradhapura; Jaffna
+# ================================================================ SUNGAI tambahan (kolom ketiga = lebar 1-3)
+sungai|Bengawan Solo|2||Wonogiri@110.93,-7.82; Surakarta; Ngawi; Cepu; Bojonegoro; Gresik@112.57,-6.90
+sungai|Brantas|2||Malang; Blitar; Tulungagung; Kediri; Mojokerto; Surabaya
+sungai|Citarum|1||Majalaya@107.76,-7.05; Cianjur@107.28,-6.80; Purwakarta; Karawang; Muara Gembong@107.03,-5.94
+sungai|Cimanuk|1||Garut; Sumedang@108.10,-6.80; Indramayu
+sungai|Serayu|1||Wonosobo; Purwokerto@109.25,-7.52; Cilacap@109.12,-7.69
+sungai|Batanghari|2||Muara Bungo@101.80,-1.20; Muara Tebo; Jambi; Muara Sabak@103.90,-1.10
+sungai|Musi hilir|2||Palembang; Sungsang@104.88,-2.36
+sungai|Kampar|1||Bangkinang@101.03,0.34; Langgam@101.72,0.26; Teluk Meranti@102.57,0.15
+sungai|Siak|1||Pekanbaru; Siak@102.05,0.80; Sungai Apit@102.15,1.08
+sungai|Rokan|1||Rokan@100.55,0.70; Ujung Tanjung@100.90,1.55; Bagansiapiapi
+sungai|Kahayan|1||Kuala Kurun@113.87,-1.10; Palangka@113.92,-2.21; Pulang Pisau@114.10,-3.20
+sungai|Kapuas Kecil|1||Pontianak; Mempawah@109.15,-0.02
+sungai|Rajang|2||Kapit@112.93,2.00; Sibu; Kuala Rajang@111.25,2.15
+sungai|Kinabatangan|1||Pinangah@116.90,5.20; Sukau@118.30,5.50; Dewhurst@118.60,5.65
+sungai|Perak|1||Grik@101.10,5.20; Kuala Kangsar@100.93,4.77; Teluk Anson@101.02,4.02; Bagan Datoh@100.78,3.98
+sungai|Kelantan|1||Kuala Krai; Kota Bharu; Tumpat@102.20,6.20
+sungai|Pampanga|1||Cabanatuan; Calumpit@120.76,14.92; Hagonoy@120.72,14.78
+sungai|Agno|1||Rosales@120.63,15.89; Bayambang@120.45,15.81; Lingayen@120.20,16.03
+sungai|Mindanao|2||Kabacan@124.82,7.11; Cotabato
+sungai|Agusan|1||Prosperidad@125.90,8.60; Butuan@125.54,8.98
+sungai|Sittang|2||Toungoo; Nyaunglebin@96.80,17.95; Sittang
+sungai|Bilin|1||Papun@97.45,18.06; Bilin; Muara@97.10,17.05
+sungai|Kwai|1||Three Pagodas; Kanchanaburi
+sungai|Han (Korea)|2||Chungju@127.93,36.97; Keijo; Kanghwa@126.55,37.75
+sungai|Taedong|1||Tokchon@126.30,39.76; Heijo; Chinnampo
+sungai|Kum|1||Taiden; Kongju@127.12,36.46; Kunsan@126.70,35.99
+sungai|Chongchon|1||Kujang@126.03,39.87; Anju@125.66,39.62
+sungai|Shinano|1||Nagano; Nagaoka@138.85,37.45; Niigata
+sungai|Kitakami|1||Morioka; Ichinoseki@141.13,38.93; Ishinomaki@141.30,38.42
+sungai|Terusan Besar|1|kanal|Tientsin; Tsangchow; Tehchow; Linqing@115.71,36.85; Tsining; Weishan@117.20,34.85; Hwaiyin; Yangchow; Chinkiang; Wusih; Soochow; Kashing; Hangchow
+sungai|Hai|1||Tientsin; Taku@117.71,38.98
+sungai|Hwang Pu|1||Shanghai; Woosung
+sungai|Huai|2||Xixian@114.74,32.35; Zhengyangguan@116.52,32.47; Pengpu; Hongze@118.40,33.10
+sungai|Ying|1||Chowkow; Fowyang; Zhengyangguan@116.52,32.47
+sungai|Tarim hilir|1|mengalir ke Lop Nur pada masa itu|Korla@86.30,41.30; Lop Nur@89.90,40.55
+# ================================================================ PELENGKAP REL NATURAL EARTH
+rel|Jammu-Sialkot|0|1890, satu-satunya rel ke Jammu sebelum 1947|Sialkot@74.53,32.50; Jammu@74.86,32.73
+rel|Fukuyama (Kikonai-Gobanzaka)|1938|Shiriuchi Oktober 1937, Gobanzaka 1938; Matsumae baru 1953|Kikonai@140.43,41.68; Shiriuchi@140.42,41.60; Gobanzaka@140.27,41.54
