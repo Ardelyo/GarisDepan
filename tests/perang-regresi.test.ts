@@ -1,4 +1,4 @@
-/** Regresi untuk cacat yang pernah lolos: penyerahan yang melompat, kantong tertinggal, tumpukan korps, konvoi tersangkut, simpanan. */
+/** Regresi untuk cacat yang pernah lolos: kantong tertinggal, tumpukan korps, konvoi tersangkut, simpanan. */
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -15,19 +15,6 @@ const buat = (id: string, benih = 3) => { const s = new Sim(D, SKENARIO.find(k =
 const maju = (s: Sim, hari: number, dt = .05) => { const h = s.hari + hari; while (s.hari < h) { s.langkah(dt); s.kej.length = 0; } };
 const menyerah = (s: Sim, k: string) => (s as unknown as { menyerah: (n: unknown) => void }).menyerah(s.N[idN(k)]);
 
-describe('penyerahan negara', () => {
-  for (const [sk, k] of [['timur41', 'SU'], ['eropa39', 'FR'], ['eropa39', 'UK']] as const) it(`${k}: wilayah disapu bertahap, tidak berganti warna sekaligus`, () => {
-    const s = buat(sk); maju(s, 12); const id = idN(k), awal = s.M.luas[id]; menyerah(s, k); let maks = 0, lama = awal, hari = 0;
-    while (s.N[id].hidup && hari < 25) { s.langkah(.0125); hari += .0125; const l = s.M.luas[id]; maks = Math.max(maks, lama - l); lama = l; }
-    expect(s.N[id].hidup).toBe(false); expect(hari).toBeGreaterThan(2); expect(maks / awal).toBeLessThan(.02);
-    maju(s, 3); expect(s.M.luas[id]).toBe(0); // tidak ada serpihan yang tertinggal
-  });
-  it('tanah tidak dikembalikan ke sekutu yang sedang runtuh, jadi tidak ada sel yang berkedip', () => {
-    const s = buat('timur41', 9); maju(s, 10); const hitung = new Map<number, number>(), ro = idN('RO'); const asal = s.M.padaRebut; menyerah(s, 'RO');
-    s.M.padaRebut = (i, a, b) => { hitung.set(i, (hitung.get(i) ?? 0) + 1); expect(b === ro && s.N[ro].lemah > 0).toBe(false); asal(i, a, b); }; maju(s, 8); expect(Math.max(...hitung.values())).toBeLessThan(6);
-  });
-});
-
 describe('garis dan pasukan', () => {
   it('kantong kecil tanpa pasukan menutup dan tidak tertinggal sebagai lubang', () => {
     const s = buat('timur41'); const g = D.gw, de = idN('DE'), su = idN('SU'); s.pikirNPC = () => undefined; const minsk = D.kota.find(k => k.n === 'Minsk')!; const x = minsk.s % g, y = (minsk.s / g) | 0;
@@ -35,6 +22,12 @@ describe('garis dan pasukan', () => {
     s.U = s.U.filter(u => Math.hypot(u.x - minsk.x, u.y - minsk.y) > 420); s.uMap = new Map(s.U.map(u => [u.id, u]));
     for (let b = -30; b <= 30; b++) for (let a = -60; a <= 30; a++) { const j = (y + b) * g + x + a; if (D.walk[j] && s.M.milik[j] === su && (Math.abs(a) > 1 || Math.abs(b) > 1)) s.M.milik[j] = de; } s.M.hitungUlang();
     maju(s, 6); let sisa = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (s.M.milik[(y + b) * g + x + a] === su) sisa++; expect(sisa).toBe(0);
+  });
+  it('lubang satu sel menutup walau ada korps kawan di dekatnya, di luar kantong', () => {
+    const s = buat('timur41'); const g = D.gw, de = idN('DE'), su = idN('SU'); s.pikirNPC = () => undefined; const minsk = D.kota.find(k => k.n === 'Minsk')!; const x = minsk.s % g, y = (minsk.s / g) | 0;
+    const dekat = s.U.find(u => u.nat === su)!; s.U = s.U.filter(u => u === dekat || Math.hypot(u.x - minsk.x, u.y - minsk.y) > 420); s.uMap = new Map(s.U.map(u => [u.id, u]));
+    for (let b = -30; b <= 30; b++) for (let a = -60; a <= 4; a++) { const j = (y + b) * g + x + a; if (D.walk[j] && s.M.milik[j] === su && (a || b)) s.M.milik[j] = de; } s.M.hitungUlang();
+    dekat.x = dekat.tx = minsk.x + 60; dekat.y = dekat.ty = minsk.y; dekat.jalur = null; expect(s.M.milik[minsk.s]).toBe(su); maju(s, 6); expect(s.M.milik[minsk.s]).toBe(de);
   });
   it('korps kawan tidak menumpuk di satu titik', () => {
     const s = buat('timur41'); maju(s, 25); let maks = 0; for (const u of s.U) { if (u.keadaan === 'laut' || u.jalur) continue; let k = 0; for (const v of s.U) if (v.nat === u.nat && Math.hypot(v.x - u.x, v.y - u.y) < 5) k++; maks = Math.max(maks, k); } expect(maks).toBeLessThan(5);

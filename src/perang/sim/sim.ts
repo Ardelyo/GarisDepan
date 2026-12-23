@@ -316,7 +316,8 @@ export class Sim {
         }
       }
       // kantong tanpa pasukan dan tanpa suplai (atau serpihan kecil) menutup dari tepinya, tidak tertinggal sebagai bolong
-      if (!nd && (sup0 === 0 || this.kosong[i])) { const a = this.musuhTetangga(i, d); if (a && this.supDi(a, i) > 0) { M.laju[i] = 24 * D.riak[i]; M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
+      // korps kawan di luar kantong tidak menahannya: hanya memperlambat penutupan
+      if (this.kosong[i] || (!nd && sup0 === 0)) { const a = this.musuhTetangga(i, d); if (a && this.supDi(a, i) > 0) { M.laju[i] = (nd ? 10 : 24) * D.riak[i]; M.penyerang[i] = a; M.kontak[i] *= .7; continue; } }
       let a = 0, at = 0, am = 0; for (let n = 1; n < NEGARA.length; n++) if (pa[n]) { at += pa[n]; if (pa[n] > am) { am = pa[n]; a = n; } }
       let udA = 1, udD = 1; for (const s of this.serbuUdara) if ((s.x - cx) ** 2 + (s.y - cy) ** 2 < s.r * s.r) { if (this.kawan(s.nat, d)) udD *= 1.25; else udD *= .55; if (a && this.kawan(s.nat, a)) udA *= 1.12; }
       const milisi = MILISI * (M.inti[i] === d ? 1 : .55) * (.35 + .65 * Math.min(1, sup0 * 1.6)) * (nd ? 1 : .8);
