@@ -919,11 +919,11 @@ export class Renderer {
     const w = c.measureText(text).width + 14, hgt = size + 8;
     c.fillStyle = 'rgba(0,0,0,0.55)';
     c.beginPath();
-    c.roundRect(sp.x - w / 2, sp.y - hgt / 2 + 1.5, w, hgt, hgt / 2);
+    this.roundRectPath(c, sp.x - w / 2, sp.y - hgt / 2 + 1.5, w, hgt, hgt / 2);
     c.fill();
     c.fillStyle = bg;
     c.beginPath();
-    c.roundRect(sp.x - w / 2, sp.y - hgt / 2, w, hgt, hgt / 2);
+    this.roundRectPath(c, sp.x - w / 2, sp.y - hgt / 2, w, hgt, hgt / 2);
     c.fill();
     c.fillStyle = '#fff';
     c.textAlign = 'center';

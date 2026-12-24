@@ -1,5 +1,7 @@
 # Evaluasi animasi, desain, dan aset
 
+> Catatan: ini evaluasi **mode klasik** (giliran, alamat `#klasik`, lihat [`KLASIK.md`](KLASIK.md)). Isinya tidak menggambarkan mesin perang real-time; untuk itu lihat [`ANALISIS.md`](ANALISIS.md).
+
 Tujuan: animasi terasa **cair** seperti video referensi, bukan seperti game pixel. Setiap temuan di bawah diukur atau difoto sebelum diperbaiki.
 
 ![Sebelum dan sesudah, zoom dekat](img/evaluasi-sebelum-sesudah.jpg)

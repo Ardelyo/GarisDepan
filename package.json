@@ -1,8 +1,8 @@
 {
   "name": "garis-depan",
-  "version": "0.1.0",
+  "version": "0.6.1",
   "private": true,
-  "description": "GARIS DEPAN — game strategi peta: gambar perintah langsung di peta, giliran simultan (WEGO), hot-seat 2–8 pemain.",
+  "description": "Garis Depan: strategi perang real-time satu pemain di peta Eropa, Asia, Asia Tenggara 1942, dan Surabaya 1945. Gambar panah, tembus garis, kepung lawan.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,11 +12,17 @@
     "test": "vitest run",
     "balance": "node -e \"process.env.GD_BALANCE=1;require('child_process').execSync('npx vitest run',{stdio:'inherit',env:process.env})\"",
     "desktop": "npm run build && electron .",
+    "apk": "npm run build && cap sync android && cd android && ./gradlew assembleRelease",
     "dist:win": "npm run build && electron-builder --win"
   },
   "devDependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@fontsource/rokkitt": "^5.3.1",
     "electron": "^45.5.0",
     "electron-builder": "^26.18.0",
     "typescript": "^5.9.3",

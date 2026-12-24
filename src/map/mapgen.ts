@@ -135,7 +135,8 @@ export function generateMap(params: MapParams): GameMap {
 
   // ---------- 5. Dijkstra flood → provinces ----------
   const cellProv = new Int32Array(N).fill(-1);
-  const cost = new Float32Array(N).fill(Infinity);
+  // harus Float64: dengan Float32 pembulatan membuat sel sah dilewati dan jadi lubang laut di tengah daratan
+  const cost = new Float64Array(N).fill(Infinity);
   const heap = new MinHeap();
   seeds.forEach((s, id) => {
     cost[s] = 0;

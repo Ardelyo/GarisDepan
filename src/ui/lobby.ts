@@ -50,6 +50,7 @@ export interface LobbyCallbacks {
   onStart(cfg: LobbyConfig): void;
   onContinue: (() => void) | null;
   onHelp(): void;
+  onPulang(): void;
 }
 
 export function buildLobby(root: HTMLElement, cb: LobbyCallbacks): HTMLElement {
@@ -122,6 +123,7 @@ export function buildLobby(root: HTMLElement, cb: LobbyCallbacks): HTMLElement {
   turnIn.oninput = () => { cfg.settings.victory.turnLimit = Math.max(10, Math.min(500, Number(turnIn.value) || 200)); save(); };
 
   const wrap = h('div', { class: 'wrap' },
+    h('button', { class: 'pulang-atas', onclick: cb.onPulang }, iconEl('kembali', 18), 'Kembali ke perang real-time'),
     h('div', { class: 'logo' },
       h('h1', null, 'GARIS ', h('em', null, 'DEPAN')),
       h('p', null, 'Gambar perintah langsung di peta. Semua bergerak bersamaan. Rahasia adalah senjata.')),

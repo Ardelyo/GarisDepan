@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Garis Depan</title>
+  <!-- server.errorPath di capacitor.config.json: dibuka bungkus Android bila WebView lebih tua dari minWebViewVersion, atau halaman utama gagal dibaca. ES5 dan CSS lama saja. -->
+  <style>html,body{margin:0;background:#11191a;height:100%;overflow:hidden}
+    .gagal{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:#11191a;color:#14201f;font:500 16px/1.45 Barlow,Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+    .gagal svg{display:block;flex:1 1 0;min-height:0;min-width:0;width:100%}
+    .gagal div{background:#dce2d8;padding:24px 24px 28px;padding:24px calc(24px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));box-sizing:border-box}
+    .gagal h1{margin:0 0 10px;font:800 40px/.95 Rokkitt,Rockwell,"Noto Serif",Georgia,serif;letter-spacing:-.015em}
+    .gagal p{margin:0 0 22px;max-width:44ch;color:#36433f}
+    .gagal button{display:block;width:100%;max-width:420px;min-height:56px;padding:0 20px;border:0;border-radius:2px;background:#14201f;color:#eff2ec;font:700 21px/1 "Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;text-align:left;cursor:pointer}
+    .gagal button:active{background:#17766f}
+    .gagal a{display:inline-block;margin-top:14px;padding:12px 0;color:#14201f;font-weight:600;text-underline-offset:5px}
+    @media (orientation:landscape){.gagal{flex-direction:row}.gagal svg{height:100%}.gagal div{flex:0 0 54%;max-width:560px;overflow:auto;display:flex;flex-direction:column;justify-content:center}}</style>
+</head>
+<body>
+  <main class="gagal"><svg viewBox="0 0 412 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#17473f" d="M0 0h412v520H0z"/><path fill="none" stroke="#113831" stroke-width="7" d="M-60 120 120-60M-60 200 200-60M-60 280 280-60M-60 360 360-60M-60 440 440-60M-60 520 500-40M-20 560 500 40M60 560 500 120M140 560 500 200M220 560 500 280M300 560 500 360M380 560 500 440"/><path fill="#5a2a31" d="M412 0H262c22 78-92 96-84 186 8 82 112 76 92 168-14 62-78 82-66 166h208z"/><path fill="none" stroke="#0b1715" stroke-opacity=".4" stroke-width="26" d="M262-6c22 84-92 102-84 192 3 32 21 51 41 69M270 354c-14 62-78 82-66 172"/><path fill="none" stroke="#eef2ee" stroke-width="13" d="M262-6c22 84-92 102-84 192 3 32 21 51 41 69M270 354c-14 62-78 82-66 172"/><path fill="none" stroke="#eef2ee" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" d="M229 266c26 23 48 44 43 78"/></svg>
+    <div>
+      <h1 id="judul">WebView perlu diperbarui</h1>
+      <p id="isi">Garis Depan butuh Android System WebView versi 87 ke atas. Perbarui lewat Play Store, lalu buka lagi permainannya.</p>
+      <button type="button" id="coba">Coba lagi</button>
+      <a id="toko" href="market://details?id=com.google.android.webview">Buka di Play Store</a>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var ua = navigator.userAgent, v = /Chrome\/(\d+)/.exec(ua), os = /Android (\d+)/.exec(ua), n = v ? +v[1] : 0, $ = function (id) { return document.getElementById(id); }, utama = function () { location.replace('./'); }, sudah = false;
+      $('coba').onclick = utama;
+      if (os && +os[1] < 10) $('toko').href = 'market://details?id=com.android.chrome'; // Android 7 sampai 9: Chrome sendiri yang menjadi WebView
+      if (n >= 87) {
+        // Capacitor menebak versi dari paket Chrome dan kadang keliru; mesin yang sedang berjalan inilah yang benar
+        try { sudah = sessionStorage.getItem('gd-galat') === '1'; sessionStorage.setItem('gd-galat', '1'); } catch (e) { sudah = true; }
+        if (!sudah) return utama();
+        $('judul').innerHTML = 'Permainan gagal dimuat'; $('isi').innerHTML = 'Halaman utama tidak terbaca. Coba lagi, atau tutup lalu buka lagi permainannya. Perang yang tersimpan tetap aman.'; $('toko').style.display = 'none';
+      } else if (n) $('isi').innerHTML = 'Di perangkat ini terpasang versi ' + n + '; Garis Depan butuh Android System WebView versi 87 ke atas. Perbarui lewat Play Store, lalu buka lagi permainannya.';
+    })();
+  </script>
+</body>
+</html>

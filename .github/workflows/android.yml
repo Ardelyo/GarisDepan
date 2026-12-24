@@ -1,0 +1,58 @@
+name: APK Android
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync android
+      # Tanpa secret GD_KEYSTORE_B64, APK ditandatangani kunci debug (tetap bisa dipasang manual). Kuncinya disimpan antar-jalan:
+      # kunci debug yang baru dibuat tiap kali membuat Android menolak pembaruan, dan mencopot aplikasi berarti kehilangan simpanan perang.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: kunci-debug-v1
+      - name: Siapkan kunci rilis
+        env:
+          KUNCI: ${{ secrets.GD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KUNCI" ]; then
+            echo "$KUNCI" | base64 -d > "$RUNNER_TEMP/rilis.jks"
+            echo "GD_KEYSTORE=$RUNNER_TEMP/rilis.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::GD_KEYSTORE_B64 belum diisi: APK ditandatangani kunci debug. Isi sebelum rilis untuk umum, karena kunci tidak bisa diganti tanpa pemain mencopot aplikasi."
+          fi
+      - name: Rakit APK
+        working-directory: android
+        env:
+          GD_KEYSTORE_PASSWORD: ${{ secrets.GD_KEYSTORE_PASSWORD }}
+          GD_KEY_ALIAS: ${{ secrets.GD_KEY_ALIAS }}
+          GD_KEY_PASSWORD: ${{ secrets.GD_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
+      - run: cp android/app/build/outputs/apk/release/app-release.apk GarisDepan.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GarisDepan-apk
+          path: GarisDepan.apk
+      - name: Lampirkan ke rilis
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" GarisDepan.apk --generate-notes || gh release upload "$GITHUB_REF_NAME" GarisDepan.apk --clobber

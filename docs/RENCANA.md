@@ -1,3 +1,7 @@
+> **Arsip rencana awal.** Ini bukan gambaran game sekarang. Konsep yang berlaku ada di [`KONSEP.md`](KONSEP.md).
+> Yang masih hidup dari rencana ini adalah [mode klasik](KLASIK.md) di alamat `#klasik`: giliran simultan, hot-seat 2–8 orang di satu perangkat, dengan ekonomi dan diplomasi.
+> Selebihnya bisa belum pernah dibangun atau sudah diganti. Isinya dibiarkan seperti aslinya.
+
 # GARIS DEPAN — Rencana Game Strategi Peta
 
 Nov 25, 2026 · @Lio
