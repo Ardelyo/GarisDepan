@@ -101,7 +101,7 @@ Tawaran "mainkan pertempurannya" dari peta besar ke peta khusus baru usulan, bel
 | Simpan otomatis | Selesai | Satu perang sebelumnya masih bisa dibuka |
 | PWA (main tanpa internet) | Selesai | Belum diverifikasi di HP |
 | APK Android | Sebagian | Bisa dibangun. Belum diverifikasi di HP dan belum ada rilis bertag. Tanpa kunci rilis, APK ditandatangani kunci debug. |
-| Web di GitHub Pages | Belum | `main` masih 0.1.0 |
+| Web di GitHub Pages | Otomatis | Terbit dari `main` lewat `pages.yml` |
 | Aplikasi Windows (Electron) | Belum diverifikasi | Skripnya ada di `package.json`; belum dicek untuk 0.6.1 |
 
 **Belum pernah diverifikasi:** game berjalan di HP Android sungguhan. Belum ada yang melaporkannya, dan emulator di lingkungan pengembang tidak pernah berhasil menampilkan game.

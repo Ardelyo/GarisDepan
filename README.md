@@ -16,7 +16,7 @@ Versi 0.6.1 (24 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](doc
 Yang belum:
 
 - Game belum pernah diverifikasi berjalan di HP Android sungguhan. Belum ada yang melaporkannya, dan emulator di lingkungan pengembang tidak pernah berhasil menampilkan game.
-- Per 24 Desember 2026, `main` masih berisi versi 0.1.0, jadi GitHub Pages belum menyajikan 0.6.1. Versi baru terbit sesudah di-merge ke `main`.
+- Versi web terbit otomatis dari `main` (lihat Main online).
 - Belum ada rilis bertag di repo, jadi belum ada APK resmi untuk diunduh (lihat [Pasang di Android](#pasang-di-android)).
 
 Keputusan pemilik soal tampilan (final): tombol alat mengambang di atas peta berupa lambang, tanpa pita atau kertas di belakangnya. Tanggal, kekuatan, dan kabar berupa tulisan biasa di atas peta. Notifikasi tanpa latar kontras; warna latarnya `--kabut`, mengikuti tema. Tampilan menyesuaikan ukuran layar. Tidak boleh ada panel "kertas" baru. Kendali kanan atas dan kartu tetap bergaya terang lama.
