@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Garis Depan" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <meta name="description" content="Garis Depan: strategi perang real-time satu pemain di peta Eropa, Asia, Asia Tenggara 1942, dan Surabaya 1945. Gambar panah, tembus garis, kepung lawan." />
+  <style>html,body{margin:0;background:#000;height:100%;overflow:hidden;overscroll-behavior:none}#app{position:fixed;top:0;right:0;bottom:0;left:0}
+    .gagal{position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;background:#11191a;color:#14201f;font:500 16px/1.45 Barlow,Roboto,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+    .gagal svg{display:block;flex:1 1 0;min-height:0;min-width:0;width:100%}
+    .gagal div{background:#dce2d8;padding:24px 24px 28px;padding:24px calc(24px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));box-sizing:border-box}
+    .gagal h1{margin:0 0 10px;font:800 40px/.95 Rokkitt,Rockwell,"Noto Serif",Georgia,serif;letter-spacing:-.015em}
+    .gagal p{margin:0 0 22px;max-width:44ch;color:#36433f}
+    .gagal button{display:block;width:100%;max-width:420px;min-height:56px;padding:0 20px;border:0;border-radius:2px;background:#14201f;color:#eff2ec;font:700 21px/1 "Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;text-align:left;cursor:pointer}
+    .gagal button:active{background:#17766f}
+    .gagal a{display:inline-block;margin-top:14px;padding:12px 0;color:#14201f;font-weight:600;text-underline-offset:5px}
+    @media (orientation:landscape){.gagal{flex-direction:row}.gagal svg{height:100%}.gagal div{flex:0 0 54%;max-width:560px;overflow:auto;display:flex;flex-direction:column;justify-content:center}}</style>
+  <title>Garis Depan</title>
+  <!-- Layar gagal muat. Sengaja ES5 dan tanpa berkas lain: harus tetap tampil justru saat berkas lain tidak sampai atau perambannya terlalu tua. -->
+  <script>
+    (function () {
+      var ua = navigator.userAgent, android = /Android (\d+)/.exec(ua), lokal = location.protocol.indexOf('http') !== 0 || location.hostname === 'localhost', tampil = false;
+      window.gdGagal = function (jenis) {
+        if (tampil) return; tampil = true;
+        var tua = jenis === 'lama', e = document.createElement('main'); e.className = 'gagal'; e.setAttribute('role', 'alert');
+        e.innerHTML = '<svg viewBox="0 0 412 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#17473f" d="M0 0h412v520H0z"/><path fill="none" stroke="#113831" stroke-width="7" d="M-60 120 120-60M-60 200 200-60M-60 280 280-60M-60 360 360-60M-60 440 440-60M-60 520 500-40M-20 560 500 40M60 560 500 120M140 560 500 200M220 560 500 280M300 560 500 360M380 560 500 440"/><path fill="#5a2a31" d="M412 0H262c22 78-92 96-84 186 8 82 112 76 92 168-14 62-78 82-66 166h208z"/><path fill="none" stroke="#0b1715" stroke-opacity=".4" stroke-width="26" d="M262-6c22 84-92 102-84 192 3 32 21 51 41 69M270 354c-14 62-78 82-66 172"/><path fill="none" stroke="#eef2ee" stroke-width="13" d="M262-6c22 84-92 102-84 192 3 32 21 51 41 69M270 354c-14 62-78 82-66 172"/><path fill="none" stroke="#eef2ee" stroke-width="5" stroke-dasharray="3 13" stroke-linecap="round" d="M229 266c26 23 48 44 43 78"/></svg><div><h1>' + (tua ? 'Peramban perlu diperbarui' : 'Permainan gagal dimuat') + '</h1><p>' +
+          (tua ? (android ? 'Garis Depan butuh Android System WebView atau Chrome versi 87 ke atas. Perbarui lewat Play Store, lalu coba lagi.' : 'Garis Depan butuh Chrome 87, Edge 87, Firefox 113, Safari 16.4, atau yang lebih baru. Perbarui perambanmu, lalu coba lagi.')
+            : lokal ? 'Sebagian berkas permainan tidak terbaca. Coba lagi, atau tutup lalu buka lagi permainannya. Perang yang tersimpan tetap aman.' : navigator.onLine === false ? 'Perangkat ini sedang tidak tersambung ke internet. Sambungkan dulu, lalu coba lagi. Perang yang tersimpan tetap aman.' : 'Sebagian berkas tidak sampai. Periksa sambungan internet, lalu coba lagi. Perang yang tersimpan tetap aman.') +
+          '</p><button type="button">Coba lagi</button>' + (tua && android ? '<a href="market://details?id=' + (+android[1] < 10 ? 'com.android.chrome' : 'com.google.android.webview') + '">Buka di Play Store</a>' : '') + '</div>';
+        (document.body || document.documentElement).appendChild(e);
+        var b = e.getElementsByTagName('button')[0];
+        b.onclick = function () {
+          var n = 1, ulang = function () { location.reload(); }; b.disabled = true; b.innerHTML = 'Memuat';
+          try { n = +(sessionStorage.getItem('gd-coba') || 0) + 1; sessionStorage.setItem('gd-coba', n); } catch (x) { /* penyimpanan ditutup */ }
+          // dua kali gagal padahal tersambung: salinan offline mungkin rusak, ambil semuanya dari server (simpanan perang tidak disentuh)
+          if (n < 2 || navigator.onLine === false || !navigator.serviceWorker || !window.caches) return ulang();
+          setTimeout(ulang, 3000);
+          navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (q) { return q.unregister(); })); }).then(function () { return caches.keys(); }).then(function (k) { return Promise.all(k.map(function (q) { return caches['delete'](q); })); }).then(ulang, ulang);
+        };
+      };
+      // "inset" lahir bersama Chrome 87; tanpa itu semua panel jatuh ke pojok, jadi lebih baik jujur sejak awal
+      window.gdTua = !('noModule' in document.createElement('script')) || !window.CSS || !CSS.supports('inset', '0') || !window.DecompressionStream;
+      addEventListener('error', function (e) { if (window.gdJalan) return; if (e.target && e.target.tagName === 'SCRIPT') gdGagal('muat'); else if (e.message && e.message.indexOf('SyntaxError') >= 0) gdGagal('lama'); }, true);
+      if (window.gdTua) addEventListener('DOMContentLoaded', function () { gdGagal('lama'); });
+    })();
+  </script>
+  <script type="module" crossorigin src="./assets/index-CyF_EG-C.js"></script>
+</head>
+<body>
+  <div id="app">
+  </div>
+  <noscript><p style="color:#eff2ec;padding:24px;font:18px/1.4 sans-serif">Garis Depan butuh JavaScript. Nyalakan JavaScript di peramban, lalu muat ulang halaman ini.</p></noscript>
+</body>
+</html>
