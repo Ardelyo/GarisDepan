@@ -10,22 +10,22 @@ Game strategi peta: kamu memimpin negara dengan **menggambar langsung di peta**,
 | --- | --- |
 | ![](img/rencana-satelit.jpg) | ![](img/kartun-mobile.jpg) |
 
-Dokumen desain lengkap: [`docs/RENCANA.md`](RENCANA.md).
+Rencana awalnya disimpan sebagai arsip di [`docs/RENCANA.md`](RENCANA.md).
 
 ## Main online
 
-Setelah di-merge ke `main`, game otomatis dipublikasikan ke GitHub Pages di `https://ardelyo.github.io/GarisDepan/`. Aktifkan sekali di **Settings → Pages → Source: GitHub Actions**. Bila Source dibiarkan "Deploy from a branch", pilih branch **gh-pages** dan folder **/ (root)**; workflow mengisinya otomatis. Jangan memakai branch `main`, karena itu menyajikan file sumber mentah dan halaman tampil putih.
+Mode ini satu build dengan game utama; alamatnya ditambah `#klasik`. Setelah di-merge ke `main`, game otomatis dipublikasikan ke GitHub Pages di `https://ardelyo.github.io/GarisDepan/`. Aktifkan sekali di **Settings → Pages → Source: GitHub Actions**. Bila Source dibiarkan "Deploy from a branch", pilih branch **gh-pages** dan folder **/ (root)**; workflow mengisinya otomatis. Jangan memakai branch `main`, karena itu menyajikan file sumber mentah dan halaman tampil putih.
 
 ## Menjalankan
 
 ```bash
 npm install
 npm run dev        # buka http://localhost:5173
-npm test           # tes peta & simulasi (headless, AI vs AI)
+npm test           # seluruh uji proyek, termasuk peta & simulasi mode ini
 npm run build      # build statis ke dist/ (bisa di-host di mana saja)
 ```
 
-Butuh Node 20+. Hasil build berupa web statis biasa, sehingga bisa dibungkus Capacitor (Android/iOS) atau Tauri (PC) tanpa mengubah kode.
+Butuh Node 20.19+ atau 22.12+. Hasil build berupa web statis biasa. Build yang sama dibungkus Capacitor untuk Android dan Electron untuk Windows (lihat [README](../README.md)).
 
 ## Yang sudah bisa dimainkan
 
@@ -87,6 +87,9 @@ Goresan dihaluskan (Douglas–Peucker, lalu Catmull–Rom), dikenali sebagai gar
 
 ```
 src/
+  main.ts    pintu masuk; `#klasik` memuat mode ini
+  klasik.ts  pemuat mode ini
+  audio/     suara sintetis
   core/      RNG deterministik, simplex noise, geometri (DP, Chaikin, Catmull–Rom), nama provinsi
   map/       generator peta prosedural → provinsi + graf ketetanggaan + busur perbatasan bersama
   sim/       simulasi murni: setup, rules, resolusi WEGO, ekonomi, event, AI (tanpa akses DOM)
@@ -94,6 +97,7 @@ src/
   input/     gesture sentuh/mouse + pengenal goresan
   ui/        lobi, helper DOM, CSS
   game.ts    controller: alur hot-seat, tirai, alat gambar, lembar bawah, laporan
+  perang/    game utama (perang real-time), terpisah dari mode ini
 ```
 
 `resolveTurn(map, state, orders) → { state baru, frames per hari + log event }` dihitung dalam ±10 ms. Sutradara hanya "membacakan" log itu, sehingga replay, rekam video, mode cepat, dan nanti multiplayer asinkron (cukup kirim file perintah) jadi murah. Tes memverifikasi bahwa replay dengan seed yang sama menghasilkan state identik.
@@ -111,4 +115,4 @@ Semua angka balancing ada di `src/sim/rules.ts` (`RULES`, `BUILD_INFO`). Itu nil
 - Peta dunia nyata dari Natural Earth admin-1, dan editor peta "Kanvas Kosong" (`.gdmap`).
 - Dewan Dunia & kemenangan diplomasi, mode Tim, mode Wasit/cast, tutorial interaktif 5 misi.
 - Armada laut sebagai unit terpisah dan blokade rute dagang. Saat ini invasi amfibi memakai jalur selat + pelabuhan.
-- LAN / online asinkron, pembungkus Capacitor/Tauri, musik orkestra.
+- LAN / online asinkron, musik orkestra.
