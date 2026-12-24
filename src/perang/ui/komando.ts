@@ -23,11 +23,11 @@ export function kotakKomando(k: DataKomando): [number, number, number, number] {
 const utuh = (t: string) => t.split(/(\S+-\S+)/).map(q => q.includes('-') ? el('span', 'utuh', q) : q);
 
 export class LayarKomando {
-  readonly el: HTMLElement; readonly bawah: HTMLElement; private kata = el('p', 'komando-teks'); private sisa = el('p', 'komando-sisa'); private baris: HTMLElement; private nama: { id: string; e: HTMLElement; x: number; y: number }[];
+  readonly el: HTMLElement; readonly bawah: HTMLElement; private kata = el('p', 'komando-teks'); private sisa = el('p', 'komando-sisa'); private tugas = el('p', 'komando-sisa'); private baris: HTMLElement; private nama: { id: string; e: HTMLElement; x: number; y: number }[];
   constructor(private s: Sim, private nat: number, public id: string | null, balik: () => void, ganti: (id: string | null) => void, mulai: HTMLElement) {
     const kode = NEGARA[nat].kode, K = daftarKomando(kode, this.s.sk.id); this.nama = K.map(k => { const [x, y] = this.pusat(k); return { id: k.id, e: tombol('nama-komando', utuh(k.nama), () => ganti(k.id)), x, y }; });
     this.baris = el('div', 'komando-pilihan', [...K.map(k => [k.id, k.nama] as const), [null, 'Semuanya'] as const].map(([i, n]) => { const b = tombol('', utuh(n), () => ganti(i)); b.dataset.k = i ?? ''; return b; })); this.baris.setAttribute('role', 'group'); this.baris.setAttribute('aria-label', 'Bagian yang kamu pegang');
-    this.bawah = el('div', 'komando-bawah', [this.baris, this.kata, this.sisa, mulai]); this.el = el('div', 'pilih komando', [el('div', 'nama-peta', this.nama.map(q => q.e)), el('div', 'komando-atas', [tombol('balik', [ikon('balik', 26)], balik, 'Kembali ke pilihan negara'), el('h2', '', 'Pilih bagianmu')]), this.bawah]); this.pilih(id);
+    this.bawah = el('div', 'komando-bawah', [this.baris, this.kata, this.sisa, this.tugas, mulai]); this.el = el('div', 'pilih komando', [el('div', 'nama-peta', this.nama.map(q => q.e)), el('div', 'komando-atas', [tombol('balik', [ikon('balik', 26)], balik, 'Kembali ke pilihan negara'), el('h2', '', 'Pilih bagianmu')]), this.bawah]); this.pilih(id);
   }
   /** tempat nama ditulis: titik berat tanahnya sendiri di dalam komando */
   private pusat(k: DataKomando): [number, number] { const { D, M } = this.s, [x0, y0, x1, y1] = kotakKomando(k), g = D.gw; let n = 0, a = 0, b = 0; for (let j = Math.max(0, (y0 / 10) | 0); j < Math.min(D.gh, y1 / 10); j += 2) for (let i = Math.max(0, (x0 / 10) | 0); i < Math.min(g, x1 / 10); i += 2) if (M.milik[j * g + i] === this.nat && D.walk[j * g + i]) { n++; a += i; b += j; } return n ? [a / n * 10, b / n * 10] : [(x0 + x1) / 2, (y0 + y1) / 2]; }
@@ -36,6 +36,7 @@ export class LayarKomando {
     this.baris.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (id ?? '')))); for (const q of this.nama) q.e.classList.toggle('kini', q.id === id) /* yang dipilih sudah menyala di peta dan tertulis di bawah; namanya tidak perlu menutupi pasukannya */;
     this.kata.textContent = k?.teks ?? `Seluruh ${NEGARA[this.nat].nama}, dari ujung ke ujung. Lebih banyak yang harus diawasi sekaligus.`;
     this.sisa.textContent = k ? `${n} ${satuan()}. ${semua - n > 0 ? `${semua - n} lagi dipimpin ${k.jenderal ?? 'jenderal'} dan bisa kamu ambil kapan saja.` : 'Tidak ada yang tersisa di luar bagian ini.'}` : `${semua} ${satuan()}, semuanya menunggu perintahmu.`;
+    const P = this.s.sk.peran, kode = NEGARA[this.nat].kode, p = (k ? P?.[`${kode}:${k.id}`] : undefined) ?? P?.[kode]; this.tugas.textContent = p ? `Tugas: ${p.teks}` : '';
   }
   /** ketukan di peta: komando yang tanahnya disentuh */
   di(x: number, y: number): string | undefined { return daftarKomando(NEGARA[this.nat].kode, this.s.sk.id).find(k => dalamKomando(k, x, y))?.id; }

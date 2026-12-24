@@ -353,20 +353,28 @@ export class Lapis {
   }
   private susunAngka(s: Sim) {
     const lama = new Map<string, number>(); for (const q of this.angka) { if (q.ada && !q.pergi) { const k = q.kA + '|' + q.kB; lama.set(k, (lama.get(k) ?? 0) + 1); } q.ada = false; } const kl = koalisi(s);
+    // tiap satuan hanya dihitung di satu potong garis, yaitu yang terdekat; kalau tidak, pasukan di semenanjung sempit terhitung berkali-kali
+    const R = s.pulau ? 110 : 230, potong: { r: typeof s.rantai[number]; h: ReturnType<typeof halus>; i0: number; i1: number; a: number; b: number; kA: number; kB: number }[] = [];
     for (const r of s.rantai) {
       if (r.panjang < 240) break; const mf = r.panjang / 1500; let m = Math.max(1, Math.round(mf)); { const t = r.n >> 1, q = lama.get(kl[r.a[t]] + '|' + kl[r.b[t]]); if (q && Math.abs(q - mf) < .68) m = q; } const per = Math.floor((r.n - 1) / m); // jumlah label tidak bolak-balik di ambang panjang
       const h = halus(r.p, r.n, 16, 3);
       for (let k = 0; k < m; k++) {
-        const i0 = k * per, i1 = k === m - 1 ? r.n - 1 : i0 + per; const ce = (i0 + i1) >> 1, hw = Math.min(42, (i1 - i0) >> 1); const a = Math.max(0, ce - hw), b = Math.min(r.n - 1, ce + hw); const kA = kl[r.a[ce]], kB = kl[r.b[ce]];
+        const i0 = k * per, i1 = k === m - 1 ? r.n - 1 : i0 + per; const ce = (i0 + i1) >> 1, hw = Math.min(42, (i1 - i0) >> 1);
+        potong.push({ r, h, i0, i1, a: Math.max(0, ce - hw), b: Math.min(r.n - 1, ce + hw), kA: kl[r.a[ce]], kB: kl[r.b[ce]] });
+      }
+    }
+    const milik = new Map<number, number>();
+    for (const u of s.U) { let db = R * R, mana = -1; potong.forEach((q, x) => { if (kl[u.nat] !== q.kA && kl[u.nat] !== q.kB) return; for (let i = 0; i < 25; i += 2) { const j = Math.round(q.i0 + (q.i1 - q.i0) * i / 24), d = (u.x - q.h[j * 2]) ** 2 + (u.y - q.h[j * 2 + 1]) ** 2; if (d < db) { db = d; mana = x; } } }); if (mana >= 0) milik.set(u.id, mana); }
+    for (let x = 0; x < potong.length; x++) {
+        const { r, h, i0, i1, a, b, kA, kB } = potong[x], ce = (i0 + i1) >> 1;
         const N = 25, pts = new Float32Array(N * 2); for (let i = 0; i < N; i++) { const f = a + (b - a) * i / (N - 1), j = Math.min(r.n - 2, Math.floor(f)), t = f - j; pts[i * 2] = h[j * 2] + (h[j * 2 + 2] - h[j * 2]) * t; pts[i * 2 + 1] = h[j * 2 + 1] + (h[j * 2 + 3] - h[j * 2 + 1]) * t; }
         const cx = pts[N - 1], cy = pts[N]; let ki = 0, ka = 0; const wA = new Map<number, number>(), wB = new Map<number, number>();
-        for (const u of s.U) { let d = 1e9; for (let i = 0; i < N; i += 2) { const j = Math.round(i0 + (i1 - i0) * i / (N - 1)); d = Math.min(d, (u.x - h[j * 2]) ** 2 + (u.y - h[j * 2 + 1]) ** 2); } if (d > 230 * 230) continue; if (kl[u.nat] === kA) { ki += u.men; wA.set(u.nat, (wA.get(u.nat) ?? 0) + u.men); } else if (kl[u.nat] === kB) { ka += u.men; wB.set(u.nat, (wB.get(u.nat) ?? 0) + u.men); } }
+        for (const u of s.U) { if (milik.get(u.id) !== x) continue; if (kl[u.nat] === kA) { ki += u.men; wA.set(u.nat, (wA.get(u.nat) ?? 0) + u.men); } else { ka += u.men; wB.set(u.nat, (wB.get(u.nat) ?? 0) + u.men); } }
         const top = (m: Map<number, number>, d: number) => [...m].sort((x, y) => y[1] - x[1])[0]?.[0] ?? d;
         let q = this.angka.filter(z => !z.ada && !z.pergi && z.kA === kA && z.kB === kB).sort((x, y) => Math.hypot(x.kx - cx, x.ky - cy) - Math.hypot(y.kx - cx, y.ky - cy))[0] as Angka | undefined;
         if (q) { let g = 0; for (let i = 0; i < N; i++) g += Math.hypot(pts[i * 2] - q.pts[i * 2], pts[i * 2 + 1] - q.pts[i * 2 + 1]) / N; if (g > 130) { q.pergi = true; q = undefined; } } // rantai terpecah atau tersambung: yang lama memudar, yang baru muncul; tidak ada yang melesat menyeberangi peta
         if (!q) { q = { kx: cx, ky: cy, pts: pts.slice(), tuju: pts, n: N, kiri: ki, kanan: ka, vl: ki, vr: ka, hidup: 0, ada: true, pergi: false, kA, kB, aNat: 0, bNat: 0, ta: tempatBaru(1), tb: tempatBaru(-1) }; this.angka.push(q); }
         q.tuju = pts; q.kx = cx; q.ky = cy; q.kiri = ki; q.kanan = ka; q.ada = true; q.aNat = top(wA, r.a[ce]); q.bNat = top(wB, r.b[ce]);
-      }
     }
   }
 

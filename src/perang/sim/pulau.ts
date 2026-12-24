@@ -6,6 +6,7 @@
 import { NEGARA, T, idN, type LL } from './negara';
 import type { Kota } from './dunia';
 import type { Korps, Sim } from './sim';
+import { dalamPoligon } from './cuaca';
 
 export interface AturanUdara {
   /** `kota` atau bujur-lintang; `besar`: daya tampung terhadap lapangan biasa */ lapangan: { nama: string; kota?: string; di?: LL; besar?: number }[];
@@ -33,10 +34,15 @@ export interface AturanPulau {
   kepung?: { hari: number; naik?: number; luas?: number; jarak?: number; kota?: Record<string, number> };
   /** jari-jari pijakan yang melebar sendiri bila tidak dilawan, sel; bawaan 3 */ pijakan?: number;
   /** pulau pemain yang sudah kosong ikut disapu seperti milik NPC */ sapuPemain?: boolean;
+  /**
+   * Mundur teratur jenderal komputer ke satu benteng, seperti sejarahnya: sejak `sejak` satuannya di `wilayah` ditarik ke kota `ke` dan tidak dikirim keluar lagi.
+   * Bila kota itu lepas, yang tertinggal di wilayah itu menyerah sesudah `serah` hari. Satuan yang dipegang pemain tidak pernah disentuh.
+   */
+  mundur?: { nat: string; sejak: string; wilayah: LL[]; ke: string; serah?: number }[];
 }
 export type NasibLadang = 'utuh' | 'disiapkan' | 'rusak' | 'sebagian' | 'direbut';
 export interface CatatanUngsi { nama: string; nat: number; men: number; men0: number; hari: number; lewat: string }
-export interface Tambahan { ladang: Record<string, { st: NasibLadang; hari: number }>; selamat: CatatanUngsi[]; karam: { nama: string; nat: number; hari: number }[]; /** hari satuan mulai memuat, menurut nomor satuan */ muat: Record<number, number>; /** hari pelabuhan bisa memberangkatkan lagi */ kapal: Record<string, number>; /** hari berturut-turut tanpa kota */ lepas: Record<number, number>; /** pengungsian NPC yang sudah dimulai */ mulai: number[]; /** hari kota mulai terkurung */ kurung: Record<string, number> }
+export interface Tambahan { ladang: Record<string, { st: NasibLadang; hari: number }>; selamat: CatatanUngsi[]; karam: { nama: string; nat: number; hari: number }[]; /** hari satuan mulai memuat, menurut nomor satuan */ muat: Record<number, number>; /** hari pelabuhan bisa memberangkatkan lagi */ kapal: Record<string, number>; /** hari berturut-turut tanpa kota */ lepas: Record<number, number>; /** pengungsian NPC yang sudah dimulai */ mulai: number[]; /** hari kota mulai terkurung */ kurung: Record<string, number>; /** hari benteng tujuan mundur lepas, menurut nomor aturannya */ jatuh?: Record<number, number> }
 export type KejadianPulau =
   | { t: 'ladang'; nama: string; st: NasibLadang; nat: number; x: number; y: number }
   | { t: 'garnisun'; cara: 'menyerah' | 'menyebar'; nama: string; nat: number; jiwa: number; x: number; y: number }
@@ -113,6 +119,18 @@ export class Pulau {
     });
   }
 
+  private mundurNPC() {
+    const s = this.s; this.A.mundur?.forEach((q, i) => {
+      const n = idN(q.nat), k = s.siasat!.k(q.ke); if (!k || !s.N[n]?.hidup || this.hari(q.sejak) > s.hari) return;
+      const P = q.wilayah.map(z => T.khusus!.proyeksi(...z)), uu = s.U.filter(u => u.nat === n && !s.dipegang(u) && !u.keluar && u.keadaan !== 'laut' && !u.evak && dalamPoligon(u.x, u.y, P));
+      if (!s.kawan(n, s.M.milik[k.s])) { const J = this.X.jatuh ??= {}; if (s.hari - (J[i] ??= s.hari) >= (q.serah ?? 2)) for (const u of uu) s.musnah(u, 'tawan'); return; }
+      for (const u of uu) {
+        u.rumah = [k.x, k.y, 60]; const x = k.x + (u.id % 5 - 2) * 9, y = k.y + (u.id % 3 - 1) * 8;
+        if (Math.hypot(u.x - k.x, u.y - k.y) <= 60) continue; if (u.op) s.lepasOp(u); u.jaga = [x, y]; if (!u.jalur) s.kirim(u, x, y);
+      }
+    });
+  }
+
   // ------------------------------------------------------------ ladang minyak
   daftarLadang() { return (this.A.ladang ?? []).flatMap(l => { const k = this.tempat(l); return k ? [{ l, x: k.x, y: k.y, nat: this.s.M.milik[k.s], pihak: idN(l.pihak), ...this.X.ladang[l.nama] }] : []; }); }
   /** perintah merusak ladang; selesai sesudah beberapa hari selama masih dipegang */
@@ -155,7 +173,7 @@ export class Pulau {
 
   // ------------------------------------------------------------ harian
   /** sebagian tiap langkah sesudah pergantian hari, supaya tidak ada bingkai yang tersendat */
-  harian() { const h = Math.floor(this.s.hari); if (h === this.hariKini) return; this.hariKini = h; this.segarUdara(); this.ungsiNPC(); this.ladang(); this.garnisun(); this.kurung(); }
+  harian() { const h = Math.floor(this.s.hari); if (h === this.hariKini) return; this.hariKini = h; this.segarUdara(); this.ungsiNPC(); this.mundurNPC(); this.ladang(); this.garnisun(); this.kurung(); }
   catatKaram(u: Korps) { if (u.keluar && this.A.ungsi) this.X.karam.push({ nama: u.nama, nat: u.nat, hari: this.s.hari }); }
   pulihkan(X: Tambahan) { this.X = { ...this.X, ...X }; this.segarUdara(); this.hariKini = Math.floor(this.s.hari); }
 }

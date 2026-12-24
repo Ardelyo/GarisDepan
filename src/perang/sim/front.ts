@@ -2,6 +2,7 @@
  * Daftar front: pertempuran, pendaratan, kepungan, dan tempat terancam digabung menjadi beberapa baris bernama yang urutannya tenang.
  * Hanya membaca simulasi, tidak pernah mengubahnya, jadi tidak perlu disimpan. Panggil segar() sesering apa pun; ia bekerja tiap seperempat hari.
  */
+import { satuan } from './skala';
 import { T } from './negara';
 import { dalamPoligon } from './cuaca';
 import type { Sim } from './sim';
@@ -68,7 +69,7 @@ export class PantauFront {
     for (const u of s.U) {
       const kita = s.kawan(p, u.nat); if (!kita && !s.musuh(p, u.nat)) continue; const milik = u.nat === p, w = Math.sqrt(u.men0) * .5;
       if (kita && s.apakahTerkepung(u) && !s.berlayar(u)) { o.push({ x: u.x, y: u.y, w, k: 'terkepung', skor: 4, lawan: true, milik }); continue; }
-      if (u.pijak && s.hari - u.pijak[2] < 5 && Math.hypot(u.x - u.pijak[0], u.y - u.pijak[1]) < 200) o.push({ x: u.pijak[0], y: u.pijak[1], w, k: 'mendarat', skor: kita ? 2.4 : 3.6, lawan: !kita, milik });
+      if (u.pijak && s.hari - u.pijak[2] < 1.5 && Math.hypot(u.x - u.pijak[0], u.y - u.pijak[1]) < 200) o.push({ x: u.pijak[0], y: u.pijak[1], w, k: 'mendarat', skor: kita ? 2.4 : 3.6, lawan: !kita, milik });
       if (kita && u.jalur && s.berlayar(u)) { const e = u.jalur[u.jalur.length - 1]; let L = Math.hypot(u.jalur[u.jl][0] - u.x, u.jalur[u.jl][1] - u.y); for (let i = u.jl + 1; i < u.jalur.length; i++) L += Math.hypot(u.jalur[i][0] - u.jalur[i - 1][0], u.jalur[i][1] - u.jalur[i - 1][1]); o.push({ x: e[0], y: e[1], w, k: 'berlayar', skor: 1.2, lawan: false, milik, sisa: L / (230 * (T.skala?.kapal ?? 1)) }); }
     }
     const J = A.ancam ?? 260, km = A.kota ?? 20; for (const k of s.D.kota) { // kota sendiri yang didekati lawan lebih kuat sebelum garisnya bergerak
@@ -79,4 +80,4 @@ export class PantauFront {
   }
 }
 /** satu kata untuk baris front */
-export const kataFront = (b: BarisFront): string => b.keadaan === 'mendarat' ? b.lawan ? 'lawan mendarat' : 'mendarat' : b.keadaan === 'berlayar' ? `berlayar, ${Math.max(1, Math.ceil(b.sisa ?? 1))} hari` : b.keadaan;
+export const kataFront = (b: BarisFront): string => b.keadaan === 'terkepung' ? `${satuan()} terkepung` /* yang terkepung satuannya, bukan seluruh front */ : b.keadaan === 'mendarat' ? b.lawan ? 'lawan mendarat' : 'mendarat' : b.keadaan === 'berlayar' ? `berlayar, ${Math.max(1, Math.ceil(b.sisa ?? 1))} hari` : b.keadaan;

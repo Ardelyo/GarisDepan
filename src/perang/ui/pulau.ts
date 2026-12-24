@@ -31,7 +31,8 @@ export interface IsiPeran { judul: string; kisah: string; garis: BarisGaris[]; s
 /** Isi layar akhir sebuah peran: kalimat, tempat demi tempat terhadap sejarah, dan yang selamat. */
 export function isiPeran(s: Sim, h: HasilUmum): IsiPeran {
   const a = Date.parse(h.mulai), z = Date.parse(h.akhir), kini = s.tanggal.getTime(), di = (t: number) => Math.max(0, Math.min(1, (t - a) / Math.max(1, z - a))), S = h.menyerang;
-  const judul = h.sebab === 'runtuh' ? `${NEGARA[s.pemain].tentara ?? NEGARA[s.pemain].nama} menyerah` : h.sebab === 'habis' ? 'Pertahanan terhenti' : h.menang ? 'Tugas selesai' : S ? 'Terlalu lambat' : 'Tugas berakhir';
+  // menang atau kalah dulu, sebabnya menyusul di kalimat pertama
+  const judul = h.menang ? 'Tugas selesai' : 'Tugas gagal', sebab = h.sebab === 'runtuh' ? `${NEGARA[s.pemain].tentara ?? NEGARA[s.pemain].nama} menyerah. ` : h.sebab === 'habis' ? 'Pertahanan terhenti. ' : !h.menang && S ? 'Terlalu lambat. ' : '';
   const garis = h.garis.map((g): BarisGaris => {
     const t = g.jatuh ? Date.parse(g.jatuh) : null, sj = g.sejarah ? saat(g.sejarah) : null, awal = t !== null && t <= a, d = sj === null ? 0 : harike(t ?? kini) - harike(sj), n = Math.abs(d);
     const banding = awal || sj === null ? '' : t === null ? S ? `dalam sejarah ${hari(sj)}` : d > 0 ? `${n} hari melewati sejarah` : `dalam sejarah jatuh ${hari(sj)}` : !d ? 'sama dengan sejarah' : S ? `${n} hari ${d < 0 ? 'lebih cepat' : 'lebih lambat'}` : `${n} hari ${d > 0 ? 'lebih lama' : 'lebih cepat'}`;
@@ -41,5 +42,5 @@ export function isiPeran(s: Sim, h: HasilUmum): IsiPeran {
   const waktu = !ada ? '' : S ? lewat === ada ? 'Semua sasaran direbut lebih cepat daripada sejarahnya.' : lewat ? `${lewat} dari ${ada} sasaran direbut lebih cepat daripada sejarahnya.` : 'Tidak ada sasaran yang direbut lebih cepat daripada sejarahnya.' : lewat === ada ? 'Semua tempat dipegang lebih lama daripada sejarahnya.' : lewat ? `${lewat} dari ${ada} tempat dipegang lebih lama daripada sejarahnya.` : 'Tidak ada tempat yang dipegang lebih lama daripada sejarahnya.';
   const nasib = !h.satuanSelamat ? h.sebab === 'runtuh' ? `Semua ${n} ikut menyerah.` : `Tidak ada ${n} yang selamat.` : h.satuanUngsi ? `${h.satuanUngsi} ${n} sampai ke seberang laut.` : bagian >= .6 ? `Sebagian besar ${n} masih utuh.` : bagian >= .3 ? `Lebih dari separuh ${n} hilang.` : `Hampir semua ${n} hilang.`;
   const L = h.ladang.filter(q => q.st === 'rusak' || q.st === 'sebagian').length, angka: [string, string][] = [['Orang selamat', ribu(orang(h.jiwaSelamat))], ['Gugur dan luka', ribu(orang(h.jiwaGugur))], ['Tertawan atau hilang', ribu(orang(h.jiwaTertawan))]]; if (h.kota.awal) angka.push([S ? 'Kota dipegang' : 'Kota yang tersisa', S ? String(h.kota.ada) : `${h.kota.ada} dari ${h.kota.awal}`]); if (h.ladang.length) angka.push(S ? ['Ladang minyak direbut utuh', `${h.ladang.filter(q => q.st === 'direbut').length} dari ${h.ladang.length}`] : ['Ladang minyak dirusak', `${L} dari ${h.ladang.length}`]);
-  return { judul, kisah: `${waktu} ${nasib}`.trim(), garis, selamat: h.satuanSelamat, ungsi: h.satuanUngsi, hilang: Math.max(0, h.satuanIkut - h.satuanSelamat), angka };
+  return { judul, kisah: `${sebab}${waktu} ${nasib}`.trim(), garis, selamat: h.satuanSelamat, ungsi: h.satuanUngsi, hilang: Math.max(0, h.satuanIkut - h.satuanSelamat), angka };
 }

@@ -262,7 +262,7 @@ export class Sim {
   // ------------------------------------------------------------ perintah
   /** Operasi serangan: jalur bebas dari garis sendiri ke tujuan. */
   serang(nat: number, p: [number, number][], unit: number[], jenis: Operasi['jenis'] = 'serang'): Operasi | null {
-    const uu = unit.map(i => this.uMap.get(i)).filter((u): u is Korps => !!u && u.nat === nat && u.keadaan !== 'laut');
+    const uu = unit.map(i => this.uMap.get(i)).filter((u): u is Korps => !!u && u.nat === nat && !this.diKapal(u));
     if (p.length < 2 || !uu.length) return null;
     let len = 0; for (let i = 1; i < p.length; i++) len += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     const e = p[p.length - 1]; let kota = ''; let bd = 130;
@@ -280,10 +280,10 @@ export class Sim {
   }
   batalkan(id: number) { const o = this.O.find(q => q.id === id); if (!o) return; for (const i of [...o.unit]) { const u = this.uMap.get(i); if (u) { this.lepasOp(u); if (this.laga) { if (o.jenis === 'tahan') u.wakil = true; this.laga.pulang(u); } } } o.status = 'selesai'; this.O = this.O.filter(q => q !== o); }
   /** Pindahkan korps ke suatu titik di wilayah kawan dan tahan di sana. */
-  pindahkan(u: Korps, x: number, y: number) { this.lepasOp(u); lupakan(u); u.keluar = undefined; if (this.laga) this.laga.lupa(u); if (!this.own(x, y, u.nat)) { const s = this.selKawan(x, y, u.nat, 5); if (s >= 0) { x = (s % this.D.gw + .5) * 10; y = (((s / this.D.gw) | 0) + .5) * 10; } } u.jaga = [x, y]; if (u.keadaan === 'laut') return; u.jalur = null; u.keadaan = 'garis'; u.lepas = 0; }
+  pindahkan(u: Korps, x: number, y: number) { this.lepasOp(u); lupakan(u); u.keluar = undefined; if (this.laga) this.laga.lupa(u); if (!this.own(x, y, u.nat)) { const s = this.selKawan(x, y, u.nat, 5); if (s >= 0) { x = (s % this.D.gw + .5) * 10; y = (((s / this.D.gw) | 0) + .5) * 10; } } u.jaga = [x, y]; if (this.diKapal(u)) return; u.jalur = null; u.keadaan = 'garis'; u.lepas = 0; }
   bebaskan(u: Korps) { u.jaga = null; u.keluar = undefined; this.lepasOp(u); this.laga?.lupa(u, true); if (u.keadaan !== 'laut') u.keadaan = 'garis'; }
   tambahUnit(o: Operasi, n: number) {
-    if (n > 0) { const c = this.terdekat(o.nat, o.ux, o.uy, 700).filter(u => !u.op && !u.jenderal === !o.wakil).slice(0, n); if (this.laga) this.laga.catatAsal(o, c); for (const u of c) { lupakan(u); u.op = o.id; u.jaga = null; u.jalur = null; u.keadaan = 'serang'; o.unit.push(u.id); } return c.length; }
+    if (n > 0) { const c = this.terdekat(o.nat, o.ux, o.uy, 700).filter(u => !u.op && !this.diKapal(u) && !u.jenderal === !o.wakil).slice(0, n); if (this.laga) this.laga.catatAsal(o, c); for (const u of c) { lupakan(u); u.op = o.id; u.jaga = null; u.jalur = null; u.keadaan = 'serang'; o.unit.push(u.id); } return c.length; }
     const b = o.unit.map(i => this.uMap.get(i)!).filter(Boolean).sort((a, c) => (a.tipe === 'arm' ? 1 : 0) - (c.tipe === 'arm' ? 1 : 0)).slice(0, -n); if (b.length >= o.unit.length) return 0; b.forEach(u => { this.lepasOp(u); this.laga?.pulang(u); }); return b.length;
   }
   terdekat(nat: number, x: number, y: number, r: number) { return this.U.filter(u => u.nat === nat && u.keadaan !== 'laut' && u.keadaan !== 'mundur' && Math.hypot(u.x - x, u.y - y) < r).sort((a, b) => Math.hypot(a.x - x, a.y - y) - (a.tipe === 'arm' ? 60 : 0) - Math.hypot(b.x - x, b.y - y) + (b.tipe === 'arm' ? 60 : 0)); }
@@ -339,6 +339,8 @@ export class Sim {
 
   /** daratan yang bersambung sudah diberi nomor */ kompDiSiap() { if (!this.komp) this.labelKomponen(); return !!this.komp; }
   /** di atas air dengan kapal: konvoi pendaratan maupun pengiriman biasa */ berlayar(u: Korps) { return u.keadaan === 'laut' || this.diLaut(u); }
+  /** Di perang pulau, satuan yang sedang menyeberang menyelesaikan pelayarannya dulu: perintah darat tidak boleh menghentikannya di tengah air. */
+  private diKapal(u: Korps) { return u.keadaan === 'laut' || !!this.pulau && this.diLaut(u); }
   private diLaut(u: Korps) { const c = this.sel(u.x, u.y); return !this.D.walk[c] && this.D.jenis[c] === 0; }
   private isiEmber() {
     this.ember.clear();
@@ -542,7 +544,10 @@ export class Sim {
   /** Korps pemain tidak dikirim menyeberang laut tanpa perintah, kecuali cadangan yang masih di tanah airnya: yang itu memang berangkat sendiri ke garis. */
   private bolehBerlayar(u: Korps) { return this.beraniLaut(u.nat) && !(this.siasat && this.dipegang(u) && (this.patuh || this.M.inti[this.sel(u.x, u.y)] !== u.nat)); }
   kirim(u: Korps, x: number, y: number, laut = true, sabar = 60000) {
-    if (this.laga) laut = false; if (this.antreJalan <= 0) return false; const d = Math.hypot(u.x - x, u.y - y); u.lepas = this.hari;
+    if (this.laga) laut = false; if (this.antreJalan <= 0) return false;
+    // di pantai pulau, tujuan yang jatuh di air digeser ke darat kawan terdekat; rutenya kalau tidak berakhir di laut
+    if (this.pulau) { const c = this.sel(x, y); if (!this.D.walk[c] && this.D.jenis[c] === 0) { const s = this.selKawan(x, y, u.nat, 6); if (s < 0) return false; x = (s % this.D.gw + .5) * 10; y = (((s / this.D.gw) | 0) + .5) * 10; } }
+    const d = Math.hypot(u.x - x, u.y - y); u.lepas = this.hari;
     if (d < 90 && this.lurusAman(u, x, y)) { u.tx = x; u.ty = y; return true; }
     if (this.pulau && !this.komp) this.labelKomponen(); const a = this.kompDi(u.x, u.y), b = this.kompDi(x, y), sedaratan = (a < 0 || b < 0 || a === b) && !(this.pulau && this.diLaut(u)); if (!laut && !sedaratan) return false;
     // rute laut yang gagal adalah pencarian termahal: paling banyak satu per langkah, dan yang buntu tidak dicoba lagi selama dua pekan
@@ -792,7 +797,9 @@ export class Sim {
   /** catat korps yang baru terputus dari jaringan suplai */
   private cekKepung(id: number) {
     const baru: Korps[] = [];
-    for (const u of this.U) if (u.nat === id && u.keadaan !== 'laut' && !u.evak) { const s = this.supDi(id, this.sel(u.x, u.y)); if (s <= .001) { if (!this.terkepung.has(u.id)) { this.terkepung.add(u.id); baru.push(u); } } else this.terkepung.delete(u.id); }
+    // konvoi yang masih di air belum punya jalur suplai darat: itu bukan kepungan
+    for (const u of this.U) if (u.nat === id && this.diKapal(u)) this.terkepung.delete(u.id);
+    for (const u of this.U) if (u.nat === id && !this.diKapal(u) && !u.evak) { const s = this.supDi(id, this.sel(u.x, u.y)); if (s <= .001) { if (!this.terkepung.has(u.id)) { this.terkepung.add(u.id); baru.push(u); } } else this.terkepung.delete(u.id); }
     while (baru.length) { const a0 = baru.pop()!; const g = [a0]; for (let i = baru.length - 1; i >= 0; i--) if (g.some(q => Math.hypot(q.x - baru[i].x, q.y - baru[i].y) < 170)) g.push(...baru.splice(i, 1)); let x = 0, y = 0, j = 0; for (const u of g) { x += u.x; y += u.y; j += u.men; } if (this.hari > 2 && j > (this.laga ? 3e4 : T.skala?.kepung ?? 6e4)) this.kej.push({ t: 'kepung', x: x / g.length, y: y / g.length, jiwa: Math.round(j / 1000) * 1000, nat: id }); }
   }
   private terhubung(o: number, j: number) { const a = this.jarakSup[o]; return !a?.length || a[j] < 1e8; }

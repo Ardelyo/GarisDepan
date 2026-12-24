@@ -220,6 +220,8 @@
 }
 @media (max-height: 460px) and (min-aspect-ratio: 1/1) {
   .judul { font-size: 26vh; } .menu { gap: 16px; } .menu.perang { gap: 0; } .benua button { min-height: 48px; } .gd .sk-perang { min-height: 72px; padding: 8px 0 9px; } .alat { width: 62px; font-size: 13px !important; } .alat canvas { width: 54px; height: 54px; } .alat .ik { height: 54px; } .alat.besar { width: 80px; } .alat.besar canvas { width: 74px; height: 74px; } .alat.besar .ik { height: 74px; } .legenda { grid-template-columns: 1fr 1fr; } .k-korps .ukur { grid-template-columns: auto 1fr auto auto 1fr auto; gap: 7px 9px; } .k-menu { width: 600px; max-width: calc(100vw - 16px - var(--al) - var(--ar)); } .pilihan > .inisiatif { grid-column: 3; grid-row: 1 / span 2; } .k-menu .arti { font-size: 14px; } .pilih-bawah { align-content: start; gap: 9px; width: 370px; } .pilih-nama { gap: 10px; } .pilih-nama canvas { width: 46px; height: 46px; } .pilih-nama h2 { font-size: 27px; } .pilih-nama p { font-size: 14px; line-height: 1.25; margin-top: 2px; } .pilih-bawah { padding-top: 6px; padding-bottom: calc(10px + var(--ab)); } .pilih-bawah .utama { min-height: 50px; position: sticky; bottom: 0; } .imbang { gap: 1px 12px; font-size: 16px; }
+  /* layar pendek: tingkat kesulitan naik ke atas tabel kekuatan supaya tidak tertutup tombol pimpin */
+  .pilih-bawah > .imbang { order: 1; } .pilih-bawah > .utama { order: 2; }
   .kartu { padding: 10px 14px; max-height: calc(100% - 70px - var(--at)); } .kartu > .aksi:last-child { bottom: -10px; margin-bottom: -10px; padding-bottom: 10px; }
   /* kartu Pasukan muat tanpa digulir: dua jenis korps berdampingan */
   .latihan { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; } .ket { display: none; } .latihan .baris { grid-template-columns: 40px 1fr; padding: 8px 0 4px; align-content: start; } .latihan .baris canvas { width: 40px; height: 40px; } .latihan .baris b { font-size: 18px; } .latihan .baris p { font-size: 13px; } .latihan .baris .beli { grid-column: 1 / -1; min-height: 44px; } .dana, .antre { margin-bottom: 6px; } .kepala { margin-bottom: 6px; } .latihan ~ .aksi, .aksi { margin-top: 8px; } .kartu.k-pasukan .kepala p { display: none; } .kartu.k-pasukan .kepala { margin-bottom: 0; }
@@ -229,4 +231,9 @@
 /* HP pendek: lembar pilih negara dipadatkan supaya petanya tetap terlihat */
 @media (max-height: 720px) and (max-aspect-ratio: 9999/10000) { .pilih-bawah { padding-top: 8px; padding-bottom: calc(12px + var(--ab)); gap: 9px; } .jajar { min-height: 62px; } .jajar button { padding: 2px 2px 4px !important; } .jajar canvas { width: 38px; height: 38px; } .pilih-nama canvas { display: none; } .pilih-nama h2 { font-size: 30px; } .pilih-nama p { font-size: 14.5px; line-height: 1.28; margin-top: 3px; } .imbang { font-size: 16px; gap: 1px 12px; } .imbang > :nth-child(n+10) { display: none; } .pilih-bawah .utama { min-height: 52px; } }
 @media (max-width: 359px) { .alat { width: 66px; } .alat.besar { width: 88px; } }
+/* HP pendek berdaftar front: kotak "Dijeda" mengalah (tombol jeda sudah menunjukkannya), dan selama ada kabar daftarnya tinggal satu baris */
+@media (max-height: 700px) {
+  .front ~ .dijeda.tampil { display: none; }
+  .berkabar .front button:nth-child(n+2) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { .kartu, .akhir, .gd .menahan { animation: none; } .menu.pergi { transition: none; } }

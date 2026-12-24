@@ -16,7 +16,7 @@ export class DaftarFront {
   get jumlah() { return this.baris.size; }
   /** @returns apakah susunannya berubah, jadi letak penghalang label perlu diukur lagi */
   segar(s: Sim): boolean {
-    const maks = this.K.W > this.K.H || this.K.H < 700 ? 3 : 4, layak = this.pantau.segar(s, 4).filter(b => b.keadaan !== 'terkepung' || s.U.some(u => s.apakahTerkepung(u) && !s.berlayar(u) && Math.hypot(u.x - b.x, u.y - b.y) < 330) /* konvoi di laut bukan kepungan */);
+    const maks = this.K.H < 700 ? 2 : this.K.W > this.K.H ? 3 : 4, layak = this.pantau.segar(s, 4).filter(b => b.keadaan !== 'terkepung' || s.U.some(u => s.apakahTerkepung(u) && !s.berlayar(u) && Math.hypot(u.x - b.x, u.y - b.y) < 330) /* konvoi di laut bukan kepungan */);
     // front jenderal cukup dua, supaya petanya tidak tertutup; yang sudah tertulis bertahan, tidak bergantian tiap beberapa jam
     const luar = layak.filter(b => !b.komando).sort((a, b) => +this.baris.has(b.id) - +this.baris.has(a.id)).slice(0, 2), F = layak.filter(b => b.komando || luar.includes(b)).slice(0, maks); // baris yang baru tertulis bertahan sedikitnya satu setengah hari, menggantikan calon yang belum tertulis
     for (const [id, q] of this.baris) if (s.hari - q.lahir < 1.5 && !F.some(b => b.id === id)) { const b = this.pantau.semua.find(z => z.id === id), k = F.reduce((a, z, i) => !this.baris.has(z.id) && !(z.komando && z.genting >= 2) ? i : a, -1); if (!b || F.length >= maks && k < 0) continue; if (F.length >= maks) F.splice(k, 1); F.push(b); }
@@ -42,7 +42,7 @@ export class DaftarFront {
   private pergi(x: number, y: number, r: number, id: number) { const K = this.K, [a, k, b, l] = K.tepi, z = Math.max(.34, Math.min(1.5, Math.min(K.W - k - l, K.H - a - b) * .5 / r)); this.asal = { id, x: this.asal?.x ?? K.x - (k - l) / 2 / K.z, y: this.asal?.y ?? K.y - (b - a) / 2 / K.z, z: this.asal?.z ?? K.z, ke: [x, y] }; K.terbang(x, y, z, .8); }
   /** kejadian di luar layar: anak panah dan namanya di tepi, beberapa detik saja. @returns false bila tempatnya sudah terlihat */
   tandai(teks: string, x: number, y: number, kunci = teks): boolean {
-    const [px, py] = this.K.kePx(x, y); if (px > 30 && py > 90 && px < this.K.W - 30 && py < this.K.H - 130) return false; const ada = this.tanda.find(q => q.kunci === kunci); if (ada) { ada.sampai = this.t + 8; return true; }
+    const [px, py] = this.K.kePx(x, y); const [a, k, b, l] = this.K.tepi; if (px > l + 20 && py > Math.max(90, a) && px < this.K.W - k - 20 && py < this.K.H - Math.max(130, b)) return false; const ada = this.tanda.find(q => q.kunci === kunci); if (ada) { ada.sampai = this.t + 8; return true; }
     const p = panah('arah'), e = tombol('', [p, el('span', '', teks)], () => { const b = [...this.baris.values()].find(q => `f${q.b.id}` === kunci); if (b) this.ketuk(b.b.id); else this.K.terbang(x, y, Math.max(this.K.z, .5)); this.buang(q); }); const q: Tepi = { x, y, e, panah: p, sampai: this.t + 8, kunci }; this.tepi.append(e); this.tanda.push(q); if (this.tanda.length > 2) this.buang(this.tanda[0]); return true;
   }
   private buang(q: Tepi) { this.tanda = this.tanda.filter(z => z !== q); q.e.classList.add('pergi'); setTimeout(() => q.e.remove(), 400); }
