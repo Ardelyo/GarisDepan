@@ -20,7 +20,7 @@ void main(){ vec2 p=(vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)-uC)/uR; float r2
 export class Bola {
   private gl: WebGL2RenderingContext; private p: WebGLProgram; private u: Uni; private t: WebGLTexture[] = []; lon = 0; lat = 0; private v = 0; r = 1; private tarik = false; private muncul = 0; siap = false; masuk = 0; private giliran = 0; private dibuang = false;
   /** teater yang menyala; saat berganti, yang lama padam dulu selagi bola berputar */ private F: Fokus; private nyala = 1;
-  /** 1 = bola mengecil dan bergeser memberi tempat bagi daftar perang */ ringkas = false; private rk = 0; /** terus diputar menghadap teaternya */ private hadap = false;
+  /** 1 = bola mengecil dan bergeser memberi tempat bagi daftar perang */ ringkas = false; /** gerakan dikurangi: tidak berputar sendiri */ diam = false; private rk = 0; /** terus diputar menghadap teaternya */ private hadap = false;
   constructor(private cv: HTMLCanvasElement, base: string, private fokus: Fokus) {
     this.F = fokus; this.lon = fokus.lon - .61; this.lat = Math.max(.24, fokus.kam - .24);
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('WebGL2 tidak tersedia'); this.gl = gl; this.p = null!; this.u = null!; this.bangun();
@@ -36,7 +36,7 @@ export class Bola {
   ke(f: Fokus) { this.fokus = f; this.hadap = true; this.v = 0; }
   gambar(dt: number, t: number) {
     const cv = this.cv, d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (!this.siap) return; const gl = this.gl;
-    this.muncul = Math.min(1, this.muncul + dt / .9); if (!this.tarik) { this.v *= Math.exp(-dt * 2.2); this.lon += (this.v + (this.masuk || this.hadap ? 0 : .018)) * dt; } else this.hadap = false;
+    this.muncul = Math.min(1, this.muncul + dt / .9); if (!this.tarik) { this.v *= Math.exp(-dt * 2.2); this.lon += (this.v + (this.masuk || this.hadap || this.diam ? 0 : .018)) * dt; } else this.hadap = false;
     const F = this.fokus; this.nyala = Math.max(0, Math.min(1, this.nyala + (this.F === F ? dt : -dt) * 3)); if (this.nyala <= 0) this.F = F; this.rk += ((this.ringkas ? 1 : 0) - this.rk) * (1 - Math.exp(-dt * 5));
     if (this.hadap && !this.masuk) { const a = 1 - Math.exp(-dt * 3.2); this.lon += rapat(F.lon - this.lon) * a; this.lat += (F.kam - .1 - this.lat) * a; }
     let k = 1; if (this.masuk) { this.masuk = Math.min(1, this.masuk + dt / 1.1); const e = this.masuk; k = 1 + e * e * e * 3.2; this.lon += rapat(F.lon + .04 - this.lon) * Math.min(1, dt * 5); this.lat += (F.kam - this.lat) * Math.min(1, dt * 5); }

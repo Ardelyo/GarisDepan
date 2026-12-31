@@ -1,5 +1,6 @@
 /** Kamera peta: pusat dalam km, skala piksel CSS per km. Semua gerak halus, tidak pernah melompat. */
 export class Kamera {
+  /** gerakan dikurangi: pindah langsung */ kilat = false;
   x = 2700; y = 1900; z = .3; W = 1; H = 1; dpr = 1;
   private vx = 0; private vy = 0; private tz = .3; private jx = 0; private jy = 0; private menzoom = false;
   private lintas: { t: number; d: number; x0: number; y0: number; z0: number; x1: number; y1: number; z1: number } | null = null;
@@ -23,7 +24,7 @@ export class Kamera {
   /** terbang ke titik, kurva S simetris seperti referensi (.45,0,.4,1) */
   terbang(x: number, y: number, z: number, d = .9) {
     z = Math.min(this.zMaks, Math.max(this.zMin, z)); const [a, k, b, l] = this.tepi;
-    this.vx = this.vy = 0; this.menzoom = false; this.lintas = { t: 0, d, x0: this.x, y0: this.y, z0: this.z, x1: x + (k - l) / 2 / z, y1: y + (b - a) / 2 / z, z1: z };
+    this.vx = this.vy = 0; this.menzoom = false; this.lintas = { t: 0, d: this.kilat ? .001 : d, x0: this.x, y0: this.y, z0: this.z, x1: x + (k - l) / 2 / z, y1: y + (b - a) / 2 / z, z1: z };
   }
   bingkai(x0: number, y0: number, x1: number, y1: number, d = .9) { const [a, k, b, l] = this.tepi; const z = Math.min((this.W - k - l) / Math.max(60, x1 - x0), (this.H - a - b) / Math.max(60, y1 - y0)); this.terbang((x0 + x1) / 2, (y0 + y1) / 2, z, d); }
   get terbangkah() { return !!this.lintas; }

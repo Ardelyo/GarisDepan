@@ -1,9 +1,10 @@
 /** Lapisan kanvas di atas peta: kota, panah operasi, angka pasukan di sepanjang garis, pion korps, efek. */
+import { lokal, tr, trNama } from '../bahasa/bahasa';
 import { halus, koalisi, type Rantai } from '../sim/garis';
 import { NEGARA, T as TEATER } from '../sim/negara';
 import type { Korps, Operasi, Sim } from '../sim/sim';
 import type { Kamera } from './kamera';
-import { AtlasPion, R_RINGKAS, type Bentuk } from './pion';
+import { aksenPihak, AtlasPion, R_RINGKAS, type Bentuk } from './pion';
 import { Satuan, type Papan } from './satuan';
 import { Efek } from './efek';
 import type { Tema } from './peta';
@@ -28,8 +29,10 @@ export interface Kotak { x: number; y: number; w: number; h: number }
 const tempatBaru = (sisi: number, s = .5): Tempat => ({ s, m: 1, a: 0, sisi, sT: s, mT: 1, aT: 1, sisiT: sisi, cek: 0, balik: false, baru: true });
 /** Warna panah operasi: milik sendiri, sekutu, musuh. Sengaja lepas dari aksen negara, karena aksen Jerman sama dengan warna garis depan. */
 export const WARNA_OPERASI = { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf3757' };
+/** biru dan jingga: tetap berbeda untuk semua jenis buta warna */
+export const pakaiWarnaOperasi = (aman: boolean) => { Object.assign(WARNA_OPERASI, aman ? { milik: '#2f8fe6', kawan: '#7cc0ee', musuh: '#ef8a1f' } : { milik: '#14a08f', kawan: '#46a85c', musuh: '#cf3757' }); };
 export const bentukNegara = (s: Sim, n: number): Bentuk => { const b = s.N[n].blok; if (NEGARA[n].kode === 'SU' || b === 'komintern') return 'kotak'; return b === 'poros' ? 'belah' : 'bulat'; };
-const rapi = (n: number) => Math.round(orang(n)).toLocaleString('id-ID');
+const rapi = (n: number) => Math.round(orang(n)).toLocaleString(lokal());
 
 /** pendaratan, atau korps yang dipindahkan ke pulau lain: keduanya menumpang kapal selama di atas air */
 const berlayar = (u: Korps) => u.keadaan === 'laut' || u.keadaan === 'jalan' && !!u.jalur;
@@ -137,8 +140,8 @@ export class Lapis {
       if (gelap) { c.fillStyle = 'rgba(40,34,26,.55)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       else { const g = r * 3.2; c.globalAlpha = .34; c.fillStyle = '#a5b1a2'; c.beginPath(); c.ellipse(x, y, g, g * .8, 0, 0, 7); c.fill(); c.globalAlpha = .9; c.fillStyle = '#dfe5dc'; c.beginPath(); c.arc(x, y, Math.max(1.2, r * .55), 0, 7); c.fill(); c.globalAlpha = 1; }
       if (ibu && z > .26) { c.strokeStyle = gelap ? 'rgba(40,34,26,.7)' : 'rgba(223,229,220,.8)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r * 1.9, 0, 7); c.stroke(); }
-      if (tj && k.x === tj[0] && k.y === tj[1]) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(k.n).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
-      c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = gelap ? 'rgba(246,243,234,.72)' : 'rgba(14,21,22,.62)'; c.strokeText(k.n, x, dy - 3.5); c.fillStyle = gelap ? '#2a2822' : besar ? '#cfd8d9' : asia ? '#b9c4c5' : '#a3b0b3'; c.fillText(k.n, x, dy - 3.5); c.globalAlpha = 1;
+      if (tj && k.x === tj[0] && k.y === tj[1]) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(trNama(k.n)).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
+      c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = gelap ? 'rgba(246,243,234,.72)' : 'rgba(14,21,22,.62)'; c.strokeText(trNama(k.n), x, dy - 3.5); c.fillStyle = gelap ? '#2a2822' : besar ? '#cfd8d9' : asia ? '#b9c4c5' : '#a3b0b3'; c.fillText(trNama(k.n), x, dy - 3.5); c.globalAlpha = 1;
     }
   }
   private namaNegara(s: Sim, dt: number) {
@@ -148,10 +151,10 @@ export class Lapis {
     }
     this.nama = this.nama.filter(q => q.ada || q.a > 0); const a = Math.max(0, Math.min(1, this.pulau.aktif ? (.34 - K.z) / .09 /* di dekat, yang dibaca satuan dan kotanya */ : (.62 - K.z) / .16)); if (a <= 0) return;
     c.textAlign = 'center'; c.textBaseline = 'middle';
-    const asia = this.rapat, besar = (q: Nama) => Math.min(38, q.r * K.z * 2.1 / Math.max(4, NEGARA[q.n].nama.length) * 1.9), isi: [number, number, number, number][] = [], utama = new Set<number>(); if (asia) this.nama.sort((a, b) => a.k - b.k || besar(b) - besar(a) || a.n - b.n);
+    const asia = this.rapat, besar = (q: Nama) => Math.min(38, q.r * K.z * 2.1 / Math.max(4, trNama(NEGARA[q.n].nama).length) * 1.9), isi: [number, number, number, number][] = [], utama = new Set<number>(); if (asia) this.nama.sort((a, b) => a.k - b.k || besar(b) - besar(a) || a.n - b.n);
     for (const q of this.nama) {
       if (q.a < .02) continue;
-      const t = NEGARA[q.n].nama; const fs = besar(q); if (fs < 9.5) continue; const [x, y] = K.kePx(q.x, q.y);
+      const t = trNama(NEGARA[q.n].nama); const fs = besar(q); if (fs < 9.5) continue; const [x, y] = K.kePx(q.x, q.y);
       if (asia) { // banyak negeri kecil berdekatan: nama yang lebih penting menang, pengulangan hanya bila nama utamanya di luar layar
         c.font = `800 ${fs}px Rokkitt`; const w = c.measureText(t).width * .56 + 3, b: [number, number, number, number] = [x - w, y - fs * .5, x + w, y + fs * .5], ada = b[2] > 12 && b[0] < K.W - 12 && b[3] > 0 && b[1] < K.H; const ok = ada && !(q.k && utama.has(q.n)) && !isi.some(p => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
         if (ok) { isi.push(b); utama.add(q.n); } const m = ok && !(this.pulau.aktif && this.pionLayar.some(p => p[0] > b[0] - 8 && p[0] < b[2] + 8 && p[1] > b[1] - 8 && p[1] < b[3] + 8)) ? 1 : 0; q.s = q.s === undefined ? m : q.s + (m - q.s) * (1 - Math.exp(-dt * 7)); if (q.s < .03) continue;
@@ -271,7 +274,7 @@ export class Lapis {
     const { c, K } = this, e = km[km.length - 1], [x, y] = K.kePx(e[0], e[1]), [x0, y0] = K.kePx(km[km.length - 2][0], km[km.length - 2][1]), g = Math.hypot(x - x0, y - y0) || 1, ux = (x - x0) / g, uy = (y - y0) / g; let kota = '', bd = 45; for (const k of s.D.kota) { const d = Math.hypot(k.x - e[0], k.y - e[1]); if (d < bd) { bd = d; kota = k.n; } }
     this.panah(km, Math.max(9, D * .4), '#f6f2e4', 1, .92 + .08 * Math.sin(this.t * 4), (this.t * .55) % 1.25);
     c.save(); const q = (this.t * .8) % 1; c.lineWidth = 2.4; c.strokeStyle = '#fff'; c.globalAlpha = 1 - q; c.beginPath(); c.arc(x, y, 9 + 20 * q, 0, 7); c.stroke(); c.globalAlpha = 1;
-    if (kota) { c.font = '700 20px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(kota).width / 2 + 6, X = Math.max(w + 4, Math.min(K.W - w - 4, x + ux * (18 + w * Math.abs(ux)))), Y = y + uy * 26 + (Math.abs(uy) < .5 ? (uy < 0 ? -20 : 20) * (1 - Math.abs(ux)) : 0); c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(7,13,14,.88)'; c.strokeText(kota, X, Y); c.fillStyle = '#fff'; c.fillText(kota, X, Y); }
+    if (kota) { c.font = '700 20px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(trNama(kota)).width / 2 + 6, X = Math.max(w + 4, Math.min(K.W - w - 4, x + ux * (18 + w * Math.abs(ux)))), Y = y + uy * 26 + (Math.abs(uy) < .5 ? (uy < 0 ? -20 : 20) * (1 - Math.abs(ux)) : 0); c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(7,13,14,.88)'; c.strokeText(trNama(kota), X, Y); c.fillStyle = '#fff'; c.fillText(trNama(kota), X, Y); }
     c.restore();
   }
   private labelPanah(dt: number, D: number) {
@@ -291,7 +294,7 @@ export class Lapis {
   }
   private lukisSketsa(k: Sketsa, D: number) {
     if (k.p.length < 2) return; if (k.jenis === 'tahan') this.garisTahan(k.p, D); else this.panah(k.p, Math.max(6, Math.min(16, D * .36)), k.warna === '#8f9896' ? k.warna : WARNA_OPERASI.milik, 1, .95); // abu-abu = perintah tidak sah
-    const e = this.K.kePx(...k.p[k.p.length - 1]); const { c } = this; c.save(); c.font = '700 17px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = k.teks.split('\n'), w = Math.max(...l.map(t => c.measureText(t).width)) + 20, h = 10 + l.length * 19; let x = Math.min(this.K.W - w / 2 - 8, Math.max(w / 2 + 8, e[0])), y = e[1] - 64 - h / 2; if (y - h / 2 < 60) y = e[1] + 70; c.fillStyle = '#dfe4db'; c.fillRect(x - w / 2, y - h / 2, w, h); l.forEach((t, i) => { c.fillStyle = i ? '#3c4a47' : k.nada; c.font = i ? '500 14px Barlow' : '700 17px "Barlow Condensed"'; c.fillText(t, x, y - h / 2 + 15 + i * 19); }); c.restore();
+    const e = this.K.kePx(...k.p[k.p.length - 1]); const { c } = this; c.save(); c.font = '700 17px "Barlow Condensed"'; c.textAlign = 'center'; c.textBaseline = 'middle'; const l = tr(k.teks).split('\n'), w = Math.max(...l.map(t => c.measureText(t).width)) + 20, h = 10 + l.length * 19; let x = Math.min(this.K.W - w / 2 - 8, Math.max(w / 2 + 8, e[0])), y = e[1] - 64 - h / 2; if (y - h / 2 < 60) y = e[1] + 70; c.fillStyle = '#dfe4db'; c.fillRect(x - w / 2, y - h / 2, w, h); l.forEach((t, i) => { c.fillStyle = i ? '#3c4a47' : k.nada; c.font = i ? '500 14px Barlow' : '700 17px "Barlow Condensed"'; c.fillText(t, x, y - h / 2 + 15 + i * 19); }); c.restore();
   }
   private reticle(b: { x: number; y: number; r: number }) { const { c, K } = this, [x, y] = K.kePx(b.x, b.y), r = b.r * K.z; c.save(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.setLineDash([10, 6]); c.lineDashOffset = -this.t * 20; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.setLineDash([]); c.beginPath(); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; c.moveTo(x + Math.cos(a) * (r - 8), y + Math.sin(a) * (r - 8)); c.lineTo(x + Math.cos(a) * (r + 8), y + Math.sin(a) * (r + 8)); } c.stroke(); c.restore(); }
 
@@ -348,7 +351,7 @@ export class Lapis {
       const n = q.n, pts = new Float32Array(n * 2); let pj = 0; for (let i = 0; i < n; i++) { const p = K.kePx(q.pts[i * 2], q.pts[i * 2 + 1]); pts[i * 2] = p[0]; pts[i * 2 + 1] = p[1]; if (i) pj += Math.hypot(p[0] - pts[i * 2 - 2], p[1] - pts[i * 2 - 1]); } const mun = Math.max(0, Math.min(1, (pj - 58) / 24)); if (mun <= 0) continue;
       const fs = Math.max(12.5, Math.min(27, 11 + pj * .028)), jr = Math.max(fs * .9 + 10, 78 * K.z + fs * .75 + D * .3), gl = this.tema === 1 ? 'rgba(50,36,28,.62)' : 'rgba(6,12,13,.72)';
       // A di kanan arah rantai = sisi positif
-      if (q.vl >= 1000) this.label(pts, n, q.ta, rapi(q.vl), fs, jr, campurPutih(NEGARA[q.aNat].aksen), gl, a * q.hidup * mun, 700, dt); if (q.vr >= 1000) this.label(pts, n, q.tb, rapi(q.vr), fs, jr, campurPutih(NEGARA[q.bNat].aksen), gl, a * q.hidup * mun, 700, dt);
+      if (q.vl >= 1000) this.label(pts, n, q.ta, rapi(q.vl), fs, jr, campurPutih(aksenPihak(q.aNat) ?? NEGARA[q.aNat].aksen), gl, a * q.hidup * mun, 700, dt); if (q.vr >= 1000) this.label(pts, n, q.tb, rapi(q.vr), fs, jr, campurPutih(aksenPihak(q.bNat) ?? NEGARA[q.bNat].aksen), gl, a * q.hidup * mun, 700, dt);
     }
   }
   private susunAngka(s: Sim) {

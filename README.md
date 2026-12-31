@@ -4,7 +4,7 @@ Strategi perang real-time untuk **satu pemain melawan NPC** di HP. Kamu menggamb
 
 ## Keadaan sekarang
 
-Versi 0.7.0 (31 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
+Versi 0.8.0 (31 Desember 2026): bahasa Indonesia dan Inggris, serta layar Setelan. Rencana berikutnya (misi dan perang bebas di bola dunia) ada di [`docs/RENCANA-0.8.md`](docs/RENCANA-0.8.md). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
 
 | Medan | Skenario |
 | --- | --- |

@@ -59,5 +59,7 @@ export const lihatSimpanan = () => lihat(KINI);
 export const lihatSebelumnya = () => lihat(DULU);
 /** Perang sebelumnya menjadi perang sekarang, dan sebaliknya. */
 export const tukarSimpanan = () => minta<unknown>(o => { const a = o.get(KINI); a.onsuccess = () => { const b = o.get(DULU); b.onsuccess = () => { if (!b.result) return; o.put(b.result, KINI); if (a.result) o.put(a.result, DULU); else o.delete(DULU); }; }; }, 'readwrite');
+/** Ganti kedua simpanan sekaligus; yang kosong dihapus. */
+export const pasangCadangan = (kini?: Berkas, dulu?: Berkas) => { urut++; return minta<unknown>(o => { if (dulu) o.put(dulu, DULU); else o.delete(DULU); return (kini ? o.put(kini, KINI) : o.delete(KINI)) as IDBRequest<unknown>; }, 'readwrite'); };
 export const hapusSimpanan = () => { urut++; return minta(o => o.delete(KINI), 'readwrite').catch(() => undefined); };
 export async function muat(D: Dunia, f: Berkas) { const m = new Uint8Array(f.medan); return pulihkan(D, f.sk, f.json, f.mentah ? m : new Uint8Array(await pipa(m, new DecompressionStream('gzip')))); }

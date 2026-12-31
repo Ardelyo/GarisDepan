@@ -16,7 +16,7 @@ async function gantiVersi() {
 
 async function buka() {
   if (pakaiSW && await gantiVersi().catch(() => false)) return;
-  const m = await (klasik ? import('./klasik') : import('./perang/masuk')); m.mulai(); try { sessionStorage.removeItem('gd-coba'); } catch { /* penyimpanan ditutup */ }
+  const m = await (klasik ? import('./klasik') : import('./perang/masuk')); await m.mulai(); try { sessionStorage.removeItem('gd-coba'); } catch { /* penyimpanan ditutup */ }
 }
 window.gdJalan = true;
 if (!window.gdTua) buka().catch(e => { console.error(e); window.gdGagal?.(e instanceof SyntaxError ? 'lama' : 'muat'); });

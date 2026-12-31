@@ -1,4 +1,5 @@
 /** Tombol dua langkah: ketukan pertama bertanya, ketukan berikutnya baru menjalankan. Dipakai untuk semua perintah yang tidak bisa ditarik kembali. */
+import { tr } from '../bahasa/bahasa';
 import { el } from './dasar';
 /** ms sesudah pertanyaan tampil, dan ms tanpa ketukan sama sekali, sebelum "ya" diterima */
 export const JEDA_TANYA = 700, JEDA_TENANG = 350;
@@ -18,5 +19,5 @@ export class Yakin {
 /** @param tanya isi tombol sesudah ketukan pertama */
 export function tombolYakin(kelas: string, isi: (Node | string)[] | string, tanya: () => (Node | string)[], aksi: () => void) {
   const y = new Yakin(), b = el('button', kelas, isi, { type: 'button' });
-  b.addEventListener('click', e => { e.stopPropagation(); const h = y.tekan(e.timeStamp, performance.now()); if (h === 'ya') aksi(); else if (h === 'tanya') { b.classList.add('yakin', 'menahan'); b.replaceChildren(...tanya()); setTimeout(() => b.classList.remove('menahan'), JEDA_TANYA); } }); return b;
+  b.addEventListener('click', e => { e.stopPropagation(); const h = y.tekan(e.timeStamp, performance.now()); if (h === 'ya') aksi(); else if (h === 'tanya') { b.classList.add('yakin', 'menahan'); b.replaceChildren(...tanya().map(q => typeof q === 'string' ? tr(q) : q)); setTimeout(() => b.classList.remove('menahan'), JEDA_TANYA); } }); return b;
 }

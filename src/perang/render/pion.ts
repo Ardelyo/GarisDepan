@@ -4,6 +4,17 @@ import type { Tipe } from '../sim/sim';
 export type Bentuk = 'bulat' | 'belah' | 'kotak';
 /** warna pion yang dipilih tangan, menurut teater: kode negara yang sama bisa berwarna lain di peta lain */
 const KHUSUS: Record<string, Record<string, [string, string]>> = { eropa: { DE: ['#19272d', '#3f7375'], SU: ['#4b222c', '#86594f'], UK: ['#2f5f39', '#6a8c47'], FR: ['#223a68', '#5f86c4'] }, asia: { JP: ['#5a1a26', '#a9505c'], CN: ['#0c3450', '#3f7fae'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], SU: ['#33264a', '#7b62a4'] }, asteng: { JP: ['#5a1a26', '#a9505c'], UK: ['#123f2a', '#3f8f63'], NL: ['#5e3d12', '#b98232'], US: ['#26376a', '#5f80c8'], TH: ['#4c4d12', '#9a9c38'], IC: ['#1f4a62', '#5590ab'] } };
+/** Warna menurut pihak, bukan negara (setelan untuk buta warna): kawan biru, musuh jingga, netral kelabu. null = warna negara. */
+const PIHAK: { isi: string; motif: string; aksen: string; peta: [string, string, string] }[] = [
+  { isi: '#123e6b', motif: '#4a90cf', aksen: '#6db4f0', peta: ['#1d5587', '#9cc4e4', '#2b6aa3'] }, { isi: '#3b4342', motif: '#79847f', aksen: '#b4bdb8', peta: ['#4a5452', '#cfd3c9', '#6b746f'] }, { isi: '#6e3606', motif: '#d98a35', aksen: '#f5a548', peta: ['#8f4f10', '#efb878', '#b2691c'] },
+];
+let pihak: number[] | null = null;
+/** @returns apakah ada yang berubah, jadi gambar tersimpan harus dibuat ulang */
+export function aturPihak(p: number[] | null): boolean { if (p === pihak || p && pihak && p.length === pihak.length && p.every((v, i) => v === pihak![i])) return false; pihak = p; return true; }
+const milikPihak = (nat: number) => pihak && nat > 0 ? PIHAK[pihak[nat] ?? 1] : null;
+export const aksenPihak = (nat: number) => milikPihak(nat)?.aksen;
+/** warna wilayah di peta: rona pihak, dengan sedikit warna asli supaya dua sekutu tetap bisa dibedakan */
+export function warnaPeta(nat: number, tema: number): string { const n = NEGARA[nat], q = milikPihak(nat); if (!q) return n.w[tema]; const a = parseInt(q.peta[tema].slice(1), 16), b = parseInt(n.w[tema].slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((a >> s) & 255) * .8 + ((b >> s) & 255) * .2).toString(16).padStart(2, '0')).join(''); }
 function campur(a: string, b: string, t: number) { const p = parseInt(a.slice(1), 16), q = parseInt(b.slice(1), 16); const f = (s: number) => Math.round(((p >> s) & 255) * (1 - t) + ((q >> s) & 255) * t); return `rgb(${f(16)},${f(8)},${f(0)})`; }
 type RGB = [number, number, number];
 const urai = (h: string): RGB => { const p = parseInt(h.slice(1), 16); return [p >> 16, (p >> 8) & 255, p & 255]; };
@@ -16,10 +27,10 @@ export interface WarnaDivisi { /** badan kotak, garis silang, dan tepi luarnya *
  */
 export function warnaDivisi(nat: number, tema: number): WarnaDivisi {
   const n = NEGARA[nat], geser = (w: RGB, ke: RGB, sah: (t: number) => boolean): RGB => { let q = w; for (let t = 0; t <= 1 && !sah(terang(q)); t += .04) q = w.map((v, i) => Math.round(v + (ke[i] - v) * t)) as RGB; return q; };
-  if (tema === 1) return { isi: geser(urai(KHUSUS[T.id]?.[n.kode]?.[0] ?? n.w[0]), [8, 14, 15], t => t <= .026), tinta: '#f3efe2', tepi: '#f6f3e8' };
-  return { isi: geser(urai(n.aksen), [246, 242, 228], t => t >= (tema === 2 ? .5 : .42)), tinta: '#10191a', tepi: '#0a1112' };
+  const q = milikPihak(nat); if (tema === 1) return { isi: geser(urai(q?.isi ?? KHUSUS[T.id]?.[n.kode]?.[0] ?? n.w[0]), [8, 14, 15], t => t <= .026), tinta: '#f3efe2', tepi: '#f6f3e8' };
+  return { isi: geser(urai(q?.aksen ?? n.aksen), [246, 242, 228], t => t >= (tema === 2 ? .5 : .42)), tinta: '#10191a', tepi: '#0a1112' };
 }
-export function warnaPion(nat: number): [string, string] { const n = NEGARA[nat]; return KHUSUS[T.id]?.[n.kode] ?? [campur(n.w[0], '#0c1213', .28), campur(n.w[0], n.aksen, .42)]; }
+export function warnaPion(nat: number): [string, string] { const n = NEGARA[nat], q = milikPihak(nat); return q ? [q.isi, q.motif] : KHUSUS[T.id]?.[n.kode] ?? [campur(n.w[0], '#0c1213', .28), campur(n.w[0], n.aksen, .42)]; }
 
 function bentukJalur(c: CanvasRenderingContext2D, b: Bentuk, r: number) {
   c.beginPath(); if (b === 'bulat') c.arc(0, 0, r, 0, 7); else if (b === 'kotak') { const s = r * .87; c.rect(-s, -s, s * 2, s * 2); } else { const s = r * 1.12; c.moveTo(0, -s); c.lineTo(s, 0); c.lineTo(0, s); c.lineTo(-s, 0); c.closePath(); }

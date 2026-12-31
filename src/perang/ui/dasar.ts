@@ -1,8 +1,9 @@
+import { tr } from '../bahasa/bahasa';
 type Anak = Node | string | null | undefined | false;
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, kelas = '', isi: Anak[] | string = [], sifat: Record<string, string | ((e: Event) => void)> = {}): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); if (kelas) e.className = kelas;
-  for (const [k, v] of Object.entries(sifat)) typeof v === 'function' ? e.addEventListener(k, v) : e.setAttribute(k, v);
-  if (typeof isi === 'string') e.textContent = isi; else for (const a of isi) if (a) e.append(a); return e;
+  for (const [k, v] of Object.entries(sifat)) typeof v === 'function' ? e.addEventListener(k, v) : e.setAttribute(k, k === 'aria-label' || k === 'title' || k === 'placeholder' ? tr(v) : v);
+  if (typeof isi === 'string') e.textContent = tr(isi); else for (const a of isi) if (a) e.append(typeof a === 'string' ? tr(a) : a); return e;
 }
 export const tombol = (kelas: string, isi: Anak[] | string, klik: () => void, label = '') => { const b = el('button', kelas, isi, { type: 'button', ...(label ? { 'aria-label': label } : {}) }); b.addEventListener('click', ev => { ev.stopPropagation(); klik(); }); return b; };
 /** Ikon garis tunggal 24x24, digambar khusus supaya setebal garis pion. */
