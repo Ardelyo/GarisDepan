@@ -1,4 +1,5 @@
 /** Daftar front di atas peta: tulisan polos, paling banyak empat baris. Ketuk untuk terbang ke sana, ketuk lagi untuk kembali. Front yang mendadak genting di luar layar juga diberi tanda di tepi. */
+import { tr, trNama } from '../bahasa/bahasa';
 import type { Kamera } from '../render/kamera';
 import { PantauFront, kataFront, type BarisFront } from '../sim/front';
 import type { Sim } from '../sim/sim';
@@ -12,7 +13,7 @@ interface Tepi { x: number; y: number; e: HTMLElement; panah: HTMLElement; sampa
 export class DaftarFront {
   readonly el = el('div', 'front'); readonly tepi = el('div', 'tepi-front'); private pantau = new PantauFront(); private baris = new Map<number, Baris>(); private tanda: Tepi[] = []; private urut = ''; private lalu = new Map<number, number>(); private t = 0;
   /** tempat kamera sebelum terbang, dan baris yang sedang dilihat */ private asal: { id: number; x: number; y: number; z: number; ke: [number, number] } | null = null;
-  constructor(private K: Kamera, private tenang: () => boolean, private terbang: (pulang: boolean) => void) { this.el.setAttribute('role', 'group'); this.el.setAttribute('aria-label', 'Daftar front'); }
+  constructor(private K: Kamera, private tenang: () => boolean, private terbang: (pulang: boolean) => void) { this.el.setAttribute('role', 'group'); this.el.setAttribute('aria-label', tr('Daftar front')); }
   get jumlah() { return this.baris.size; }
   /** @returns apakah susunannya berubah, jadi letak penghalang label perlu diukur lagi */
   segar(s: Sim): boolean {
@@ -24,8 +25,8 @@ export class DaftarFront {
     for (const [id, q] of this.baris) if (!ada.has(id)) { q.e.remove(); this.baris.delete(id); ubah = true; }
     for (const b of F) {
       let q = this.baris.get(b.id); if (!q) { const p = panah('arah'), n = el('b'), k = el('span'), e = tombol('', [n, k, p], () => this.ketuk(b.id)); q = { b, e, panah: p, nama: n, kata: k, putar: 0, lahir: s.hari }; this.baris.set(b.id, q); ubah = true; } q.b = b;
-      const balik = this.asal?.id === b.id, kata = balik ? 'kembali' : kataFront(b); if (q.nama.textContent !== b.nama) { q.nama.textContent = b.nama; ubah = true; } if (q.kata.textContent !== kata) { q.kata.textContent = kata; ubah = true; }
-      const gawat = (z: number) => b.komando && z >= 2 && (b.lawan || b.keadaan !== 'mendarat'); /* merah hanya untuk urusan pemain; front jenderal cukup tertulis */ q.e.classList.toggle('genting', gawat(b.genting)); q.e.classList.toggle('jauh', !b.komando); q.e.classList.toggle('balik', balik); q.e.setAttribute('aria-label', balik ? `${b.nama}, kembali ke tempat semula` : `${b.nama}, ${kataFront(b)}`);
+      const balik = this.asal?.id === b.id, kata = balik ? 'kembali' : kataFront(b); if (q.nama.textContent !== trNama(b.nama)) { q.nama.textContent = trNama(b.nama); ubah = true; } if (q.kata.textContent !== tr(kata)) { q.kata.textContent = tr(kata); ubah = true; }
+      const gawat = (z: number) => b.komando && z >= 2 && (b.lawan || b.keadaan !== 'mendarat'); /* merah hanya untuk urusan pemain; front jenderal cukup tertulis */ q.e.classList.toggle('genting', gawat(b.genting)); q.e.classList.toggle('jauh', !b.komando); q.e.classList.toggle('balik', balik); q.e.setAttribute('aria-label', tr(balik ? `${b.nama}, kembali ke tempat semula` : `${b.nama}, ${kataFront(b)}`));
       // tanda tepi hanya untuk yang baru saja menjadi genting, bukan yang sudah genting sejak tadi
       const dulu = this.lalu.get(b.id); if (dulu !== undefined && gawat(b.genting) && dulu < 2) this.tandai(b.nama, b.x, b.y, `f${b.id}`);
     }

@@ -2,6 +2,7 @@
  * Rupa perang kepulauan: konvoi dengan ombaknya, sekoci pendaratan, lapangan terbang, ladang minyak yang utuh atau terbakar,
  * pelabuhan pengungsian, gugus kapal, dan rancangan jenderal. Hanya membaca simulasi. Peta tanpa lapisan `kebun` tidak memakainya.
  */
+import { tr, trNama } from '../bahasa/bahasa';
 import type { Dunia, Kota, Lapangan } from '../sim/dunia';
 import { NEGARA, T, idN } from '../sim/negara';
 import { ISI, type Korps, type Sim } from '../sim/sim';
@@ -9,7 +10,7 @@ import type { Kamera } from './kamera';
 import type { Efek } from './efek';
 import { MedanKota } from './kota';
 import { lukisSumber } from './geografi';
-import { warnaDivisi } from './pion';
+import { aksenPihak, warnaDivisi } from './pion';
 
 type P2 = [number, number];
 type Kotak = [number, number, number, number];
@@ -61,9 +62,9 @@ export class RupaPulau {
       const besar = a > 2, r = Math.max(1.7, Math.min(5, (besar ? 3.1 : a === 2 ? 2.5 : 2) * Math.sqrt(z * 1.7)));
       if (terang) { c.globalAlpha = m; c.fillStyle = '#4b4234'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = 'rgba(250,247,238,.8)'; c.lineWidth = 1; c.stroke(); } else { c.globalAlpha = m * .3; c.fillStyle = '#a5b1a2'; c.beginPath(); c.ellipse(x, y, r * 2.7, r * 2.2, 0, 0, 7); c.fill(); c.globalAlpha = m * .92; c.fillStyle = '#e6ebe2'; c.beginPath(); c.arc(x, y, Math.max(1.3, r * .6), 0, 7); c.fill(); }
       if (ik && z > .2) { c.globalAlpha = m; c.strokeStyle = terang ? 'rgba(40,34,26,.75)' : 'rgba(223,229,220,.8)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r * 1.9, 0, 7); c.stroke(); } if (lewati && k.x === lewati[0] && k.y === lewati[1]) continue;
-      const fs = Math.max(11.5, Math.min(besar ? 24 : 18, (besar ? 14.5 : a === 2 ? 12.8 : 11.5) * Math.pow(z / .5, .42))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(k.n).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.4) dy = Math.min(dy, q[1] - R + 1);
+      const fs = Math.max(11.5, Math.min(besar ? 24 : 18, (besar ? 14.5 : a === 2 ? 12.8 : 11.5) * Math.pow(z / .5, .42))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(trNama(k.n)).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.4) dy = Math.min(dy, q[1] - R + 1);
       const b: Kotak = [x - w / 2 - 4, dy - fs, x + w / 2 + 4, dy + 1], td = teduh(...b) * m; if (td < .02 || isi.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) isi.push(b); c.globalAlpha = td;
-      c.lineWidth = 3; c.strokeStyle = terang ? 'rgba(246,243,234,.75)' : 'rgba(14,21,22,.66)'; c.strokeText(k.n, x, dy - 3.5); c.fillStyle = terang ? '#2a2822' : besar ? '#dbe2df' : '#bdc8c7'; c.fillText(k.n, x, dy - 3.5);
+      c.lineWidth = 3; c.strokeStyle = terang ? 'rgba(246,243,234,.75)' : 'rgba(14,21,22,.66)'; c.strokeText(trNama(k.n), x, dy - 3.5); c.fillStyle = terang ? '#2a2822' : besar ? '#dbe2df' : '#bdc8c7'; c.fillText(trNama(k.n), x, dy - 3.5);
       if (k.t?.includes('L') && z > .42) this.jangkar(c, x - w / 2 - 8, dy - 3.5 - fs * .34, Math.min(5.2, fs * .36), terang ? '#2a2822' : '#dbe2df', terang);
     } c.globalAlpha = 1;
   }
@@ -73,7 +74,7 @@ export class RupaPulau {
   /** Tanda tempat: lapangan terbang, ladang minyak, pelabuhan pengungsian. Dipanggil sesudah nama kota supaya menghindarinya. */
   tandaTempat(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number, isi: Kotak[], teduh: Teduh, pion: P2[], R: number) {
     const z = K.z, P = s.pulau, terang = tema === 1, kabut = terang ? 'rgba(246,243,234,.8)' : 'rgba(10,17,18,.7)', tulis = terang ? '#3a352b' : '#d5dcd2', bebas = (x: number, y: number, u: number) => !isi.some(p => x > p[0] - u * .8 && x < p[2] + u * .8 && y > p[1] - u * .8 && y < p[3] + u * .8) && !pion.some(p => Math.hypot(p[0] - x, p[1] - y) < R + u * .8), /** keterangan di kanan, kiri, atau bawah tandanya; tidak ditulis bila tidak ada yang kosong */
-      kata = (t: string, x: number, y: number, r: number, w = tulis) => { c.font = '500 11.5px Barlow'; const l = c.measureText(t).width, ok = (a: number, b: number) => !isi.some(p => a < p[2] && a + l > p[0] && b - 7 < p[3] && b + 7 > p[1]) && !pion.some(p => p[0] > a - R && p[0] < a + l + R && Math.abs(p[1] - b) < R + 6), di = ([[x + r + 3, y + .5], [x - r - 3 - l, y + .5], [x - l / 2, y + r + 9]] as P2[]).find(q => ok(q[0], q[1])); if (!di) return; [x, y] = di; isi.push([x, y - 7, x + l, y + 7]); c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = kabut; c.strokeText(t, x, y); c.fillStyle = w; c.fillText(t, x, y); };
+      kata = (t: string, x: number, y: number, r: number, w = tulis) => { c.font = '500 11.5px Barlow'; const l = c.measureText(tr(t)).width, ok = (a: number, b: number) => !isi.some(p => a < p[2] && a + l > p[0] && b - 7 < p[3] && b + 7 > p[1]) && !pion.some(p => p[0] > a - R && p[0] < a + l + R && Math.abs(p[1] - b) < R + 6), di = ([[x + r + 3, y + .5], [x - r - 3 - l, y + .5], [x - l / 2, y + r + 9]] as P2[]).find(q => ok(q[0], q[1])); if (!di) return; [x, y] = di; isi.push([x, y - 7, x + l, y + 7]); c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = kabut; c.strokeText(tr(t), x, y); c.fillStyle = w; c.fillText(tr(t), x, y); };
     /** tempat kosong terdekat di sekitar titiknya */ const cari = (x: number, y: number, u: number): P2 | null => { for (const [a, b] of [[1.6, 1.3], [-1.6, 1.3], [1.9, -.3], [-1.9, -.3], [0, 2.2], [2.4, 2.4], [-2.4, 2.4]]) if (bebas(x + a * u, y + b * u, u)) return [x + a * u, y + b * u]; return null; };
     this.tanda = []; if (P && z > .24) for (const q of P.daftarLadang()) {
       const [kx, ky] = K.kePx(q.x, q.y), u = Math.max(7, Math.min(11, 5.6 + z * 4)); if (kx < -30 || ky < -30 || kx > K.W + 30 || ky > K.H + 30) continue; const t = cari(kx, ky, u); if (!t) continue; const td = teduh(t[0] - u, t[1] - u, t[0] + u, t[1] + u) * Math.min(1, (z - .24) / .06); if (td < .05) continue; isi.push([t[0] - u, t[1] - u, t[0] + u, t[1] + u]);
@@ -167,4 +168,4 @@ export function rencanaSiap(s: Sim) {
 }
 const tinta = new Map<string, string>();
 /** aksen negara yang cukup kontras dengan laut di tema itu */
-function warnaTeks(nat: number, tema: number) { const k = `${NEGARA[nat].kode}${tema}${T.id}`; let w = tinta.get(k); if (!w) tinta.set(k, w = tema === 1 ? `rgb(${warnaDivisi(nat, 1).isi})` : NEGARA[nat].aksen); return w; }
+function warnaTeks(nat: number, tema: number) { const p = aksenPihak(nat); if (p) return tema === 1 ? `rgb(${warnaDivisi(nat, 1).isi})` : p; const k = `${NEGARA[nat].kode}${tema}${T.id}`; let w = tinta.get(k); if (!w) tinta.set(k, w = tema === 1 ? `rgb(${warnaDivisi(nat, 1).isi})` : NEGARA[nat].aksen); return w; }

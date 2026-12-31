@@ -2,6 +2,7 @@
  * Peta WebGL2. Satu lintasan layar penuh: medan, warna wilayah, sungai/rel/jalan, dan garis depan.
  * Isi wilayah dan garis depan berasal dari kontur B-spline yang sama di piksel yang sama, jadi mustahil ada celah di antaranya.
  */
+import { warnaPeta } from './pion';
 import type { Dunia } from '../sim/dunia';
 import type { Cuaca } from '../sim/cuaca';
 import type { Medan } from '../sim/medan';
@@ -395,7 +396,7 @@ export class PetaGL {
   private kirim(x0: number, y0: number, x1: number, y1: number) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, this.tMedan); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, this.D.gw); gl.texSubImage2D(gl.TEXTURE_2D, 0, x0, y0, x1 - x0, y1 - y0, gl.RGBA, gl.UNSIGNED_BYTE, this.buf, (y0 * this.D.gw + x0) * 4); gl.pixelStorei(gl.UNPACK_ROW_LENGTH, 0); }
   /** sisi: 0 kawan, 1 netral, 2 musuh; kilat 0..1 */
   setWarna(sisi: (n: number) => number, kilat: Float32Array, perang: Uint8Array) {
-    const w = this.warna; NEGARA.forEach((n, i) => { for (let t = 0; t < 3; t++) { const c = parseInt(n.w[t].slice(1), 16), q = (t * 64 + i) * 4; w[q] = c >> 16; w[q + 1] = (c >> 8) & 255; w[q + 2] = c & 255; w[q + 3] = 255; } const q = (3 * 64 + i) * 4; w[q] = [0, 128, 255][sisi(i)]; w[q + 1] = kilat[i] * 255; w[q + 3] = 255; });
+    const w = this.warna; NEGARA.forEach((_, i) => { for (let t = 0; t < 3; t++) { const c = parseInt(warnaPeta(i, t).slice(1), 16), q = (t * 64 + i) * 4; w[q] = c >> 16; w[q + 1] = (c >> 8) & 255; w[q + 2] = c & 255; w[q + 3] = 255; } const q = (3 * 64 + i) * 4; w[q] = [0, 128, 255][sisi(i)]; w[q + 1] = kilat[i] * 255; w[q + 3] = 255; });
     for (let i = 0; i < 4096; i++) this.perang[i] = perang[i] ? 255 : 0; if (!this.hilang) this.kirimWarna();
   }
   private kirimWarna() { const gl = this.gl; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.bindTexture(gl.TEXTURE_2D, this.tWarna); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 4, gl.RGBA, gl.UNSIGNED_BYTE, this.warna); gl.bindTexture(gl.TEXTURE_2D, this.tPerang); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 64, 64, gl.RED, gl.UNSIGNED_BYTE, this.perang); }

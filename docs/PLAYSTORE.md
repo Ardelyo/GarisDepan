@@ -29,7 +29,7 @@ Hasilnya `android/app/build/outputs/bundle/release/app-release.aab`. Tanpa varia
 
 Lewat GitHub: isi secret `GD_KEYSTORE_B64`, `GD_KEYSTORE_PASSWORD`, `GD_KEY_ALIAS`, `GD_KEY_PASSWORD`, lalu jalankan workflow **APK Android**. AAB muncul sebagai artifact `GarisDepan-aab`.
 
-Setiap unggahan harus bernomor lebih tinggi: naikkan `version` di `package.json` (0.7.0 menjadi kode 700).
+Setiap unggahan harus bernomor lebih tinggi: naikkan `version` di `package.json` (0.9.0 menjadi kode 900).
 
 ## 3. Play Console
 
@@ -43,7 +43,7 @@ Setiap unggahan harus bernomor lebih tinggi: naikkan `version` di `package.json`
 | Bagian | Jawaban |
 | --- | --- |
 | Kebijakan privasi | `https://ardelyo.github.io/GarisDepan/privasi.html` (baru terbuka sesudah perubahan ini masuk `main`) |
-| Keamanan data | Tidak mengumpulkan dan tidak membagikan data. Simpanan hanya di perangkat; cadangan otomatis Android milik pengguna sendiri. |
+| Keamanan data | Tidak mengumpulkan dan tidak membagikan data. Simpanan hanya di perangkat; cadangan otomatis Android milik pengguna sendiri. Menyalin simpanan ke berkas hanya terjadi atas perintah pengguna. |
 | Iklan / pembelian | Tidak ada |
 | Akses aplikasi | Semua fitur terbuka tanpa akun |
 | Izin | `INTERNET` (dipakai WebView) dan `VIBRATE` |
@@ -77,7 +77,41 @@ Gambar: `store/ikon-512.png`, `store/fitur-1024x500.png`, `store/layar-*.png` (1
 > • Jeda kapan saja; perintah tetap bisa diberikan
 > • Tiga tingkat kesulitan
 >
+> SESUAI SELERAMU
+> • Bahasa Indonesia dan Inggris
+> • Volume terpisah, ukuran tulisan, warna aman buta warna, tata letak tangan kiri, hemat baterai
+>
 > Tanpa iklan, tanpa pembelian, tanpa akun, dan bisa dimainkan tanpa internet. Perang tersimpan otomatis di HP-mu.
+
+### Halaman toko bahasa Inggris
+
+Di Play Console tambahkan terjemahan **English (United States) en-US**. Gambarnya boleh sama; tangkapan layar berbahasa Inggris bisa menyusul.
+
+**Short description** (max. 80 characters)
+
+> Draw an arrow, break the front line. Real-time strategy on historical maps.
+
+**Full description**
+
+> Garis Depan ("Front Line") is a real-time war strategy game on historical maps. Draw an arrow and your troops move: break through the line, surround the enemy, and take cities. Territory changes hands little by little, not tile by tile.
+>
+> THEATERS OF WAR
+> • Europe 1939 and the Eastern Front 1941
+> • China 1937 and Southeast Asia 1941
+> • Nusantara 1942: defend or take the Dutch East Indies
+> • Surabaya 1945: lead the Republic in the battle of 10 November
+>
+> HOW TO PLAY
+> • Drag an arrow to attack, draw a line to defend
+> • Two arrows that meet behind the enemy surround them
+> • Pause at any time and keep giving orders
+> • Three difficulty levels
+>
+> YOUR WAY
+> • Indonesian and English
+> • Separate volumes, text size, colour-blind safe colours, left-handed layout, battery saver
+>
+> No ads, no purchases, no account, and playable without internet. Your war is saved automatically on your phone. The turn-based classic mode is in Indonesian only.
 
 ## Belum diperiksa
 

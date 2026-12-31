@@ -4,7 +4,7 @@ Strategi perang real-time untuk **satu pemain melawan NPC** di HP. Kamu menggamb
 
 ## Keadaan sekarang
 
-Versi 0.7.0 (31 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
+Versi 0.9.0 (31 Desember 2026): 14 misi berbintang dan perang bebas, dipilih langsung di bola dunia. Rancangan dan batasnya ada di [`docs/RENCANA-0.8.md`](docs/RENCANA-0.8.md). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
 
 | Medan | Skenario |
 | --- | --- |
@@ -25,7 +25,10 @@ Bayangan lembut di belakang tulisan kiri atas dan tombol alat adalah bagian dari
 
 ## Cara main
 
-Pilih medan, perang, negara, dan tingkat kesulitan (Santai, Seimbang, Berat). Negara yang tidak ada di deretan pilihan bisa dipilih dengan mengetuknya di peta.
+Dari menu utama, buka bola dunia. Geser untuk memutar, cubit untuk mendekat, dan ketuk titiknya.
+
+- **Misi:** satu tujuan utama dan dua tujuan tambahan, masing-masing satu bintang. Misi berikutnya terbuka sesudah tujuan utama tercapai. Tingkatnya selalu Seimbang.
+- **Perang bebas:** pilih medan, perang, negara, dan tingkat kesulitan (Santai, Seimbang, Berat). **Atur perang** mengubah kekuatan dan keberanian lawan, pasukan awal, laju pasukan baru, batas waktu, dan warna negaramu. Negara yang tidak ada di deretan pilihan bisa dipilih dengan mengetuknya di peta.
 
 1. Tekan **Serang**, lalu tarik panah dari garismu ke sasaran. Pasukan terdekat ikut. Tulisan di ujung panah menunjukkan berapa yang ikut dan perbandingan kekuatannya.
 2. Tekan **Bertahan**, lalu gores garis yang harus dijaga.

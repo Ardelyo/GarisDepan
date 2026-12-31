@@ -1,4 +1,5 @@
 /** Langkah kedua layar pilih, di teater yang membagi negaranya: bagian mana yang dipegang pemain. Tulisan langsung di atas peta, dan petanya sendiri bisa diketuk. */
+import { tr } from '../bahasa/bahasa';
 import type { Kamera } from '../render/kamera';
 import { dalamPoligon } from '../sim/cuaca';
 import { daftarKomando, type DataKomando } from '../sim/komando';
@@ -34,9 +35,9 @@ export class LayarKomando {
   pilih(id: string | null) {
     this.id = id; const K = daftarKomando(NEGARA[this.nat].kode, this.s.sk.id), k = K.find(q => q.id === id) ?? null, semua = satuanKomando(this.s, this.nat, null).length, n = satuanKomando(this.s, this.nat, k).length;
     this.baris.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === (id ?? '')))); for (const q of this.nama) q.e.classList.toggle('kini', q.id === id) /* yang dipilih sudah menyala di peta dan tertulis di bawah; namanya tidak perlu menutupi pasukannya */;
-    this.kata.textContent = k?.teks ?? `Seluruh ${NEGARA[this.nat].nama}, dari ujung ke ujung. Lebih banyak yang harus diawasi sekaligus.`;
-    this.sisa.textContent = k ? `${n} ${satuan()}. ${semua - n > 0 ? `${semua - n} lagi dipimpin ${k.jenderal ?? 'jenderal'} dan bisa kamu ambil kapan saja.` : 'Tidak ada yang tersisa di luar bagian ini.'}` : `${semua} ${satuan()}, semuanya menunggu perintahmu.`;
-    const P = this.s.sk.peran, kode = NEGARA[this.nat].kode, p = (k ? P?.[`${kode}:${k.id}`] : undefined) ?? P?.[kode]; this.tugas.textContent = p ? `Tugas: ${p.teks}` : '';
+    this.kata.textContent = tr(k?.teks ?? `Seluruh ${NEGARA[this.nat].nama}, dari ujung ke ujung. Lebih banyak yang harus diawasi sekaligus.`);
+    this.sisa.textContent = tr(k ? `${n} ${satuan()}. ${semua - n > 0 ? `${semua - n} lagi dipimpin ${k.jenderal ?? 'jenderal'} dan bisa kamu ambil kapan saja.` : 'Tidak ada yang tersisa di luar bagian ini.'}` : `${semua} ${satuan()}, semuanya menunggu perintahmu.`);
+    const P = this.s.sk.peran, kode = NEGARA[this.nat].kode, p = (k ? P?.[`${kode}:${k.id}`] : undefined) ?? P?.[kode]; this.tugas.textContent = tr(p ? `Tugas: ${p.teks}` : '');
   }
   /** ketukan di peta: komando yang tanahnya disentuh */
   di(x: number, y: number): string | undefined { return daftarKomando(NEGARA[this.nat].kode, this.s.sk.id).find(k => dalamKomando(k, x, y))?.id; }

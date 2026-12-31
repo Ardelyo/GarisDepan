@@ -13,6 +13,7 @@ import { Cuaca } from './cuaca';
 import { Siasat } from './khusus';
 import type { Komando } from './komando';
 import { Laga, medanLaga, type KejadianLaga } from './laga';
+import type { JalanMisi } from './misi';
 import { pasangPeran, type Peran } from './peran';
 import { Pulau, type KejadianPulau } from './pulau';
 import { Satuan, msHari } from './skala';
@@ -52,6 +53,8 @@ export interface Negara {
   gugur: number; tertawan: number; ibu: number; nilai0: number; nilai: number; no: { inf: number; arm: number };
   antre: { tipe: Tipe; sisa: number; total: number }[]; ulang: Tipe | null; pikir: number; udara: number; lemah: number; /** industri kotor harian sebelum pemeliharaan */ kotor: number; /** hari pendaratan terakhir (NPC) */ mendarat?: number;
 }
+/** pengali: kekuatan dan keberanian lawan, pasukan awal dan laju bala bantuan pemain. `bebas`: tanpa tanggal akhir */
+export interface Aturan { kuat: number; berani: number; awal: number; bala: number; bebas: boolean; /** warna negara pemain, 0 = asli; hanya untuk gambar */ warna: number }
 export type Kejadian =
   | { t: 'kota'; kota: number; dari: number; ke: number; x: number; y: number }
   | { t: 'kepung'; x: number; y: number; jiwa: number; nat: number }
@@ -108,6 +111,8 @@ export class Sim {
   /** aturan khusus teater dan cuaca per sel; kosong di Eropa */ siasat: Siasat | null = null; /** aturan perang pulau; kosong bila teaternya tidak memintanya */ pulau: Pulau | null = null; cuaca: Cuaca | null = null;
   /** bagian negara yang dipegang pemain; null = semuanya */ komando: Komando | null = null;
   /** tujuan menurut peran pemain; null = syarat menang yang umum */ peran: Peran | null = null;
+  /** misi yang sedang dimainkan; menggantikan semua syarat akhir yang lain */ misi: JalanMisi | null = null;
+  /** perang bebas yang aturannya diubah pemain; null = aturan biasa */ aturan: Aturan | null = null;
   /** diisi oleh npc.ts */ pikirNPC: (s: Sim, n: Negara) => void = () => undefined;
 
   constructor(public D: Dunia, public sk: Skenario, benih = 7) {
@@ -132,6 +137,8 @@ export class Sim {
 
   /** Lanjut bermain setelah menang. */
   teruskan() { this.usai = null; this.lanjutBebas = true; }
+  /** Pasang aturan perang bebas sebelum hari pertama: pasukan awal pemain langsung disesuaikan. */
+  pasangAturan(a: Aturan) { this.aturan = a; if (a.awal !== 1) for (const u of this.U) if (this.N[u.nat].pemain) { u.men *= a.awal; u.men0 *= a.awal; u.tank *= a.awal; u.art *= a.awal; } if (a.bebas) this.lanjutBebas = true; }
   lanjutId() { this.idBaru = 1 + Math.max(0, ...this.U.map(u => u.id), ...this.O.map(o => o.id)); }
   // ------------------------------------------------------------ utilitas
   /** satuan ini menunggu perintah pemain, bukan jenderal */ dipegang(u: Korps) { return this.N[u.nat].pemain && !u.jenderal; }
@@ -141,7 +148,7 @@ export class Sim {
   kawan(a: number, b: number) { return a === b || this.sekutu[a * 64 + b] === 1; }
   milikDi(x: number, y: number) { return this.M.milik[this.sel(x, y)]; }
   // Soviet di tangan pemain mendapat kelonggaran lebih: tanpa itu ia kalah juga di tingkat Seimbang
-  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (u.mutu ?? 1) * (u.men0 / ISI[u.tipe].men) * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? this.laga ? this.laga.kaliLawan() : (this.sulit < .8 ? .68 : this.sulit < 1.2 ? .8 : 1) * (T.ringan[NEGARA[this.pemain].kode] ?? 1) : 1); }
+  dayaDasar(u: Korps) { return (u.tipe === 'arm' ? 1.5 : 1) * NEGARA[u.nat].mutu * (u.mutu ?? 1) * (u.men0 / ISI[u.tipe].men) * (this.pemain >= 0 && this.musuh(this.pemain, u.nat) ? this.laga ? this.laga.kaliLawan() : (this.sulit < .8 ? .68 : this.sulit < 1.2 ? .8 : 1) * (T.ringan[NEGARA[this.pemain].kode] ?? 1) * (this.aturan?.kuat ?? 1) : 1); }
   daya(u: Korps) { return this.dayaDasar(u) * (u.men / u.men0) * (.2 + .8 * u.org) * (.4 + .6 * u.sup) * (1 + .45 * u.xp); }
   jiwa(nat: number) { let s = 0; for (const u of this.U) if (u.nat === nat) s += u.men; return s; }
   musim() { if (T.iklim === 'tropis') return 0; const m = this.tanggal.getUTCMonth(), d = this.tanggal.getUTCDate() / 30, t = m + d; return t >= 11 || t < 2.2 ? 1 : t >= 10.2 ? (t - 10.2) / .8 : t < 3.2 ? 1 - (t - 2.2) : 0; }
@@ -155,7 +162,7 @@ export class Sim {
       n.dOrang += Math.sqrt(k.p) * 12 * (inti ? 1 : .22); n.dIndustri += Math.sqrt(k.p) * .0062 * (inti ? 1 : .3) * (EKONOMI[NEGARA[o].kode] ?? 1);
     });
     for (const n of this.N) n.kotor = n.dIndustri;
-    if (this.pemain >= 0) for (const n of this.N) if (this.musuh(this.pemain, n.id)) n.dIndustri *= this.sulit < .8 ? .75 : this.sulit < 1.2 ? .9 : 1.1;
+    if (this.pemain >= 0) for (const n of this.N) if (this.musuh(this.pemain, n.id)) n.dIndustri *= this.sulit < .8 ? .75 : this.sulit < 1.2 ? .9 : 1.1; if (this.pemain >= 0 && this.aturan) { const n = this.N[this.pemain]; n.dOrang *= this.aturan.bala; n.dIndustri *= this.aturan.bala; }
     for (const u of this.U) this.N[u.nat].dIndustri -= (u.tipe === 'arm' ? .28 : .14) * this.perawatan(u.nat) * (u.men0 / ISI[u.tipe].men);
     if (T.khusus?.pemasukan) for (const [k, p] of Object.entries(T.khusus.pemasukan)) { const n = this.N[idN(k)]; if (n?.hidup) { n.dOrang += p.orang; n.dIndustri += p.industri; } }
   }
@@ -814,7 +821,7 @@ export class Sim {
   }
   private harian() {
     this.siasat?.mulaiHari(); this.hitungNilai(); this.cariSerpihan(); const tepiKota = this.D.kota; for (const u of [...this.U]) if (u.keadaan === 'laut' && !u.op && !u.jalur) this.pulangLaut(u);
-    if (this.laga) { this.laga.harian(); this.laga.cekAkhir(); return; } // tidak ada yang menyerah, melatih, atau berdiplomasi
+    if (this.laga) { this.laga.harian(); if (this.misi) this.misi.cek(); else this.laga.cekAkhir(); return; } // tidak ada yang menyerah, melatih, atau berdiplomasi
     for (const n of this.N) {
       if (!n.hidup) continue;
       if (n.lemah > 0) { n.lemah += 1; continue; }
@@ -879,7 +886,7 @@ export class Sim {
     for (const q of this.N) if (q.hidup) q.ikut = this.N.some(z => z.hidup && this.musuh(q.id, z.id));
   }
   private cekAkhir() {
-    if (this.pemain < 0 || this.usai !== null) return; if (this.sk.peran && !this.lanjutBebas && pasangPeran(this)) { this.peran!.cek(); return; } const p = this.N[this.pemain];
+    if (this.pemain < 0 || this.usai !== null) return; if (this.misi && !this.lanjutBebas) { this.misi.cek(); return; } if (this.sk.peran && !this.lanjutBebas && pasangPeran(this)) { this.peran!.cek(); return; } const p = this.N[this.pemain];
     if (!p.hidup || p.lemah > 0) { this.usai = false; this.kej.push({ t: 'akhir', menang: false }); return; }
     // menang: tidak ada lagi kekuatan besar musuh bebuyutan (blok lain) yang hidup
     if (this.lanjutBebas) return;

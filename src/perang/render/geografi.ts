@@ -2,6 +2,7 @@
  * Rincian geografi yang hanya dibawa sebagian peta: nama laut, pulau, dan kawasan, serta penanda sumber daya.
  * Peta tanpa daftar sumber dan tanpa proyeksi (Eropa) tidak menggambar apa pun di sini.
  */
+import { tr, trNama } from '../bahasa/bahasa';
 import type { Dunia } from '../sim/dunia';
 import { T } from '../sim/negara';
 import type { Kamera } from './kamera';
@@ -45,11 +46,11 @@ export class Geografi {
     for (const q of this.nama) {
       const a = Math.min(1, (z - q.a) / Math.max(.03, q.a * .22), (q.b - z) / (q.b * .16)); if (a <= .02 || (z < .62 && !q.laut && negara.includes(q.t))) continue; // provinsi yang sedang berdiri sendiri sudah tertulis sebagai nama negara
       const [x, y0] = K.kePx(q.x, q.y), y = q.puncak ? y0 + 12 : y0; if (x < -120 || y < -60 || x > K.W + 120 || y > K.H + 60) continue;
-      const fs = Math.max(10.5, Math.min(q.u * 1.7, q.u * Math.pow(Math.max(z, .12) / .3, .5))), jarak = fs * (q.laut ? .14 : .2); c.font = q.laut ? `italic 500 ${fs}px Barlow, sans-serif` : `600 ${fs}px "Barlow Condensed"`; c.letterSpacing = `${jarak}px`; const w = c.measureText(q.t).width / 2 + 3, C = Math.abs(Math.cos(q.r)), S = Math.abs(Math.sin(q.r)), hw = w * C + fs * .5 * S, hh = w * S + fs * .5 * C;
+      const fs = Math.max(10.5, Math.min(q.u * 1.7, q.u * Math.pow(Math.max(z, .12) / .3, .5))), jarak = fs * (q.laut ? .14 : .2); c.font = q.laut ? `italic 500 ${fs}px Barlow, sans-serif` : `600 ${fs}px "Barlow Condensed"`; c.letterSpacing = `${jarak}px`; const w = c.measureText(trNama(q.t)).width / 2 + 3, C = Math.abs(Math.cos(q.r)), S = Math.abs(Math.sin(q.r)), hw = w * C + fs * .5 * S, hh = w * S + fs * .5 * C;
       const b: Kotak = [x - hw, y - hh, x + hw, y + hh], td = teduh(...b); if (td < .05) continue;
       // nama miring diperiksa di beberapa titik sepanjang tulisannya, bukan dengan kotak besar yang mengelilinginya
       const n = Math.max(2, Math.ceil(w * 2 / fs / 1.6)); let kena = false; for (let i = 0; i < n && !kena; i++) { const d = (i / (n - 1) - .5) * 2 * (w - fs * .4), X = x + Math.cos(q.r) * d, Y = y + Math.sin(q.r) * d; kena = isi.some(p => X > p[0] - fs * .45 && X < p[2] + fs * .45 && Y > p[1] - fs * .45 && Y < p[3] + fs * .45); } if (kena) continue;
-      c.save(); c.translate(x, y); if (q.r) c.rotate(q.r); c.globalAlpha = a * td * (q.laut ? .74 : .62); if (!q.laut) { c.lineWidth = fs * .2; c.strokeStyle = tema === 1 ? 'rgba(250,247,238,.45)' : 'rgba(8,14,15,.4)'; c.strokeText(q.t, 0, 0); } c.fillStyle = q.laut ? tema === 1 ? '#5a7796' : tema === 0 ? '#9fc0c4' : '#7f8ea3' : tema === 1 ? '#4a4437' : '#c9d2ca'; c.fillText(q.t, 0, 0); if (q.puncak) { c.beginPath(); c.moveTo(0, -fs * 1.35); c.lineTo(fs * .42, -fs * .7); c.lineTo(-fs * .42, -fs * .7); c.closePath(); if (q.puncak > 1) c.fill(); else { c.lineWidth = 1.2; c.strokeStyle = c.fillStyle; c.stroke(); } } c.restore();
+      c.save(); c.translate(x, y); if (q.r) c.rotate(q.r); c.globalAlpha = a * td * (q.laut ? .74 : .62); if (!q.laut) { c.lineWidth = fs * .2; c.strokeStyle = tema === 1 ? 'rgba(250,247,238,.45)' : 'rgba(8,14,15,.4)'; c.strokeText(trNama(q.t), 0, 0); } c.fillStyle = q.laut ? tema === 1 ? '#5a7796' : tema === 0 ? '#9fc0c4' : '#7f8ea3' : tema === 1 ? '#4a4437' : '#c9d2ca'; c.fillText(trNama(q.t), 0, 0); if (q.puncak) { c.beginPath(); c.moveTo(0, -fs * 1.35); c.lineTo(fs * .42, -fs * .7); c.lineTo(-fs * .42, -fs * .7); c.closePath(); if (q.puncak > 1) c.fill(); else { c.lineWidth = 1.2; c.strokeStyle = c.fillStyle; c.stroke(); } } c.restore();
       if (q.r) for (let i = 0; i < n; i++) { const d = (i / (n - 1) - .5) * 2 * (w - fs * .4), X = x + Math.cos(q.r) * d, Y = y + Math.sin(q.r) * d; isi.push([X - fs * .5, Y - fs * .5, X + fs * .5, Y + fs * .5]); } else isi.push(b);
     }
     c.restore();
@@ -61,7 +62,7 @@ export class Geografi {
       if (q.buka > tahun) continue; const a = Math.min(1, (z - (q.besar && q.j !== 'mineral' ? .36 : .66)) / .1); if (a <= .02) continue; let [x, y] = K.kePx(q.x, q.y); if (x < -20 || y < -20 || x > K.W + 20 || y > K.H + 20) continue; x += u * 1.5; y += u * 1.35;
       const td = teduh(x - u, y - u, x + u, y + u); if (td < .05 || isi.some(p => x > p[0] - u * .8 && x < p[2] + u * .8 && y > p[1] - u * .8 && y < p[3] + u * .8) || pion.some(p => Math.hypot(p[0] - x, p[1] - y) < R + u * .7)) continue;
       c.save(); c.translate(x, y); c.globalAlpha = a * td * .95; lukisSumber(c, q.j, u, tema); isi.push([x - u, y - u, x + u, y + u]);
-      const at = Math.min(1, (z - 1.05) / .15); if (at > .02 && !pion.some(p => p[0] + R * 1.7 > x + u && p[0] - R * 1.7 < x + u + 52 && p[1] + R * 2 > y - 7 && p[1] - R < y + 7)) { c.globalAlpha *= at; c.font = '500 11.5px Barlow'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = tema === 1 ? 'rgba(246,243,234,.75)' : 'rgba(10,17,18,.66)'; c.strokeText(q.j, u + 3, .5); c.fillStyle = tema === 1 ? '#3a352b' : '#d5dcd2'; c.fillText(q.j, u + 3, .5); } c.restore();
+      const at = Math.min(1, (z - 1.05) / .15); if (at > .02 && !pion.some(p => p[0] + R * 1.7 > x + u && p[0] - R * 1.7 < x + u + 52 && p[1] + R * 2 > y - 7 && p[1] - R < y + 7)) { c.globalAlpha *= at; c.font = '500 11.5px Barlow'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = tema === 1 ? 'rgba(246,243,234,.75)' : 'rgba(10,17,18,.66)'; c.strokeText(tr(q.j), u + 3, .5); c.fillStyle = tema === 1 ? '#3a352b' : '#d5dcd2'; c.fillText(tr(q.j), u + 3, .5); } c.restore();
     }
   }
 }

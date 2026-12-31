@@ -44,7 +44,7 @@ export function pikirNPC(s: Sim, n: Negara) {
   const siap = punya.filter(u => !u.op && !u.jalur && u.org > .62 && u.sup > .35 && u.keadaan === 'garis' && u.men > u.men0 * .55 && !u.tugas && !s.siasat?.dipesan(u));
   const batas = Math.max(1, Math.min(T.operasi[NEGARA[id].kode] ?? 2, Math.round(punya.length / (T.skala?.operasiPer ?? 11)))) + (s.sulit > 1.2 ? 1 : 0);
   if (ops.length < batas && siap.length > 2) {
-    const ag = T.agresif[NEGARA[id].kode] ?? .8, agresif = typeof ag === 'number' ? ag : s.hari > ag[1] ? ag[2] : ag[0];
+    const ag = T.agresif[NEGARA[id].kode] ?? .8, agresif = (typeof ag === 'number' ? ag : s.hari > ag[1] ? ag[2] : ag[0]) * (s.aturan && s.pemain >= 0 && s.musuh(id, s.pemain) ? s.aturan.berani : 1);
     const musim = s.musim() > .5 && T.gentarDingin.includes(NEGARA[id].kode) ? .7 : 1; let best: { k: Sektor; v: number; p: [number, number][]; kuat: number } | null = null;
     for (const k of S) {
       if (ops.some(o => Math.hypot(o.ux - k.x, o.uy - k.y) < 230)) continue;

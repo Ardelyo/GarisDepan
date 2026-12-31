@@ -8,9 +8,12 @@ const PENUH = .8, SUARA_MAKS = 14;
 /** pan -1 kiri .. 1 kanan; jauh 0 di tengah layar .. 1 di luar pandangan */
 export interface Letak { pan?: number; jauh?: number }
 
+type Jalur = 'efek' | 'suasana' | 'antarmuka';
 export class Audio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  /** volume per kelompok bunyi, 0..1 */
+  private vol = { efek: 1, suasana: 1, antarmuka: 1 }; private jalur: Record<Jalur, GainNode> | null = null;
   private buf = new Map<string, AudioBuffer>();
   private scribble: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
   private loop: { garis: GainNode; sengit: GainNode } | null = null;
@@ -32,6 +35,7 @@ export class Audio {
     // banyak ledakan bertumpuk: tanpa penahan, keluarannya pecah di speaker HP
     const tahan = c.createDynamicsCompressor(); tahan.threshold.value = -14; tahan.ratio.value = 6; tahan.attack.value = .004; tahan.release.value = .22;
     this.master.connect(tahan).connect(c.destination);
+    const buat = (k: Jalur) => { const g = c.createGain(); g.gain.value = this.vol[k]; g.connect(this.master!); return g; }; this.jalur = { efek: buat('efek'), suasana: buat('suasana'), antarmuka: buat('antarmuka') };
     const len = c.sampleRate * 1.5;
     this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
@@ -88,17 +92,19 @@ export class Audio {
     if (m) this.suspend(); else if (!this.asleep) this.resume();
   }
 
+  setVolume(v: Record<Jalur, number>) { this.vol = { ...v }; if (this.jalur && this.ctx) for (const k of ['efek', 'suasana', 'antarmuka'] as Jalur[]) this.jalur[k].gain.setTargetAtTime(v[k], this.ctx.currentTime, .03); }
+
   /** @returns apakah bunyinya benar-benar dimainkan */
-  private main(nama: string, g: number, o: { pan?: number; laju?: number; lp?: number } = {}): boolean {
+  private main(nama: string, g: number, o: { pan?: number; laju?: number; lp?: number; jalur?: Jalur } = {}): boolean {
     const b = this.buf.get(nama), c = this.ready(b?.duration ?? .3);
-    if (!c || !b || !this.master || this.hidup >= SUARA_MAKS) return false;
+    if (!c || !b || !this.jalur || !this.vol[o.jalur ?? 'efek'] || this.hidup >= SUARA_MAKS) return false;
     const t = c.currentTime, src = c.createBufferSource(), gain = c.createGain();
     src.buffer = b; src.playbackRate.value = o.laju ?? 1; gain.gain.value = g;
     let ujung: AudioNode = src;
     if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; ujung = ujung.connect(f); }
     ujung = ujung.connect(gain);
     if (o.pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); ujung = ujung.connect(p); }
-    ujung.connect(this.master);
+    ujung.connect(this.jalur[o.jalur ?? 'efek']);
     this.hidup++; src.onended = () => { this.hidup--; };
     src.start(t); return true;
   }
@@ -112,13 +118,13 @@ export class Audio {
   boom(intensity = .5, l: Letak = {}) { if ((l.jauh ?? 0) > .6) this.acak(JAUH, .25 + .4 * intensity, { pan: l.pan }, 260); else this.acak(LEDAK, .22 + .6 * intensity, l, 110); }
   meriam(l: Letak = {}) { this.acak(MERIAM, .3, l, 170); }
   senapan(l: Letak = {}) { this.acak(SENAPAN, .16, l, 120); }
-  sting(kind: keyof typeof STING) { const [n, g] = STING[kind]; this.main(n, g, kind === 'click' ? { laju: .96 + Math.random() * .08 } : {}); }
+  sting(kind: keyof typeof STING) { const [n, g] = STING[kind]; this.main(n, g, { jalur: 'antarmuka', ...(kind === 'click' ? { laju: .96 + Math.random() * .08 } : {}) }); }
   plane() { this.main('pesawat', .5, { laju: .94 + Math.random() * .12 }); }
 
   startScribble() {
     if (this.scribble) return;
     const c = this.ready(60);
-    if (!c || !this.master || !this.noiseBuf) return;
+    if (!c || !this.jalur || !this.noiseBuf) return;
     const src = c.createBufferSource();
     src.buffer = this.noiseBuf;
     src.loop = true;
@@ -128,7 +134,7 @@ export class Audio {
     bp.Q.value = 0.8;
     const gain = c.createGain();
     gain.gain.value = 0;
-    src.connect(bp).connect(gain).connect(this.master);
+    src.connect(bp).connect(gain).connect(this.jalur.antarmuka);
     src.start();
     this.scribble = { src, gain };
   }
@@ -147,8 +153,10 @@ export class Audio {
     const c = this.ctx!, b = this.buf.get(nama); if (!b) return null;
     const src = c.createBufferSource(), gain = c.createGain(); gain.gain.value = 0;
     src.buffer = b; src.loop = true; src.loopStart = TEPI / 2; src.loopEnd = src.loopStart + PERIODE[nama];
-    src.connect(gain).connect(this.master!); src.start(c.currentTime, src.loopStart); return gain;
+    src.connect(gain).connect(this.jalur!.suasana); src.start(c.currentTime, src.loopStart); return gain;
   }
+  /** potongan pendek suasana, untuk mendengar volumenya dari layar setelan */
+  contohSuasana() { const c = this.ready(1.8), b = this.buf.get('sengit'); if (!c || !b || !this.jalur) return; const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime; s.buffer = b; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.34, t + .15); g.gain.setValueAtTime(.34, t + 1.2); g.gain.linearRampToValueAtTime(0, t + 1.7); s.connect(g).connect(this.jalur.suasana); s.start(t, TEPI); s.stop(t + 1.75); }
   /** Suasana garis depan: 0 sunyi, 1 pertempuran besar di depan mata. Gemuruh jauh berganti menjadi tembakan sengit. */
   setIntensity(level: number) {
     const l = this.muted || this.asleep ? 0 : Math.max(0, Math.min(1, level));

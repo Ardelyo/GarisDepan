@@ -27,15 +27,18 @@
   </main>
   <script>
     (function () {
-      var ua = navigator.userAgent, v = /Chrome\/(\d+)/.exec(ua), os = /Android (\d+)/.exec(ua), n = v ? +v[1] : 0, $ = function (id) { return document.getElementById(id); }, utama = function () { location.replace('./'); }, sudah = false;
+      var ua = navigator.userAgent, v = /Chrome\/(\d+)/.exec(ua), os = /Android (\d+)/.exec(ua), n = v ? +v[1] : 0, $ = function (id) { return document.getElementById(id); }, utama = function () { location.replace('./'); }, sudah = false, en;
+      try { en = localStorage.getItem('gd-bahasa'); } catch (e) { /* penyimpanan ditutup */ }
+      en = en === 'en' || en !== 'id' && !/^(id|in|ms|jv|su)\b/i.test(navigator.language || 'id');
+      if (en) { document.documentElement.lang = 'en'; $('judul').innerHTML = 'WebView needs an update'; $('isi').innerHTML = 'Garis Depan needs Android System WebView version 87 or later. Update it in the Play Store, then open the game again.'; $('coba').innerHTML = 'Try again'; $('toko').innerHTML = 'Open in Play Store'; }
       $('coba').onclick = utama;
       if (os && +os[1] < 10) $('toko').href = 'market://details?id=com.android.chrome'; // Android 7 sampai 9: Chrome sendiri yang menjadi WebView
       if (n >= 87) {
         // Capacitor menebak versi dari paket Chrome dan kadang keliru; mesin yang sedang berjalan inilah yang benar
         try { sudah = sessionStorage.getItem('gd-galat') === '1'; sessionStorage.setItem('gd-galat', '1'); } catch (e) { sudah = true; }
         if (!sudah) return utama();
-        $('judul').innerHTML = 'Permainan gagal dimuat'; $('isi').innerHTML = 'Halaman utama tidak terbaca. Coba lagi, atau tutup lalu buka lagi permainannya. Perang yang tersimpan tetap aman.'; $('toko').style.display = 'none';
-      } else if (n) $('isi').innerHTML = 'Di perangkat ini terpasang versi ' + n + '; Garis Depan butuh Android System WebView versi 87 ke atas. Perbarui lewat Play Store, lalu buka lagi permainannya.';
+        $('judul').innerHTML = en ? 'The game failed to load' : 'Permainan gagal dimuat'; $('isi').innerHTML = en ? 'The main page could not be read. Try again, or close and reopen the game. Your saved war is safe.' : 'Halaman utama tidak terbaca. Coba lagi, atau tutup lalu buka lagi permainannya. Perang yang tersimpan tetap aman.'; $('toko').style.display = 'none';
+      } else if (n) $('isi').innerHTML = en ? 'This device has version ' + n + '; Garis Depan needs Android System WebView version 87 or later. Update it in the Play Store, then open the game again.' : 'Di perangkat ini terpasang versi ' + n + '; Garis Depan butuh Android System WebView versi 87 ke atas. Perbarui lewat Play Store, lalu buka lagi permainannya.';
     })();
   </script>
 </body>

@@ -2,6 +2,7 @@
  * Rupa pertempuran satu kota: nama kampung, gedung, jalan, dan air yang muncul menurut zoom; penanda gerbang; kapal di lepas pantai;
  * tembakan bantuan; api dan asap di tempat yang diperebutkan. Hanya dipakai peta yang membawa lapisan `bangunan`; peta lain tidak pernah masuk ke sini.
  */
+import { tr, trNama } from '../bahasa/bahasa';
 import type { Dunia } from '../sim/dunia';
 import type { Dukungan, KejadianLaga } from '../sim/laga';
 import { NEGARA, T } from '../sim/negara';
@@ -65,7 +66,7 @@ export class RupaKota {
       if (q.a <= .02 || q.t === lepas) continue; const [x, y] = K.kePx(q.x, q.y); if (x < -140 || y < -40 || x > K.W + 140 || y > K.H + 40) continue; const fs = this.huruf(q, z), b = this.kotak(c, q, x, y, fs, Math.max(0, q.s)), td = teduh(...b); if (td < .03) continue;
       const a = q.a * td * samar; if (a > .3) isi.push(b); c.strokeStyle = terang ? 'rgba(250,246,238,.78)' : 'rgba(12,16,17,.66)'; c.fillStyle = this.tinta(q.r, tema);
       if (q.r === 'gedung') { c.globalAlpha = a * .95; const w = Math.max(2.2, Math.min(3.4, 1.4 + z)); c.lineWidth = 2.4; c.strokeRect(x - w, y - w, w * 2, w * 2); c.fillRect(x - w, y - w, w * 2, w * 2); } else if (q.r === 'jembatan') this.jembatan(c, x, y, q, z, terang, a);
-      c.globalAlpha = a * (q.r === 'kampung' ? .8 : q.r === 'air' ? .85 : 1); c.lineWidth = fs * .24; c.textAlign = 'center'; const X = (b[0] + b[2]) / 2, Y = (b[1] + b[3]) / 2 + .5; c.strokeText(q.t, X, Y); c.fillText(q.t, X, Y); c.letterSpacing = '0px';
+      c.globalAlpha = a * (q.r === 'kampung' ? .8 : q.r === 'air' ? .85 : 1); c.lineWidth = fs * .24; c.textAlign = 'center'; const X = (b[0] + b[2]) / 2, Y = (b[1] + b[3]) / 2 + .5; c.strokeText(trNama(q.t), X, Y); c.fillText(trNama(q.t), X, Y); c.letterSpacing = '0px';
     }
     c.restore(); this.gerbang(c, K, s, tema, dt, teduh, isi); this.gambarRencana(c, K, s, tema, dt);
   }
@@ -74,7 +75,7 @@ export class RupaKota {
   private gaya(c: CanvasRenderingContext2D, r: Ragam, fs: number) { c.font = r === 'air' ? `italic 500 ${fs}px Barlow, sans-serif` : r === 'gedung' || r === 'jembatan' ? `600 ${fs}px "Barlow Condensed"` : `${r === 'kawasan' ? 700 : 600} ${fs}px "Barlow Condensed"`; c.letterSpacing = `${(r === 'kawasan' ? .07 : r === 'kampung' ? .05 : r === 'air' ? .08 : .01) * fs}px`; }
   /** kotak tulisan untuk satu sisi: 0 kanan, 1 kiri, 2 atas, 3 bawah; kawasan dan air duduk di tengah titiknya, atau naik turun sedikit */
   private kotak(c: CanvasRenderingContext2D, q: Tulisan, x: number, y: number, fs: number, s: number): Kotak {
-    this.gaya(c, q.r, fs); const w = c.measureText(q.t).width / 2 + 2, h = fs * .52, titik = q.r === 'gedung' || q.r === 'jembatan', j = q.r === 'jembatan' ? 5 + Math.max(4, (q.l / 2 + 1.5) * this.zLalu) : 7; let X = x, Y = y;
+    this.gaya(c, q.r, fs); const w = c.measureText(trNama(q.t)).width / 2 + 2, h = fs * .52, titik = q.r === 'gedung' || q.r === 'jembatan', j = q.r === 'jembatan' ? 5 + Math.max(4, (q.l / 2 + 1.5) * this.zLalu) : 7; let X = x, Y = y;
     if (titik) { if (s === 0) X += w + j; else if (s === 1) X -= w + j; else Y += (s === 2 ? -1 : 1) * (h + 6); } else Y += [0, -fs * .95, fs * .95, -fs * 1.9][s]; return [X - w, Y - h, X + w, Y + h];
   }
   /** garis depan, pion, dan panel tidak boleh tertutup nama: garisnya ditandai di petak layar 12 piksel */
@@ -88,7 +89,7 @@ export class RupaKota {
       if (!q.tuju && q.a <= .02) q.s = -1;
     }
     for (const q of this.J) { // satu tulisan tiap jalan, di ruas yang paling lurus dan masih kosong
-      q.tuju = 0; if (z < q.z * (q.a > .5 ? .96 : 1) || tampil.has(q.t)) continue; this.gaya(c, q.air ? 'air' : 'gedung', this.hurufAlur(q, z)); const fs = this.hurufAlur(q, z), w = (c.measureText(q.t).width + q.t.length * fs * .05) / z, sisa = q.L - w - 4; if (sisa < 0) continue;
+      q.tuju = 0; if (z < q.z * (q.a > .5 ? .96 : 1) || tampil.has(q.t)) continue; this.gaya(c, q.air ? 'air' : 'gedung', this.hurufAlur(q, z)); const fs = this.hurufAlur(q, z), w = (c.measureText(trNama(q.t)).width + trNama(q.t).length * fs * .05) / z, sisa = q.L - w - 4; if (sisa < 0) continue;
       const nilai = (d: number) => { const n = Math.max(3, Math.ceil(w * z / fs)), a0 = this.titik(q, d - w / 2), a1 = this.titik(q, d + w / 2), lurus = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]) / w; if (lurus < .93) return 9; for (let i = 0; i < n; i++) { const p = this.titik(q, d + w * (i / (n - 1) - .5)), [X, Y] = K.kePx(p[0], p[1]); if (p[0] < 4 || p[1] < 4 || p[0] > K.KW - 4 || p[1] > K.KH - 4 || X < 14 || Y < 14 || X > K.W - 14 || Y > K.H - 14 || !bebas([X - fs * .45, Y - fs * .5, X + fs * .45, Y + fs * .5], 2)) return 9; } const [X, Y] = K.kePx(...this.titik(q, d).slice(0, 2) as P2); return (1 - lurus) * 8 + Math.hypot(X - K.W / 2, Y - K.H / 2) / 900; };
       let b = -1, bv = 8; if (q.dT >= 0) { const v = nilai(q.dT); if (v < 8) { b = q.dT; bv = v - 1; } } if (b < 0) for (let i = 0, n = Math.min(14, Math.max(1, Math.round(sisa * z / 40))); i <= n; i++) { const d = 2 + w / 2 + sisa * i / n, v = nilai(d); if (v < bv) { bv = v; b = d; } }
       if (b < 0) continue; const [bx, by] = K.kePx(...this.titik(q, b).slice(0, 2) as P2); if (this.J.some(o => o !== q && o.t === q.t && o.tuju && Math.hypot(...((p: P2): P2 => [p[0] - bx, p[1] - by])(K.kePx(...this.titik(o, o.dT).slice(0, 2) as P2))) < 300)) continue; q.tuju = 1; q.dT = b; if (q.d < 0 || q.a <= .02) q.d = b; const n = Math.ceil(w * z / fs); for (let i = 0; i <= n; i++) { const p = this.titik(q, b + w * (i / n - .5)), [X, Y] = K.kePx(p[0], p[1]); terisi.push([X - fs * .5, Y - fs * .5, X + fs * .5, Y + fs * .5]); }
@@ -98,8 +99,8 @@ export class RupaKota {
   private titik(q: Alur, d: number): [number, number, number, number] { const { p, k } = q; let i = 1; while (i < k.length - 1 && k[i] < d) i++; const L = k[i] - k[i - 1] || 1e-6, t = (d - k[i - 1]) / L, dx = p[i * 2] - p[i * 2 - 2], dy = p[i * 2 + 1] - p[i * 2 - 1]; return [p[i * 2 - 2] + dx * t, p[i * 2 - 1] + dy * t, dx / L, dy / L]; }
   /** nama jalan dan kali mengikuti alurnya, huruf demi huruf */
   private sepanjang(c: CanvasRenderingContext2D, K: Kamera, q: Alur, tema: number, teduh: Teduh, samar: number) {
-    const z = K.z, fs = this.hurufAlur(q, z), sela = fs * .05; this.gaya(c, q.air ? 'air' : 'gedung', fs); c.letterSpacing = '0px'; const W = [...q.t].map(h => c.measureText(h).width + sela), tw = W.reduce((a, b) => a + b, 0), a0 = this.titik(q, q.d - tw / 2 / z), a1 = this.titik(q, q.d + tw / 2 / z), dx = a1[0] - a0[0], dy = a1[1] - a0[1], balik = Math.abs(dx) > Math.abs(dy) * .25 ? dx < 0 : dy > 0, e = balik ? -1 : 1, L: [string, number, number, number][] = [];
-    let a = -tw / 2, i = 0, td = 1; for (const h of q.t) { const d = q.d + (a + W[i] / 2) * e / z, p = this.titik(q, d - fs * .7 / z), r = this.titik(q, d + fs * .7 / z), [X, Y] = K.kePx((p[0] + r[0]) / 2, (p[1] + r[1]) / 2); L.push([h, X, Y, Math.atan2((r[1] - p[1]) * e, (r[0] - p[0]) * e)]); td = Math.min(td, teduh(X - 5, Y - 6, X + 5, Y + 6)); a += W[i++]; } if (td < .03) return;
+    const z = K.z, fs = this.hurufAlur(q, z), sela = fs * .05; this.gaya(c, q.air ? 'air' : 'gedung', fs); c.letterSpacing = '0px'; const W = [...trNama(q.t)].map(h => c.measureText(h).width + sela), tw = W.reduce((a, b) => a + b, 0), a0 = this.titik(q, q.d - tw / 2 / z), a1 = this.titik(q, q.d + tw / 2 / z), dx = a1[0] - a0[0], dy = a1[1] - a0[1], balik = Math.abs(dx) > Math.abs(dy) * .25 ? dx < 0 : dy > 0, e = balik ? -1 : 1, L: [string, number, number, number][] = [];
+    let a = -tw / 2, i = 0, td = 1; for (const h of trNama(q.t)) { const d = q.d + (a + W[i] / 2) * e / z, p = this.titik(q, d - fs * .7 / z), r = this.titik(q, d + fs * .7 / z), [X, Y] = K.kePx((p[0] + r[0]) / 2, (p[1] + r[1]) / 2); L.push([h, X, Y, Math.atan2((r[1] - p[1]) * e, (r[0] - p[0]) * e)]); td = Math.min(td, teduh(X - 5, Y - 6, X + 5, Y + 6)); a += W[i++]; } if (td < .03) return;
     c.globalAlpha = q.a * td * .92 * samar; c.textAlign = 'center'; c.lineWidth = fs * .3; c.strokeStyle = tema === 1 ? q.air ? 'rgba(232,240,246,.85)' : 'rgba(252,249,242,.9)' : q.air ? 'rgba(10,18,20,.6)' : 'rgba(14,16,16,.7)'; c.fillStyle = q.air ? this.tinta('air', tema) : tema === 1 ? '#5a4236' : '#d9cfbd';
     for (const f of [0, 1]) for (const [h, x, y, g] of L) { c.save(); c.translate(x, y); c.rotate(g); f ? c.fillText(h, 0, .5) : c.strokeText(h, 0, .5); c.restore(); }
   }
@@ -118,7 +119,7 @@ export class RupaKota {
   /** alat yang sedang dipegang pemain: 'tahan' memperlihatkan garis bernama yang masih dipegang, 'tembak' jangkauan meriam */ rencana: '' | 'tahan' | 'tembak' = ''; private aR = { tahan: 0, tembak: 0 };
   private gambarRencana(c: CanvasRenderingContext2D, K: Kamera, s: Sim, tema: number, dt: number) {
     const L = s.laga; if (!L) return; for (const k of ['tahan', 'tembak'] as const) this.aR[k] += ((this.rencana === k ? 1 : 0) - this.aR[k]) * (1 - Math.exp(-dt * 8)); const terang = tema === 1, halo = terang ? 'rgba(250,246,238,.85)' : 'rgba(10,14,15,.72)', tinta = terang ? '#2b2521' : '#f1ece0'; c.save(); c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'middle';
-    const tulis = (t: string, x: number, y: number, a: number, rata: CanvasTextAlign = 'left') => { c.setLineDash([]); c.letterSpacing = '0px'; c.globalAlpha = a; c.font = '700 16px "Barlow Condensed"'; c.textAlign = rata; c.lineWidth = 4; c.strokeStyle = halo; c.strokeText(t, x, y); c.fillStyle = tinta; c.fillText(t, x, y); };
+    const tulis = (t: string, x: number, y: number, a: number, rata: CanvasTextAlign = 'left') => { c.setLineDash([]); c.letterSpacing = '0px'; c.globalAlpha = a; c.font = '700 16px "Barlow Condensed"'; c.textAlign = rata; c.lineWidth = 4; c.strokeStyle = halo; c.strokeText(tr(t), x, y); c.fillStyle = tinta; c.fillText(tr(t), x, y); };
     if (this.denyut && (this.denyut.t -= dt) <= 0) this.denyut = null; const alur = (p: P2[]) => { c.beginPath(); p.forEach((q, i) => { const [x, y] = K.kePx(q[0], q[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); };
     if (this.lepasan) { const q = this.lepasan; q.t += dt; if (q.t > 1.6) this.lepasan = null; else { const a = Math.sin(Math.PI * Math.min(1, q.t / 1.6)); for (const [w, l] of [[halo, 9], [terang ? '#a11930' : '#ffb4a6', 4.5]] as [string, number][]) { c.globalAlpha = a; c.strokeStyle = w; c.lineWidth = l; alur(q.p); c.stroke(); } } }
     for (const q of this.rute) { q.t += dt; const a = Math.min(1, q.t * 5, (2.6 - q.t) * 2); if (a <= 0) continue; for (const [w, l] of [[halo, 4], [tinta, 1.7]] as [string, number][]) { c.globalAlpha = a * .9; c.strokeStyle = w; c.lineWidth = l; c.setLineDash([7, 6]); alur(q.p); c.stroke(); } c.setLineDash([]); } this.rute = this.rute.filter(q => q.t < 2.6);
@@ -145,12 +146,12 @@ export class RupaKota {
     for (const g of L) { const q = semua.find(p => p.t === g.nama) ?? semua.filter(p => Math.hypot(p.x - g.x, p.y - g.y) < 70)[0]; if (q) q.pakai = true; else { const d = [g.x, (this.D?.km[0] ?? 1e4) - g.x, g.y, (this.D?.km[1] ?? 1e4) - g.y], i = d.indexOf(Math.min(...d)); semua.push({ t: g.nama, x: g.x, y: g.y, ux: [-1, 1, 0, 0][i], uy: [0, 0, -1, 1][i], pakai: true }); } }
     c.save(); c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineCap = 'round';
     for (const q of semua) {
-      const [x, y] = K.kePx(q.x, q.y); if (x < -90 || y < -60 || x > K.W + 90 || y > K.H + 60 || (!q.pakai && K.z < 1.1)) continue; const n = q.pakai ? 1 : 0, w = 5 + n * 1.5, fs = q.pakai ? 14.5 : 12, t = q.t.replace(/ lewat .*/, ''); c.font = `600 ${fs}px "Barlow Condensed"`; const tw = c.measureText(t).width / 2; let gx = 0, gy = 0, X = 0, Y = 0, td = 0;
+      const [x, y] = K.kePx(q.x, q.y); if (x < -90 || y < -60 || x > K.W + 90 || y > K.H + 60 || (!q.pakai && K.z < 1.1)) continue; const n = q.pakai ? 1 : 0, w = 5 + n * 1.5, fs = q.pakai ? 14.5 : 12, t = q.t.replace(/ lewat .*/, ''); c.font = `600 ${fs}px "Barlow Condensed"`; const tw = c.measureText(tr(t)).width / 2; let gx = 0, gy = 0, X = 0, Y = 0, td = 0;
       // di tepi peta sering ada tombol: tandanya mundur menyusuri jalannya sampai ke tempat yang lapang
       for (let m = 9; m < 190 && td < .9; m += 12) { const p = this.keJalan(q.x - q.ux * m / K.z, q.y - q.uy * m / K.z, 16) ?? [q.x - q.ux * m / K.z, q.y - q.uy * m / K.z]; [gx, gy] = K.kePx(p[0], p[1]); td = 0; for (const [a, b] of q.ux ? [[20 + tw, -14], [20 + tw, 14]] : [[0, -27], [tw + 14, -4], [-tw - 14, -4]]) { const x0 = Math.max(tw + 8, Math.min(K.W - tw - 8, gx + a)), y0 = gy + b; let v = teduh(Math.min(x0 - tw, gx - 8), Math.min(y0 - 9, gy - 14), Math.max(x0 + tw, gx + 8), Math.max(y0 + 9, gy + 6)); const R = this.rintang; for (let i = 0; i < R.length; i += 3) if (Math.abs(R[i] - x0) < tw + R[i + 2] && Math.abs(R[i + 1] - y0) < 8 + R[i + 2]) v = Math.min(v, .5); if (v > td + .01) { td = v; X = x0; Y = y0; } if (td > .9) break; } } if (td < .03 || gx < -20 || gy < -20 || gx > K.W + 20 || gy > K.H + 20) continue; const a = td * (q.pakai ? .82 + .18 * this.aG : .55);
       c.globalAlpha = a; const panah = (o: number) => { const px = gx - q.ux * o, py = gy - q.uy * o; c.beginPath(); c.moveTo(px - q.ux * w * .8 - q.uy * w, py - q.uy * w * .8 - q.ux * w); c.lineTo(px, py); c.lineTo(px - q.ux * w * .8 + q.uy * w, py - q.uy * w * .8 + q.ux * w); c.stroke(); };
       if (q.pakai) { const tinta = terang ? '#2b2521' : '#f1ece0'; for (const o of [0, 7.5]) { c.lineWidth = 5; c.strokeStyle = terang ? 'rgba(252,249,242,.9)' : 'rgba(10,14,15,.75)'; panah(o); } for (const o of [0, 7.5]) { c.lineWidth = 2.2; c.strokeStyle = tinta; c.globalAlpha = a * (this.aG > .1 ? 1 - .45 * this.aG * (.5 + .5 * Math.sin(this.medan.t * 5 + o * .4)) : o ? .7 : 1); panah(o); } c.globalAlpha = a; }
-      if (K.z < .55) c.globalAlpha = a * (1 - this.aR.tahan); /* dari jauh nama garis yang disiapkan lewat tepat di sini */ c.textAlign = 'center'; c.lineWidth = 3.6; c.strokeStyle = terang ? 'rgba(250,246,238,.85)' : 'rgba(10,14,15,.72)'; c.strokeText(t, X, Y); c.fillStyle = terang ? '#2b2521' : '#efe9db'; c.fillText(t, X, Y); isi.push([X - tw - 4, Y - 11, X + tw + 4, Y + 11]);
+      if (K.z < .55) c.globalAlpha = a * (1 - this.aR.tahan); /* dari jauh nama garis yang disiapkan lewat tepat di sini */ c.textAlign = 'center'; c.lineWidth = 3.6; c.strokeStyle = terang ? 'rgba(250,246,238,.85)' : 'rgba(10,14,15,.72)'; c.strokeText(tr(t), X, Y); c.fillStyle = terang ? '#2b2521' : '#efe9db'; c.fillText(tr(t), X, Y); isi.push([X - tw - 4, Y - 11, X + tw + 4, Y + 11]);
     }
     c.restore();
   }
@@ -181,7 +182,7 @@ export class MedanKota {
   /** kebakaran di tempat ini, bila memang ada yang bisa terbakar */
   bakar(x: number, y: number, r = 1, paksa = false) {
     const D = this.D; if (!D) return; const i = Math.min(D.gh - 1, Math.max(0, Math.floor(y / 10))) * D.gw + Math.min(D.gw - 1, Math.max(0, Math.floor(x / 10))), padat = D.lapis?.bangunan?.[i] ?? 0; if (!D.walk[i] || (padat < 40 && D.hutan[i] < 30 && !paksa)) return;
-    if (this.api.length >= 3 + 11 * this.hemat || this.api.some(q => Math.hypot(q.x - x, q.y - y) < 13)) return; const s = this.benih++; this.api.push({ x, y, t: 0, d: 18 + 20 * acak(s), r: r * (.75 + .5 * acak(s + 3)) * (padat > 150 ? 1.15 : .9), s });
+    if (!this.hemat || this.api.length >= 3 + 11 * this.hemat || this.api.some(q => Math.hypot(q.x - x, q.y - y) < 13)) return; const s = this.benih++; this.api.push({ x, y, t: 0, d: 18 + 20 * acak(s), r: r * (.75 + .5 * acak(s + 3)) * (padat > 150 ? 1.15 : .9), s });
   }
   langkah(s: Sim, dt: number, efek: Efek) {
     this.t += dt; for (const l of [this.api, this.bekas, this.peluru, this.pesawat]) for (const q of l) q.t += dt;
