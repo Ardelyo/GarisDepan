@@ -4,7 +4,7 @@ Strategi perang real-time untuk **satu pemain melawan NPC** di HP. Kamu menggamb
 
 ## Keadaan sekarang
 
-Versi 0.6.1 (24 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
+Versi 0.7.0 (31 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](docs/KONSEP.md).
 
 | Medan | Skenario |
 | --- | --- |
@@ -15,7 +15,7 @@ Versi 0.6.1 (24 Desember 2026). Konsep dan arahnya ada di [`docs/KONSEP.md`](doc
 
 Yang belum:
 
-- Game belum pernah diverifikasi berjalan di HP Android sungguhan. Belum ada yang melaporkannya, dan emulator di lingkungan pengembang tidak pernah berhasil menampilkan game.
+- Game belum pernah diverifikasi di HP Android sungguhan. Yang sudah: semua medan dan mode klasik terbuka di emulator Android 14 (WebView 113).
 - Versi web terbit otomatis dari `main` (lihat Main online).
 - Belum ada rilis bertag di repo, jadi belum ada APK resmi untuk diunduh (lihat [Pasang di Android](#pasang-di-android)).
 
@@ -78,22 +78,22 @@ Perang tersimpan otomatis di perangkat. Saat memulai perang baru, satu perang se
 
 Syarat HP:
 
-- Android 6.0 atau lebih baru (`minSdkVersion` 23).
+- Android 7.0 atau lebih baru (`minSdkVersion` 24).
 - Android System WebView atau Chrome versi 87 ke atas. Yang lebih lama menampilkan halaman "WebView perlu diperbarui".
 - WebGL2 (OpenGL ES 3.0).
 
-Membangun APK butuh Node, JDK 21, dan Android SDK 35:
+Membangun APK butuh Node, JDK 21, dan Android SDK 36:
 
 ```bash
 npm install
 npm run apk
 ```
 
-Hasilnya di `android/app/build/outputs/apk/release/app-release.apk`. Nomor versi APK diambil dari `package.json`.
+Hasilnya di `android/app/build/outputs/apk/release/app-release.apk`. Nomor versi APK diambil dari `package.json`. Untuk Play Store, `npm run aab` menghasilkan AAB; langkah lengkapnya di [`docs/PLAYSTORE.md`](docs/PLAYSTORE.md).
 
 **Kunci tanda tangan.** Tanpa variabel lingkungan `GD_KEYSTORE`, APK ditandatangani kunci debug milik mesin yang membangunnya. APK dari mesin lain tidak bisa dipasang menimpa yang lama, dan mencopot aplikasi bisa berarti kehilangan simpanan perang. Untuk rilis, isi `GD_KEYSTORE`, `GD_KEYSTORE_PASSWORD`, `GD_KEY_ALIAS`, dan `GD_KEY_PASSWORD` (lihat [`android/app/build.gradle`](android/app/build.gradle)). APK kunci debug cukup untuk uji coba, belum untuk Play Store.
 
-Workflow [`android.yml`](.github/workflows/android.yml) membangun APK saat ada push ke `main`, tag `v*`, atau dijalankan manual, lalu menyimpannya sebagai artifact `GarisDepan-apk`. Pada tag, APK juga dilampirkan ke rilis. Kunci rilisnya dibaca dari secret `GD_KEYSTORE_B64` beserta sandi dan alias. Tanpa secret itu dipakai kunci debug yang disimpan di cache Actions.
+Workflow [`android.yml`](.github/workflows/android.yml) membangun APK saat ada push ke `main`, tag `v*`, atau dijalankan manual, lalu menyimpannya sebagai artifact `GarisDepan-apk`. Bila kunci rilis tersedia, AAB untuk Play ikut dibuat sebagai `GarisDepan-aab`. Pada tag, APK juga dilampirkan ke rilis. Kunci rilisnya dibaca dari secret `GD_KEYSTORE_B64` beserta sandi dan alias. Tanpa secret itu dipakai kunci debug yang disimpan di cache Actions.
 
 ## Menjalankan di komputer
 
@@ -157,6 +157,8 @@ tests/               uji simulasi, data peta, skenario, tampilan, simpanan, dan 
 ## Dokumen
 
 - [`docs/KONSEP.md`](docs/KONSEP.md): konsep game sekarang.
+- [`docs/PLAYSTORE.md`](docs/PLAYSTORE.md): langkah rilis ke Google Play.
+- [`docs/ASET.md`](docs/ASET.md): sumber suara dan gambar efek (semuanya CC0).
 - [`docs/ANALISIS.md`](docs/ANALISIS.md): bedah video referensi, pelajaran dari game sejenis, dan cara kerja mesin.
 - [`docs/riset/`](docs/riset/): catatan riset dan rancangan, bukan gambaran keadaan game.
 - [`docs/KLASIK.md`](docs/KLASIK.md): mode lama, hot-seat 2 sampai 8 orang, masih bisa dibuka lewat `#klasik`.

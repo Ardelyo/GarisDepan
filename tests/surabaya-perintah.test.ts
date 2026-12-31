@@ -1,4 +1,5 @@
 /** Perintah pemain di Surabaya: panah diambil dari garisnya sendiri, malam yang selesai saat fajar, cadangan yang menunggu, kantong yang menutup, dan hitungan akhir. */
+import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -11,7 +12,7 @@ import { Sim, type Korps } from '../src/perang/sim/sim';
 import { TEATER_SURABAYA as T } from '../src/perang/sim/teater-surabaya';
 import { isiHasil, kabarLaga, letihkah } from '../src/perang/ui/laga';
 
-const P = new URL('../public/peta/surabaya/', import.meta.url).pathname, J = JSON.parse(readFileSync(`${P}dunia.json`, 'utf8')), D = rakitDunia(J as never, new Uint8Array(gunzipSync(readFileSync(`${P}sel.dat`)))), A = T.laga!, ID = 1, IN = 2, g = D.gw;
+const P = fileURLToPath(new URL('../public/peta/surabaya/', import.meta.url)), J = JSON.parse(readFileSync(`${P}dunia.json`, 'utf8')), D = rakitDunia(J as never, new Uint8Array(gunzipSync(readFileSync(`${P}sel.dat`)))), A = T.laga!, ID = 1, IN = 2, g = D.gw;
 const buat = (benih: number, pemain = true, id = 'sby45') => { pasangTeater('surabaya'); const s = new Sim(D, T.skenario.find(k => k.id === id)!, benih); s.pikirNPC = pikirNPC; if (pemain) { s.pemain = ID; s.N[ID].pemain = true; } return s; };
 const jalan = (s: Sim, sampai: number, tiap?: () => void) => { while (s.hari < sampai && s.usai === null) { s.langkah(.05); tiap?.(); } }, kita = (s: Sim) => s.U.filter(u => u.nat === ID);
 const gores = (s: Sim, i: number) => { const a = artikan(s, A.garis[i].p.map(q => [...q] as P2), { tahan: true, kelompok: null, halus: 8 }); expect(a.sebab).toBe(''); return s.serang(ID, a.p, a.unit.map(u => u.id), 'tahan')!; };

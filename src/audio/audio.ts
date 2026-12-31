@@ -1,32 +1,49 @@
-/** Tiny WebAudio synth: artillery thuds, marker scribble, plane drone, ambient pad. No asset files. */
+/** Suara permainan: rekaman CC0 yang dirakit tools/aset/suara.py (sumbernya di docs/ASET.md), dan gesekan pensil yang disintesis. */
+const BERKAS = import.meta.glob('./berkas/*.mp3', { eager: true, query: '?url&no-inline', import: 'default' }) as Record<string, string>;
+const LEDAK = ['ledak1', 'ledak2', 'ledak3', 'ledak4'], MERIAM = ['meriam1', 'meriam2', 'meriam3'], JAUH = ['jauh1', 'jauh2', 'jauh3'], SENAPAN = ['senapan1', 'senapan2', 'senapan3'];
+/** detik salinan di kedua ujung berkas putaran (TEPI di suara.py): yang diputar tengahnya, jadi jeda dari penyandi MP3 tidak terdengar */
+const TEPI = .3, PERIODE = { garis: 20, sengit: 16 };
+const STING = { capture: ['rebut', .5], moment: ['genting', .6], curtain: ['tutup', .5], start: ['buka', .5], click: ['klik', .3], order: ['perintah', .5] } as const;
+const PENUH = .8, SUARA_MAKS = 14;
+/** pan -1 kiri .. 1 kanan; jauh 0 di tengah layar .. 1 di luar pandangan */
+export interface Letak { pan?: number; jauh?: number }
+
 export class Audio {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
+  private buf = new Map<string, AudioBuffer>();
   private scribble: { src: AudioBufferSourceNode; gain: GainNode } | null = null;
-  private pad: { gain: GainNode } | null = null;
+  private loop: { garis: GainNode; sengit: GainNode } | null = null;
   muted = false;
   private noiseBuf: AudioBuffer | null = null;
-  /** asleep = paused or in a menu: the drone fades out and the context is suspended, UI clicks may still wake it briefly */
+  /** asleep = paused or in a menu: the ambience fades out and the context is suspended, UI clicks may still wake it briefly */
   private asleep = false;
   private sleepTimer = 0;
   private level = -1;
+  private hidup = 0; private terakhir = new Map<string, number>(); private varian = new Map<string[], number>();
 
   private ensure() {
     if (this.ctx) return this.ctx;
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
-    this.ctx = new AC();
-    this.master = this.ctx.createGain();
-    this.master.gain.value = this.muted ? 0 : 0.6;
-    this.master.connect(this.ctx.destination);
-    const len = this.ctx.sampleRate * 1.5;
-    this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const c = this.ctx = new AC();
+    this.master = c.createGain();
+    this.master.gain.value = this.muted ? 0 : PENUH;
+    // banyak ledakan bertumpuk: tanpa penahan, keluarannya pecah di speaker HP
+    const tahan = c.createDynamicsCompressor(); tahan.threshold.value = -14; tahan.ratio.value = 6; tahan.attack.value = .004; tahan.release.value = .22;
+    this.master.connect(tahan).connect(c.destination);
+    const len = c.sampleRate * 1.5;
+    this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
     const d = this.noiseBuf.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (const [jalur, url] of Object.entries(BERKAS)) void this.muat(c, jalur.slice(jalur.lastIndexOf('/') + 1, -4), url);
     // nothing on the native side stops a WebView from playing in the background, so do it here for both modes
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.suspend(); else if (!this.asleep) this.resume(); });
-    return this.ctx;
+    return c;
   }
+  /** berkas yang gagal dibuka hanya membuat satu bunyi hilang, tidak pernah menghentikan permainan */
+  private async muat(c: AudioContext, nama: string, url: string) { try { this.buf.set(nama, await c.decodeAudioData(await (await fetch(url)).arrayBuffer())); } catch (e) { console.warn('suara tidak terbuka:', nama, e); } }
+
   private resume() {
     clearTimeout(this.sleepTimer);
     if (this.ctx && !this.muted && !document.hidden && this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
@@ -52,12 +69,11 @@ export class Audio {
     this.resume();
     if (this.asleep) this.suspendIn(600);
   }
-  /** Fade the drone to true silence, then stop the audio clock (no hum, no battery drain). */
+  /** Fade the ambience to true silence, then stop the audio clock (no hum, no battery drain). */
   tidur() {
     if (this.asleep) return;
     this.asleep = true;
-    this.level = -1;
-    if (this.ctx && this.pad) this.pad.gain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.1);
+    this.redam(.1);
     this.suspendIn(550);
   }
   bangun() {
@@ -68,78 +84,36 @@ export class Audio {
 
   setMuted(m: boolean) {
     this.muted = m;
-    if (this.master) this.master.gain.value = m ? 0 : 0.6;
+    if (this.master) this.master.gain.value = m ? 0 : PENUH;
     if (m) this.suspend(); else if (!this.asleep) this.resume();
   }
 
-  boom(intensity = 0.5) {
-    const c = this.ready(1);
-    if (!c || !this.master || !this.noiseBuf) return;
-    const t = c.currentTime;
-    const src = c.createBufferSource();
-    src.buffer = this.noiseBuf;
-    const lp = c.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(900, t);
-    lp.frequency.exponentialRampToValueAtTime(60, t + 0.6);
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.25 + intensity * 0.35, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
-    src.connect(lp).connect(g).connect(this.master);
-    src.start(t, Math.random());
-    src.stop(t + 1);
-    const o = c.createOscillator();
-    o.frequency.setValueAtTime(70, t);
-    o.frequency.exponentialRampToValueAtTime(30, t + 0.4);
-    const og = c.createGain();
-    og.gain.setValueAtTime(0.3 * intensity, t);
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    o.connect(og).connect(this.master);
-    o.start(t);
-    o.stop(t + 0.5);
+  /** @returns apakah bunyinya benar-benar dimainkan */
+  private main(nama: string, g: number, o: { pan?: number; laju?: number; lp?: number } = {}): boolean {
+    const b = this.buf.get(nama), c = this.ready(b?.duration ?? .3);
+    if (!c || !b || !this.master || this.hidup >= SUARA_MAKS) return false;
+    const t = c.currentTime, src = c.createBufferSource(), gain = c.createGain();
+    src.buffer = b; src.playbackRate.value = o.laju ?? 1; gain.gain.value = g;
+    let ujung: AudioNode = src;
+    if (o.lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = o.lp; ujung = ujung.connect(f); }
+    ujung = ujung.connect(gain);
+    if (o.pan) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); ujung = ujung.connect(p); }
+    ujung.connect(this.master);
+    this.hidup++; src.onended = () => { this.hidup--; };
+    src.start(t); return true;
+  }
+  /** satu dari beberapa rekaman, tidak pernah yang sama dua kali berturut-turut, dengan nada sedikit berbeda */
+  private acak(kelompok: string[], g: number, l: Letak, selang: number) {
+    const kini = performance.now(), k = kelompok[0]; if (kini - (this.terakhir.get(k) ?? -1e9) < selang) return;
+    const n = kelompok.length, i = ((this.varian.get(kelompok) ?? 0) + 1 + Math.floor(Math.random() * (n - 1))) % n, jauh = l.jauh ?? 0;
+    if (this.main(kelompok[i], g * (1 - .6 * jauh), { pan: (l.pan ?? 0) * .7, laju: .88 + Math.random() * .24, lp: jauh > .15 ? 9000 * (1 - jauh) ** 2 + 700 : 0 })) { this.varian.set(kelompok, i); this.terakhir.set(k, kini); }
   }
 
-  sting(kind: 'capture' | 'moment' | 'curtain' | 'click') {
-    const c = this.ready(kind === 'click' ? 0.3 : 1.1);
-    if (!c || !this.master) return;
-    const t = c.currentTime;
-    const notes = kind === 'moment' ? [220, 277, 330] : kind === 'capture' ? [440, 660] : kind === 'curtain' ? [330, 247] : [880];
-    notes.forEach((f, i) => {
-      const o = c.createOscillator();
-      o.type = kind === 'moment' ? 'sawtooth' : 'triangle';
-      o.frequency.value = f;
-      const g = c.createGain();
-      const st = t + i * (kind === 'moment' ? 0 : 0.07);
-      g.gain.setValueAtTime(0.0001, st);
-      g.gain.exponentialRampToValueAtTime(kind === 'click' ? 0.05 : 0.12, st + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, st + (kind === 'moment' ? 0.9 : 0.25));
-      const lp = c.createBiquadFilter();
-      lp.frequency.value = 2200;
-      o.connect(lp).connect(g).connect(this.master!);
-      o.start(st);
-      o.stop(st + 1);
-    });
-  }
-
-  plane() {
-    const c = this.ready(3.3);
-    if (!c || !this.master) return;
-    const t = c.currentTime;
-    const o = c.createOscillator();
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(90, t);
-    o.frequency.linearRampToValueAtTime(70, t + 3);
-    const lp = c.createBiquadFilter();
-    lp.frequency.value = 400;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(0.06, t + 1);
-    g.gain.linearRampToValueAtTime(0.0001, t + 3.2);
-    o.connect(lp).connect(g).connect(this.master);
-    o.start(t);
-    o.stop(t + 3.3);
-  }
+  boom(intensity = .5, l: Letak = {}) { if ((l.jauh ?? 0) > .6) this.acak(JAUH, .25 + .4 * intensity, { pan: l.pan }, 260); else this.acak(LEDAK, .22 + .6 * intensity, l, 110); }
+  meriam(l: Letak = {}) { this.acak(MERIAM, .3, l, 170); }
+  senapan(l: Letak = {}) { this.acak(SENAPAN, .16, l, 120); }
+  sting(kind: keyof typeof STING) { const [n, g] = STING[kind]; this.main(n, g, kind === 'click' ? { laju: .96 + Math.random() * .08 } : {}); }
+  plane() { this.main('pesawat', .5, { laju: .94 + Math.random() * .12 }); }
 
   startScribble() {
     if (this.scribble) return;
@@ -159,7 +133,7 @@ export class Audio {
     this.scribble = { src, gain };
   }
   scribbleSpeed(v: number) {
-    if (this.scribble && this.ctx) this.scribble.gain.gain.setTargetAtTime(Math.min(0.12, v * 0.004), this.ctx.currentTime, 0.03);
+    if (this.scribble && this.ctx) this.scribble.gain.gain.setTargetAtTime(Math.min(0.09, v * 0.003), this.ctx.currentTime, 0.03);
   }
   stopScribble() {
     if (!this.scribble) return;
@@ -168,33 +142,21 @@ export class Audio {
     if (this.asleep) this.suspendIn(400);
   }
 
-  /** Ambient drone whose intensity follows the number of active battles. 0 = silence, not a quiet hum. */
+  private redam(tau: number) { this.level = -1; if (this.ctx && this.loop) for (const g of [this.loop.garis, this.loop.sengit]) g.gain.setTargetAtTime(0, this.ctx.currentTime, tau); }
+  private putar(nama: 'garis' | 'sengit'): GainNode | null {
+    const c = this.ctx!, b = this.buf.get(nama); if (!b) return null;
+    const src = c.createBufferSource(), gain = c.createGain(); gain.gain.value = 0;
+    src.buffer = b; src.loop = true; src.loopStart = TEPI / 2; src.loopEnd = src.loopStart + PERIODE[nama];
+    src.connect(gain).connect(this.master!); src.start(c.currentTime, src.loopStart); return gain;
+  }
+  /** Suasana garis depan: 0 sunyi, 1 pertempuran besar di depan mata. Gemuruh jauh berganti menjadi tembakan sengit. */
   setIntensity(level: number) {
-    const target = this.muted || this.asleep || level <= 0 ? 0 : 0.015 + Math.min(0.05, level * 0.012);
+    const l = this.muted || this.asleep ? 0 : Math.max(0, Math.min(1, level));
     // called every frame: touch the automation timeline only when it really changes, and never create the context here (no user gesture yet)
-    if (!this.ctx || !this.master || Math.abs(target - this.level) < 0.0015 && (target > 0 || this.level === 0)) return;
-    const c = this.ctx;
-    if (!this.pad) {
-      if (!target) return;
-      const gain = c.createGain();
-      gain.gain.value = 0;
-      gain.connect(this.master);
-      for (const f of [55, 82.4, 110, 164.8]) {
-        const o = c.createOscillator();
-        o.type = 'sine';
-        o.frequency.value = f;
-        const lfo = c.createOscillator();
-        lfo.frequency.value = 0.1 + Math.random() * 0.2;
-        const lg = c.createGain();
-        lg.gain.value = 2;
-        lfo.connect(lg).connect(o.frequency);
-        o.connect(gain);
-        o.start();
-        lfo.start();
-      }
-      this.pad = { gain };
-    }
-    this.level = target;
-    this.pad.gain.gain.setTargetAtTime(target, c.currentTime, 1.2);
+    if (!this.ctx || !this.master || Math.abs(l - this.level) < .02 && (l > 0 || this.level === 0)) return;
+    if (!this.loop) { if (!l) return; if (!this.buf.has('garis') || !this.buf.has('sengit')) return; this.loop = { garis: this.putar('garis')!, sengit: this.putar('sengit')! }; }
+    this.level = l; const t = this.ctx.currentTime;
+    this.loop.garis.gain.setTargetAtTime(l ? .1 + .22 * Math.sqrt(l) : 0, t, .9);
+    this.loop.sengit.gain.setTargetAtTime(.34 * Math.max(0, l - .3) / .7, t, .9);
   }
 }

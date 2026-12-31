@@ -1393,7 +1393,7 @@ export class Game {
         this.lastFrame = f;
         if (f.done) this.afterResolution();
         this.updateTally(f);
-        this.audio.setIntensity(f.done ? 0 : this.res?.frames[Math.min(this.res.frames.length - 1, f.day + 1)]?.events.filter((e) => e.t === 'battle').length ?? 0);
+        this.audio.setIntensity(f.done ? 0 : (this.res?.frames[Math.min(this.res.frames.length - 1, f.day + 1)]?.events.filter((e) => e.t === 'battle').length ?? 0) / 5);
       }
       const f = this.lastFrame!;
       view = this.baseView(s, -1);

@@ -2,6 +2,7 @@
  * Pemeriksa data teater Asia. Warna diperiksa selalu; bagian peta berjalan bila public/peta/asia ada
  * (atau folder lain lewat PETA_ASIA=/jalan/ke/peta/asia npx vitest run tests/asia-data.test.ts).
  */
+import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -41,7 +42,7 @@ describe('data teater Asia', () => {
   it('kabar ditulis tanpa istilah propaganda atau istilah merendahkan', () => { const s = JSON.stringify(TEATER_ASIA); for (const q of ['insiden Tiongkok', 'Asia Timur Raya', 'boneka', 'bandit', 'pemberontak', 'membebaskan', 'gemilang', 'cemerlang']) expect(s.toLowerCase().includes(q.toLowerCase()), q).toBe(false); });
 });
 
-const PETA = process.env.PETA_ASIA ?? new URL('../public/peta/asia', import.meta.url).pathname, ada = existsSync(`${PETA}/dunia.json`) && existsSync(`${PETA}/sel.dat`);
+const PETA = process.env.PETA_ASIA ?? fileURLToPath(new URL('../public/peta/asia', import.meta.url)), ada = existsSync(`${PETA}/dunia.json`) && existsSync(`${PETA}/sel.dat`);
 describe.runIf(ada)('teater Asia di atas petanya', () => {
   const J = ada ? JSON.parse(readFileSync(`${PETA}/dunia.json`, 'utf8')) : null, D = ada ? rakitDunia(J, new Uint8Array(gunzipSync(readFileSync(`${PETA}/sel.dat`)))) : null!; if (ada && !TEATER.asia) daftarkanTeater(TEATER_ASIA);
   const milik = (th: number, n: string) => D.awal[th].milik[cariKota(D, n)!.s];

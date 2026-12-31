@@ -1,4 +1,5 @@
 /** Tampilan teater Asia: lapisan peta menurut tahun, petak rel pengganti, dan tulisan layar pilih perang serta negara. */
+import { fileURLToPath } from 'node:url';
 import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +7,7 @@ import { duniaTahun, rakitDunia } from '../src/perang/sim/dunia';
 import { SKENARIO, TEATER, cariSkenario, pasangTeater } from '../src/perang/sim/negara';
 import { FOKUS, TENTANG, bingkaiNegara, bukaDi, diserangAwal, kisah } from '../src/perang/ui/teater';
 
-const dir = (t: string) => new URL(`../public/peta/${t}`, import.meta.url).pathname, muat = (t: string) => rakitDunia(JSON.parse(readFileSync(`${dir(t)}dunia.json`, 'utf8')), new Uint8Array(gunzipSync(readFileSync(`${dir(t)}sel.dat`))));
+const dir = (t: string) => fileURLToPath(new URL(`../public/peta/${t}`, import.meta.url)), muat = (t: string) => rakitDunia(JSON.parse(readFileSync(`${dir(t)}dunia.json`, 'utf8')), new Uint8Array(gunzipSync(readFileSync(`${dir(t)}sel.dat`))));
 /** ukuran gambar WebP (VP8, VP8L, VP8X) */
 const ukuran = (b: Buffer): [number, number] => { const k = b.toString('latin1', 12, 16); if (k === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)]; if (k === 'VP8L') { const v = b.readUInt32LE(21); return [(v & 16383) + 1, (v >>> 14 & 16383) + 1]; } return [b.readUInt16LE(26) & 16383, b.readUInt16LE(28) & 16383]; };
 

@@ -4,5 +4,6 @@
   "webDir": "dist",
   "backgroundColor": "#000000",
   "server": { "errorPath": "galat.html" },
-  "android": { "backgroundColor": "#000000", "minWebViewVersion": 87 }
+  "android": { "backgroundColor": "#000000", "minWebViewVersion": 87 },
+  "plugins": { "SystemBars": { "insetsHandling": "disable", "hidden": true } }
 }

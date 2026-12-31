@@ -1,6 +1,6 @@
 # Konsep GARIS DEPAN
 
-Konsep yang berlaku per 24 Desember 2026, versi 0.6.1. Kalau dokumen ini berbeda dengan kode, kodenya yang benar.
+Konsep yang berlaku per 31 Desember 2026, versi 0.7.0. Kalau dokumen ini berbeda dengan kode, kodenya yang benar.
 
 - Cara main dan pemasangan: [README](../README.md).
 - Cara kerja mesin perang: [ANALISIS.md](ANALISIS.md).
@@ -100,11 +100,11 @@ Tawaran "mainkan pertempurannya" dari peta besar ke peta khusus baru usulan, bel
 | Tema Operasi, Atlas, Satelit | Selesai | Ada kekurangan rupa di tema Satelit |
 | Simpan otomatis | Selesai | Satu perang sebelumnya masih bisa dibuka |
 | PWA (main tanpa internet) | Selesai | Belum diverifikasi di HP |
-| APK Android | Sebagian | Bisa dibangun. Belum diverifikasi di HP dan belum ada rilis bertag. Tanpa kunci rilis, APK ditandatangani kunci debug. |
+| APK Android | Sebagian | Bisa dibangun (juga AAB untuk Play). Jalan di emulator Android 14; belum diverifikasi di HP dan belum ada rilis bertag. Tanpa kunci rilis, APK ditandatangani kunci debug. |
 | Web di GitHub Pages | Otomatis | Terbit dari `main` lewat `pages.yml` |
 | Aplikasi Windows (Electron) | Belum diverifikasi | Skripnya ada di `package.json`; belum dicek untuk 0.6.1 |
 
-**Belum pernah diverifikasi:** game berjalan di HP Android sungguhan. Belum ada yang melaporkannya, dan emulator di lingkungan pengembang tidak pernah berhasil menampilkan game.
+**Belum pernah diverifikasi:** game berjalan di HP Android sungguhan. Di emulator Android 14, semua medan dan mode klasik sudah terbuka.
 
 ## Rencana yang belum dibangun
 
