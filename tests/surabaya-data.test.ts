@@ -1,11 +1,12 @@
 /** Pemeriksa data peta Surabaya 1945: pantai, kali dan jembatan, tempat, jalan dari pelabuhan ke selatan, dan garis kuasa. */
+import { fileURLToPath } from 'node:url';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { rakitDunia } from '../src/perang/sim/dunia';
 import { proyeksiSurabaya } from '../src/perang/sim/proyeksi-surabaya';
 
-const P = new URL('../public/peta/surabaya/', import.meta.url).pathname, V = JSON.parse(readFileSync(new URL('../tools/peta/surabaya/vektor.json', import.meta.url), 'utf8'));
+const P = fileURLToPath(new URL('../public/peta/surabaya/', import.meta.url)), V = JSON.parse(readFileSync(new URL('../tools/peta/surabaya/vektor.json', import.meta.url), 'utf8'));
 interface Kota { n: string; x: number; y: number; s: number; penting: number; yakin: number; c: number }
 const J = JSON.parse(readFileSync(`${P}dunia.json`, 'utf8')) as { gw: number; gh: number; km: number[]; tex: number[]; lapisan: string[]; negara: string[]; kota: Kota[]; nama: { n: string; x: number; y: number; j: string }[]; jembatan: { n: string; x: number; y: number; j: string; kali: string; s: number }[]; gerbang: { n: string; arah: string; jenis: string; s: number }[] };
 const mentah = new Uint8Array(gunzipSync(readFileSync(`${P}sel.dat`))), { gw, gh } = J, N = gw * gh, lap = (n: string) => { const i = J.lapisan.indexOf(n); expect(i, n).toBeGreaterThanOrEqual(0); return mentah.subarray(i * N, (i + 1) * N); };

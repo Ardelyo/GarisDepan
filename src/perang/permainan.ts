@@ -158,10 +158,20 @@ export class Permainan {
     this.lembarHilang!.replaceChildren(el('b', '', 'Peta tidak bisa dipulihkan'), ket, tombol('utama', [el('span', '', 'Muat ulang'), ikon('panah')], () => void this.simpanKini().finally(() => location.reload())));
   }
 
+  /** titik garis depan yang baru saja bertempur: mesin melaporkannya sesekali saja, jadi diingat beberapa detik */ private panas: { x: number; y: number; e: number; t: number }[] = []; private gemuruh = 0;
+  /** tempat sebuah bunyi di telinga: kiri-kanan menurut layar, dan sejauh apa dari tengahnya atau dari ketinggian kamera */
+  private letak(x: number, y: number) { const [px, py] = this.K.kePx(x, y), a = px / this.K.W * 2 - 1, b = py / this.K.H * 2 - 1; return { pan: Math.max(-1, Math.min(1, a)), jauh: Math.min(1, Math.max(0, Math.hypot(a, b) - .5) * .6 + Math.max(0, 1 - this.lapis.skala / 22) * .8) }; }
+  /** Pertempuran yang terlihat dan terdengar. Hanya hiasan: acaknya sendiri, dan tidak pernah menyentuh mesin perang. */
   private api(s: Sim, dt: number) {
-    if (this.jeda) return; const a = s.api; const n = a.length / 3; if (!n) { this.audio.setIntensity(0); return; } const D = this.lapis.skala; let k = 0;
-    for (let i = 0; i < n && k < 3; i++) { const x = a[i * 3], y = a[i * 3 + 1], e = a[i * 3 + 2]; const [px, py] = this.K.kePx(x, y); const lihat = px > 0 && py > 0 && px < this.K.W && py < this.K.H; if (Math.random() > (lihat ? .5 : 0) * Math.min(1, 14 / n) * dt * 26) continue; k++; const sebar = s.laga ? 14 : 34, jx = x + (Math.random() - .5) * sebar, jy = y + (Math.random() - .5) * sebar; if (Math.random() < .68 || D < 9) this.lapis.efek.artileri(jx, jy); else { this.lapis.efek.ledak(jx, jy, .55 + .5 * e); if (Math.random() < .5) this.audio.boom(.12 + .3 * e * Math.min(1, D / 30)); } }
-    a.length = 0; this.audio.setIntensity(Math.min(1, n / 30));
+    if (this.jeda) return; const a = s.api, E = this.lapis.efek, K = this.K, P = this.panas; for (const q of P) q.t += dt; for (let i = 0; i < a.length; i += 3) P.push({ x: a[i], y: a[i + 1], e: a[i + 2], t: 0 }); a.length = 0;
+    const lihat = (x: number, y: number) => { const [px, py] = K.kePx(x, y); return px > 0 && py > 0 && px < K.W && py < K.H; }, di = (this.panas = P.filter(q => q.t < 3).slice(-160)).filter(q => lihat(q.x, q.y)), seru = s.U.filter(u => u.tempur > .22 && lihat(u.x, u.y));
+    let jumlah = 0; for (const u of seru) jumlah += Math.min(1, u.tempur); const kira = di.length || jumlah ? Math.min(1, .15 + jumlah / 7) * Math.min(1, .3 + this.lapis.skala / 40) : this.panas.length ? .06 : 0; this.gemuruh += (kira - this.gemuruh) * (1 - Math.exp(-dt * 1.4)); this.audio.setIntensity(this.gemuruh < .02 ? 0 : this.gemuruh);
+    const kali = E.hemat * dt, dekat = this.lapis.skala >= 9, acak = () => Math.random() - .5;
+    if (di.length && Math.random() < Math.min(7, 1.5 + di.length * .5) * kali) {
+      const q = di[Math.floor(Math.random() * di.length)], sebar = s.laga ? 14 : 34, x = q.x + acak() * sebar, y = q.y + acak() * sebar;
+      if (!dekat || Math.random() < .5) E.artileri(x, y); else { E.ledak(x, y, .55 + .5 * Math.min(1, q.e)); this.audio.boom(.2 + .5 * Math.min(1, q.e), this.letak(x, y)); }
+    }
+    if (dekat && seru.length && Math.random() < Math.min(8, jumlah * 1.6) * kali) { const u = seru[Math.floor(Math.random() * seru.length)], besar = u.tipe === 'arm' || Math.random() < .3; E.tembak(u.x, u.y, u.hx, u.hy, besar); if (besar) this.audio.meriam(this.letak(u.x, u.y)); else this.audio.senapan(this.letak(u.x, u.y)); }
   }
 
   // ------------------------------------------------------------ kejadian
@@ -176,7 +186,7 @@ export class Permainan {
         case 'kota': { const k = s.D.kota[e.kota]; if (s.laga?.A.garis.some(g => g.nama === k.n)) break; /* diberitakan sebagai garis */ const kami = s.kawan(e.ke, p), lawan = s.kawan(e.dari, p); if (!kami && !lawan) break; if (s.laga) { const h = this.kabarKota.get(k.n); if (h !== undefined && s.hari - h < 8) break; } if (k.p > 350 || s.N.some(n => n.ibu === e.kota)) { if (s.laga) this.kabarKota.set(k.n, s.hari); this.kabar(kami ? `${k.n} direbut` : `${k.n} jatuh`, e.x, e.y, !kami); this.lapis.efek.letus(e.x, e.y, kami ? `${k.n} direbut` : `${k.n} jatuh`, kami ? '#fff' : '#ffc0b2'); if (kami) { this.audio.sting('capture'); getar(18); } } break; }
         case 'kepung': { const kami = s.kawan(e.nat, p); if (e.jiwa < (T.skala?.kepung ? T.skala.kepung * .3 : 30000) || (!kami && !s.musuh(e.nat, p)) || s.pulau && s.U.some(u => u.nat === e.nat && Math.hypot(u.x - e.x, u.y - e.y) < 200 && (s.berlayar(u) || baruMendarat(s, u)))) break; const uk = s.laga && s.U.filter(u => u.nat === e.nat).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0]; if (uk) { this.kabarKepung(s, e.x, e.y, uk.nama, kami); this.audio.sting('moment'); getar([20, 40, 20]); break; } this.lapis.efek.letus(e.x, e.y, `${ribu(orang(e.jiwa))} terkepung`, kami ? '#ffc0b2' : '#fff'); if (!this.front) this.kabar(kami ? `${juta(orang(e.jiwa))} pasukan ${NEGARA[e.nat].sifat} terkepung` : `${juta(orang(e.jiwa))} musuh terkepung`, e.x, e.y, kami); this.audio.sting('moment'); getar([20, 40, 20]); break; }
         case 'tawan': { this.lapis.efek.letus(e.x, e.y, `${ribu(orang(e.jiwa))} ditawan`, s.kawan(e.nat, p) ? '#ffc0b2' : '#fff', false, 2); break; }
-        case 'hancur': this.lapis.efek.ledak(e.x, e.y, 1.3); break;
+        case 'hancur': this.lapis.efek.ledak(e.x, e.y, 1.3); this.audio.boom(.8, this.letak(e.x, e.y)); break;
         case 'perang': { this.aWarna = 0; const l = maklumat.get(e.a); if (!l) break; maklumat.delete(e.a); this.kabar(`${NEGARA[e.a].nama} menyatakan perang pada ${dan(l.map(i => NEGARA[i].nama))}`, 0, 0, l.includes(p)); break; }
         case 'ibu': { const k = s.D.kota[e.ke]; if (!k) break; const kami = s.kawan(e.nat, p); if (!kami && !s.musuh(e.nat, p)) break; this.lapis.efek.letus(k.x, k.y, `Ibu kota baru: ${k.n}`, kami ? '#ffc0b2' : '#fff', true, 4); this.kabar(`${namaPemerintah(e.nat)} pindah ke ${k.n}`, k.x, k.y, e.nat === p); break; }
         case 'runtuh': { this.umurKilat.set(e.nat, 0); this.kabar(`${namaTentara(e.nat)} menyerah`, 0, 0, s.kawan(e.nat, p)); const n = s.N[e.nat]; if (n.ibu >= 0) { const k = s.D.kota[n.ibu]; this.lapis.efek.letus(k.x, k.y, `${NEGARA[e.nat].nama} menyerah`, '#fff', true, 4); } this.audio.sting('moment'); break; }
@@ -184,7 +194,7 @@ export class Permainan {
         case 'mandek': if (e.nat === p) { const o = s.O.find(q => q.id === e.op); this.kabar(o?.kota ? o.len - o.maju < 30 ? `Serangan tertahan di tepi ${o.kota}` : `Serangan ke ${o.kota} tertahan` : 'Serangan tertahan', o?.ux ?? 0, o?.uy ?? 0, true); } break;
         case 'mendarat': if (s.kawan(e.nat, p) || s.musuh(e.nat, p)) { this.lapis.efek.letus(e.x, e.y, `${NEGARA[e.nat].nama} mendarat`); if (!this.front) this.kabarDarat(s, e.nat, e.x, e.y); /* di teater berdaftar front, barisnya yang memberitakan */ } break;
         case 'minta': if (e.nat === p) this.kartuMinta(e.ke); break;
-        case 'udara': { const u = s.terdekat(e.nat, e.x, e.y, 900)[0]; this.lapis.efek.serbu(u?.x ?? e.x - 300, u?.y ?? e.y - 200, e.x, e.y, NEGARA[e.nat].aksen); if (e.nat === p) this.audio.plane(); break; }
+        case 'udara': { const u = s.terdekat(e.nat, e.x, e.y, 900)[0]; this.lapis.efek.serbu(u?.x ?? e.x - 300, u?.y ?? e.y - 200, e.x, e.y, NEGARA[e.nat].aksen); if (e.nat === p) { this.audio.plane(); setTimeout(() => { if (!this.jeda && this.sim === s) for (let i = 0; i < 3; i++) setTimeout(() => this.audio.boom(.8, this.letak(e.x, e.y)), i * 170); }, 1300); } break; }
         case 'niat': { if (s.hari - this.niatTerakhir < (s.laga ? 3 : 1.5)) break; const u = s.uMap.get(e.u); if (!u) break; this.niatTerakhir = s.hari; this.kabar(e.niat === 'terobos' ? `${u.nama} menerobos kepungan` : `${u.nama} mundur sebelum terkepung`, e.x, e.y, true); break; }
         case 'lapor': if (e.nat !== p) break; if (e.teks.startsWith('Perlawanan ') && !e.teks.includes(NEGARA[p].sifat)) { if (s.hari - this.aSisa < 14 && s.hari >= this.aSisa) break; this.aSisa = s.hari; } this.kabar(e.teks, e.x ?? 0, e.y ?? 0, false); break;
         case 'keluar': if (!s.laga) { this.kejadianPulau(s, e); break; } this.kejadianLaga(s, e); break;
@@ -202,7 +212,7 @@ export class Permainan {
     const k = kabarLaga(s, e), E = this.lapis.efek; if (k) this.kabar(k.teks, e.x, e.y, k.genting);
     if (e.t === 'lepas') { const R = this.lapis.rupa, g = s.laga!.A.garis.find(q => q.nama === e.nama); if (g) R.lepasan = { p: g.p, t: 0 }; if (e.ke) R.denyut = { nama: e.ke, t: 6 }; this.audio.sting('moment'); getar([20, 40, 20]); }
     else if (e.t === 'garis') { if (e.jatuh && k!.genting && e.nama === s.laga!.A.garis[s.laga!.A.garis.length - 1].nama) this.tanyaAkhir(s); E.letus(e.x, e.y, k!.teks, k!.genting ? '#ffc0b2' : '#fff', false, 3.4); this.audio.sting(k!.genting ? 'moment' : 'capture'); getar(24); }
-    else if (e.t === 'tembak') { this.lapis.rupa.medan.tembakan(e); if (e.jenis === 'udara') this.audio.plane(); else this.audio.boom(.3); }
+    else if (e.t === 'tembak') { this.lapis.rupa.medan.tembakan(e); if (e.jenis === 'udara') this.audio.plane(); else this.audio.boom(.6, this.letak(e.x, e.y)); }
   }
   /** ladang, garnisun kecil, pendaratan yang gagal, dan pengungsian */
   private kejadianPulau(s: Sim, e: Parameters<typeof kabarPulau>[1]) {
@@ -339,7 +349,7 @@ export class Permainan {
   /** rekor hari bertahan; tiap teater punya catatannya sendiri karena kode negaranya bisa sama */
   private kunciRekor(kode: string) { return T.id === 'eropa' ? `gd-rekor-${kode}` : `gd-rekor-${this.skPilih.id}-${kode}`; }
   private rekor(kode: string) { return +simp.get(this.kunciRekor(kode), '0'); }
-  private mulaiPerang() { const s = this.sim!; s.pemain = this.pilihNat; s.N[s.pemain].pemain = true; s.sulit = [.62, 1, 1.45][this.sulit]; if (!s.N[s.pemain].blok) s.N[s.pemain].blok = ''; if (this.pilihKom) pimpin(s, this.pilihKom); pasangPeran(s); this.masukPerang(s); this.audio.sting('curtain'); }
+  private mulaiPerang() { const s = this.sim!; s.pemain = this.pilihNat; s.N[s.pemain].pemain = true; s.sulit = [.62, 1, 1.45][this.sulit]; if (!s.N[s.pemain].blok) s.N[s.pemain].blok = ''; if (this.pilihKom) pimpin(s, this.pilihKom); pasangPeran(s); this.masukPerang(s); this.audio.sting('start'); }
 
   // ------------------------------------------------------------ perang
   private masukPerang(s: Sim, baru = true) {
@@ -570,7 +580,7 @@ export class Permainan {
       const o = s.serang(s.pemain, (a.laut && this.lewatLaut(a.p)) || a.p, a.unit.map(q => q.id));
       if (o) { if (a.kota) o.kota = a.kota; /* tujuan di kartu sama dengan yang tertulis saat panah ditarik */ this.kartuOperasi(o); if (this.latih === 1) { this.selesaiLatih(); this.petunjuk(`Pasukan bergerak. Atur jumlah ${satuan()} di kartu ini, atau tarik panah kedua untuk menjepit.`, 5200, false); } }
     }
-    this.tempo.sentuh(); getar(22); this.audio.sting('click'); this.segarHud();
+    this.tempo.sentuh(); getar(22); this.audio.sting('order'); this.segarHud();
   }
   /** panah laut mengikuti jalur air yang sah, bukan menabrak tanjung */
   private lewatLaut(p: P2[]): P2[] | null { const s = this.sim!; const air = (q: P2) => s.D.jenis[s.sel(q[0], q[1])] === 0 && !s.D.walk[s.sel(q[0], q[1])]; const a = p.findIndex(air); let b = -1; p.forEach((q, i) => { if (air(q)) b = i; }); if (a < 0) return null; const r = jalurLaut(s, p[Math.max(0, a - 1)], p[a], p[b], p[Math.min(p.length - 1, b + 1)]); return r ? [...p.slice(0, Math.max(0, a - 1)), ...r, ...p.slice(b + 2)] : null; }

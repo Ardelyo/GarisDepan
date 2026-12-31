@@ -1,6 +1,6 @@
 {
   "name": "garis-depan",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "private": true,
   "description": "Garis Depan: strategi perang real-time satu pemain di peta Eropa, Asia, Asia Tenggara 1942, dan Surabaya 1945. Gambar panah, tembus garis, kepung lawan.",
   "type": "module",
@@ -12,13 +12,14 @@
     "test": "vitest run",
     "balance": "node -e \"process.env.GD_BALANCE=1;require('child_process').execSync('npx vitest run',{stdio:'inherit',env:process.env})\"",
     "desktop": "npm run build && electron .",
-    "apk": "npm run build && cap sync android && cd android && ./gradlew assembleRelease",
+    "apk": "npm run build && cap sync android && node tools/gradle.mjs assembleRelease",
+    "aab": "npm run build && cap sync android && node tools/gradle.mjs bundleRelease",
     "dist:win": "npm run build && electron-builder --win"
   },
   "devDependencies": {
-    "@capacitor/android": "^7.6.11",
-    "@capacitor/cli": "^7.6.11",
-    "@capacitor/core": "^7.6.11",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
