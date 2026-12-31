@@ -1,6 +1,6 @@
 # Rencana 0.8 dan 0.9: bahasa, setelan, misi, dan perang bebas
 
-Status (31 Desember 2026): **disetujui pemilik**. Bagian 1 dan 2 (versi 0.8) sudah dibangun. Bagian 3 dan 4 (versi 0.9) masih rencana dan belum ada kodenya. Keputusan pemilik: misi dan perang bebas dipilih **di bola dunia**.
+Status (31 Desember 2026): **disetujui pemilik**. Bagian 1 dan 2 (versi 0.8) serta bagian 3 dan 4 (versi 0.9) sudah dibangun. Keputusan pemilik: misi dan perang bebas dipilih **di bola dunia**.
 
 ## Tujuan
 
@@ -71,7 +71,7 @@ Yang dibangun: teks di kode tetap Indonesia. `src/perang/bahasa/bahasa.ts` mener
 
 Menu utama sudah menampilkan bola dunia dengan empat medan. Di 0.9 bola itu menjadi peta kemajuan:
 
-1. **Mulai perang** membuka bola dunia. Tiap misi adalah satu titik di tempat aslinya: Surabaya, Tarakan, Nanking, Warsawa, dan seterusnya.
+1. **Mulai misi** membuka bola dunia. Tiap misi adalah satu titik di tempat aslinya: Vyborg, Surabaya, Singapura, Nanking, dan seterusnya.
 2. Geser untuk memutar bola, cubit untuk mendekat. Titik yang berdekatan (Surabaya, Jawa) menyatu menjadi satu titik berangka, lalu terpisah saat didekati.
 3. Titik menunjukkan keadaan dengan **bentuk**, bukan warna saja: terkunci, terbuka, dan selesai dengan satu sampai tiga bintang.
 4. Mengetuk titik memutar bola ke sana dan menampilkan nama, tanggal, tiga tujuan, dan tombol **Mulai** di bawah, sebagai tulisan di atas bola seperti menu sekarang.
@@ -84,13 +84,21 @@ Pemeriksaan: semua titik bisa diketuk di layar 360x640 (sasaran minimal 44 px), 
 
 Satu misi = skenario yang ada + negara atau komando + batas waktu + tiga tujuan: **utama**, **cepat**, dan **hemat korban**. Tiap tujuan memberi satu bintang. Misi berikutnya terbuka setelah tujuan utama tercapai. Semua perang yang sekarang ada tetap terbuka di Perang bebas.
 
-| Operasi | Rancangan awal misi |
+| Operasi | Misi |
 | --- | --- |
-| Latihan | Panah pertama · Menjepit · Menahan garis |
-| Surabaya 1945 | Tahan Krembangan · Balas malam hari · Bawa keluar batalion · Viaduk ke Wonokromo |
-| Nusantara 1942 | Tahan Jawa melewati 8 Maret · Rusak ladang minyak · Malaya: mundur teratur · Jepang: rebut sebelum tanggal sejarah |
-| Tiongkok 1937 | Tahan Peiping · Pertahankan Nanking · Hankow sampai 1938 |
-| Eropa | Polandia: bertahan 30 hari · Soviet: tahan sampai musim dingin · Finlandia: pegang garis |
+| Latihan | Panah pertama (Vyborg) · Panah di gurun (Tobruk) · Menahan garis (Helsinki) |
+| Surabaya 1945 | Tahan Viaduk · Garis Tunjungan · Keluar lewat Wonokromo |
+| Nusantara 1942 | Jalan ke Singapura · Jawa sesudah 8 Maret (Bandung) · Turun ke Kuala Lumpur |
+| Tiongkok 1937 | Shanghai · Celah ke Taiyuan · Nanking |
+| Front Timur 1941 | Pelabuhan Odessa · Jalan ke Leningrad |
+
+Isinya di `src/perang/sim/daftar-misi.ts`, mesinnya di `src/perang/sim/misi.ts`. Untuk mengukur ulang: `npx vite-node tools/misi.ts <id> <benih,benih>`.
+
+Yang dirancang tetapi tidak masuk, karena tidak lolos ukuran di bawah:
+
+- **Krembangan, Bataan, Kiev, Peiping, Warsawa, dan Hankow:** pemain yang diam kadang tetap menang, atau pemain uji sering kalah.
+- **Menjepit:** jumlah pasukan yang tertawan terlalu berubah-ubah antarpermainan.
+- **Balas malam hari dan rusak ladang minyak:** belum diuji.
 
 - **Batas jujur:** misi memakai tujuh susunan awal yang sudah ada. Misi dari tanggal lain, misalnya Stalingrad, butuh riset garis depan dan susunan pasukan baru.
 - Angka batas waktu dan korban ditentukan dari permainan otomatis tanpa layar. Sebuah misi baru masuk bila punya naskah uji yang menang di tingkat Seimbang, dan diam saja membuatnya kalah.
@@ -104,7 +112,7 @@ Dibuka dari bola dunia (lihat di atas). Sebelum mulai: kekuatan lawan, keberania
 
 1. 0.7.0 (PR 10) digabung lebih dulu, terpisah dari pekerjaan ini.
 2. 0.8 (selesai dibangun): kamus dan penjaganya, layar Setelan, terjemahan Inggris, halaman toko, dan kebijakan privasi.
-3. 0.9: titik misi di bola dunia, mesin misi, latihan, tiap operasi satu per satu, lalu perang bebas.
+3. 0.9 (selesai dibangun): titik misi di bola dunia, mesin misi, lima operasi, dan perang bebas.
 
 Tiap tahap: seluruh uji lama tetap lulus, simpanan 0.7.0 tetap terbuka, hasil simulasi dengan benih yang sama tidak berubah, dan tampilan diperiksa pada 360x640, 412x915, dan 915x412 dalam kedua bahasa.
 

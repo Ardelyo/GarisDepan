@@ -29,7 +29,7 @@ Hasilnya `android/app/build/outputs/bundle/release/app-release.aab`. Tanpa varia
 
 Lewat GitHub: isi secret `GD_KEYSTORE_B64`, `GD_KEYSTORE_PASSWORD`, `GD_KEY_ALIAS`, `GD_KEY_PASSWORD`, lalu jalankan workflow **APK Android**. AAB muncul sebagai artifact `GarisDepan-aab`.
 
-Setiap unggahan harus bernomor lebih tinggi: naikkan `version` di `package.json` (0.8.0 menjadi kode 800).
+Setiap unggahan harus bernomor lebih tinggi: naikkan `version` di `package.json` (0.9.0 menjadi kode 900).
 
 ## 3. Play Console
 

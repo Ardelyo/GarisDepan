@@ -17,10 +17,11 @@ void main(){ vec2 p=(vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)-uC)/uR; float r2
   for(int i=0;i<3;i++){ float k=fract(uT*.17+float(i)/3.); float w=fwidth(dst)*1.2; c+=vec3(.95)*smoothstep(w,0.,abs(dst-(.03+uFokus.z*1.55*k*k)))*(1.-k)*.55*uFokus.w; }
   float a=smoothstep(1.0,1.-3./uR,sqrt(r2)); c*=a*mix(.55,1.,smoothstep(0.,.5,z)); }
  c+=(h(gl_FragCoord.xy+fract(uT))-.5)*.014; o=vec4(c*uMuncul,1.); }`;
+export const DEKAT_MAKS = 3.5;
 export class Bola {
   private gl: WebGL2RenderingContext; private p: WebGLProgram; private u: Uni; private t: WebGLTexture[] = []; lon = 0; lat = 0; private v = 0; r = 1; private tarik = false; private muncul = 0; siap = false; masuk = 0; private giliran = 0; private dibuang = false;
   /** teater yang menyala; saat berganti, yang lama padam dulu selagi bola berputar */ private F: Fokus; private nyala = 1;
-  /** 1 = bola mengecil dan bergeser memberi tempat bagi daftar perang */ ringkas = false; /** gerakan dikurangi: tidak berputar sendiri */ diam = false; private rk = 0; /** terus diputar menghadap teaternya */ private hadap = false;
+  /** 1 = bola mengecil dan bergeser memberi tempat bagi daftar perang */ ringkas = false; /** gerakan dikurangi: tidak berputar sendiri */ diam = false; private rk = 0; /** pembesaran yang dituju, 1 sampai DEKAT_MAKS; hanya saat memilih di bola */ dekat = 1; private dk = 1; private letak = { cx: 0, cy: 0, R: 1 }; /** terus diputar menghadap teaternya */ private hadap = false;
   constructor(private cv: HTMLCanvasElement, base: string, private fokus: Fokus) {
     this.F = fokus; this.lon = fokus.lon - .61; this.lat = Math.max(.24, fokus.kam - .24);
     const gl = cv.getContext('webgl2', { alpha: false, antialias: false, depth: false }); if (!gl) throw new Error('WebGL2 tidak tersedia'); this.gl = gl; this.p = null!; this.u = null!; this.bangun();
@@ -28,19 +29,30 @@ export class Bola {
     // tanpa preventDefault peramban menolak mengembalikan konteks, dan menu menampilkan sisa gambar lama selamanya
     cv.addEventListener('webglcontextlost', e => { if (this.dibuang) return; e.preventDefault(); this.siap = false; this.giliran++; });
     cv.addEventListener('webglcontextrestored', async () => { for (let k = 0, g = this.giliran; k < 4 && !this.dibuang && g === this.giliran && !this.siap; k++) { try { this.bangun(); await this.muat(base); } catch (e) { console.warn('Bola belum pulih', e); await new Promise(r => setTimeout(r, 300 * 2 ** k)); } } });
-    let lx = 0, ly = 0; cv.addEventListener('pointerdown', e => { this.tarik = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', e => { if (!this.tarik) return; const k = 1 / (cv.clientWidth * .55); this.v = -(e.clientX - lx) * k * 60; this.lon -= (e.clientX - lx) * k; this.lat = Math.max(-.5, Math.min(1.1, this.lat + (e.clientY - ly) * k)); lx = e.clientX; ly = e.clientY; }); const up = () => { this.tarik = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    const jari = new Map<number, { x: number; y: number }>(); let cubit = 0; const renggang = () => { const [a, b] = [...jari.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    const turun = (e: PointerEvent) => { if (!jari.size) this.jauh = 0; this.tarik = true; jari.set(e.pointerId, { x: e.clientX, y: e.clientY }); cubit = jari.size === 2 ? renggang() / this.dekat : 0; };
+    const gerak = (e: PointerEvent) => {
+      const q = jari.get(e.pointerId); if (!q) return; const dx = (e.clientX - q.x) / jari.size, dy = (e.clientY - q.y) / jari.size, k = 1 / (cv.clientWidth * .55 * Math.max(1, this.dk)); q.x = e.clientX; q.y = e.clientY; this.jauh += Math.hypot(dx, dy);
+      this.v = -dx * k * 60; this.lon -= dx * k; this.lat = Math.max(-.5, Math.min(1.1, this.lat + dy * k)); if (jari.size === 2 && cubit && this.ringkas) this.dekati(renggang() / cubit);
+    };
+    const up = (e: PointerEvent) => { jari.delete(e.pointerId); cubit = 0; this.tarik = jari.size > 0; }; cv.addEventListener('pointerdown', e => { turun(e); cv.setPointerCapture(e.pointerId); }); this.dengar = q => { q.addEventListener('pointermove', gerak); q.addEventListener('pointerup', up); q.addEventListener('pointercancel', up); }; this.dengar(cv); this.teruskan = q => { q.addEventListener('pointerdown', turun); this.dengar(q); };
+    cv.addEventListener('wheel', e => { if (!this.ringkas) return; e.preventDefault(); this.dekati(this.dekat * Math.exp(-e.deltaY * .0015)); }, { passive: false });
   }
   private bangun() { const gl = this.gl; this.p = program(gl, FS); this.u = new Uni(gl, this.p); gl.bindVertexArray(gl.createVertexArray()); }
   private async muat(base: string) { const g = this.giliran, b = await Promise.all([gambar(base + 'peta/bola.webp'), gambar(base + 'peta/bola-darat.webp')]); if (this.dibuang || g !== this.giliran) return; const gl = this.gl; this.t = b.map(x => tekstur(gl, x, gl.R8, gl.RED, true, 0, 0, gl.REPEAT)!); b.forEach(x => x.close()); this.siap = true; }
+  /** panjang geseran sejak jari pertama menyentuh, piksel: di atas ambangnya berarti memutar bola, bukan mengetuk */ jauh = 0; private dengar!: (q: HTMLElement) => void; /** sentuhan pada elemen di atas bola ikut memutar dan mencubit bolanya */ teruskan!: (q: HTMLElement) => void;
+  dekati(k: number) { this.dekat = Math.max(1, Math.min(DEKAT_MAKS, k)); }
+  /** Tempat sebuah bujur dan lintang (derajat) di layar, piksel CSS. `z` di bawah nol berarti di balik bola. */
+  kePx(lon: number, lat: number) { const { cx, cy, R } = this.letak, l = lat * Math.PI / 180, d = lon * Math.PI / 180 - this.lon, x = Math.cos(l) * Math.sin(d), y0 = Math.sin(l), z0 = Math.cos(l) * Math.cos(d), c = Math.cos(this.lat), s = Math.sin(this.lat); return { x: cx + R * x, y: cy - R * (y0 * c - z0 * s), z: y0 * s + z0 * c }; }
   /** arahkan bola ke teater lain */
   ke(f: Fokus) { this.fokus = f; this.hadap = true; this.v = 0; }
   gambar(dt: number, t: number) {
     const cv = this.cv, d = Math.min(2, devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight, w = Math.round(W * d), h = Math.round(H * d); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } if (!this.siap) return; const gl = this.gl;
     this.muncul = Math.min(1, this.muncul + dt / .9); if (!this.tarik) { this.v *= Math.exp(-dt * 2.2); this.lon += (this.v + (this.masuk || this.hadap || this.diam ? 0 : .018)) * dt; } else this.hadap = false;
     const F = this.fokus; this.nyala = Math.max(0, Math.min(1, this.nyala + (this.F === F ? dt : -dt) * 3)); if (this.nyala <= 0) this.F = F; this.rk += ((this.ringkas ? 1 : 0) - this.rk) * (1 - Math.exp(-dt * 5));
-    if (this.hadap && !this.masuk) { const a = 1 - Math.exp(-dt * 3.2); this.lon += rapat(F.lon - this.lon) * a; this.lat += (F.kam - .1 - this.lat) * a; }
+    if (this.hadap && !this.masuk) { const a = 1 - Math.exp(-dt * 3.2); this.lon += rapat(F.lon - this.lon) * a; this.lat += (F.kam - (this.dekat > 1 ? 0 : .1) - this.lat) * a; } this.dk += ((this.ringkas ? this.dekat : 1) - this.dk) * (1 - Math.exp(-dt * 6));
     let k = 1; if (this.masuk) { this.masuk = Math.min(1, this.masuk + dt / 1.1); const e = this.masuk; k = 1 + e * e * e * 3.2; this.lon += rapat(F.lon + .04 - this.lon) * Math.min(1, dt * 5); this.lat += (F.kam - this.lat) * Math.min(1, dt * 5); }
-    const luas = W > H, q = this.rk, L = (a: number, b: number) => a + (b - a) * q, Rk = Math.min(W * .47, H * .235); const R = (luas ? H * L(.62, .47) : L(W * .62, Rk)) * k, cx = luas ? W * L(.68, .765) : W * .5, cy = luas ? H * .52 : L(H * .45, Math.max(56 + Rk, H / 2 - 124));
+    const luas = W > H, q = this.rk, L = (a: number, b: number) => a + (b - a) * q, Rk = Math.min(W * .47, H * .235); const R = (luas ? H * L(.62, .47) : L(W * .62, Rk)) * k * this.dk, cx = luas ? W * L(.68, .765) : W * .5, cy = luas ? H * .52 : L(H * .45, Math.max(56 + Rk, H / 2 - 124)); this.letak = { cx, cy, R };
     gl.viewport(0, 0, w, h); gl.useProgram(this.p); this.t.forEach((x, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x); }); this.u.i('tR', 0); this.u.i('tD', 1); this.u.f('uRes', w, h); this.u.f('uC', (cx + (W / 2 - cx) * (k - 1) / 3.2) * d, (cy + (H / 2 - cy) * (k - 1) / 3.2) * d); this.u.f('uR', R * d); this.u.f('uT', t); this.u.f('uRot', this.lon, this.lat); this.u.f('uFokus', this.F.lat, this.F.lon, this.F.r, this.nyala); this.u.f('uMuncul', this.muncul * (this.masuk ? 1 - Math.max(0, this.masuk - .6) / .4 : 1)); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   buang() { this.dibuang = true; this.siap = false; this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.cv.remove(); }

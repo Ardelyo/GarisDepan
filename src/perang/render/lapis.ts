@@ -41,7 +41,7 @@ export class Lapis {
   private pos = new Map<number, Pos>(); private hilang: { x: number; y: number; t: number; u: Korps }[] = [];
   private angka: Angka[] = []; private aAngka = 0; private rLama: Rantai[] | null = null; private nama: Nama[] = []; private aNama = 9;
   private panahT = new Map<number, PanahTampil>(); private dekatFront = new Map<number, number>();
-  pilih: number[] = []; operasi = 0; sketsa: Sketsa | null = null; semuaPion = false; /** layar pilih komando menulis namanya sendiri */ tanpaNama = false; hantu: P2[] | null = null; bidik: { x: number; y: number; r: number } | null = null; tema: Tema = 0; t = 0;
+  pilih: number[] = []; operasi = 0; sketsa: Sketsa | null = null; semuaPion = false; /** layar pilih komando menulis namanya sendiri */ tanpaNama = false; hantu: P2[] | null = null; /** kota tujuan misi yang sedang dikejar */ tujuan: { x: number; y: number; n: string }[] = []; bidik: { x: number; y: number; r: number } | null = null; tema: Tema = 0; t = 0;
   /** Persegi panel dan tombol di atas peta (piksel CSS kanvas), diisi oleh antarmuka. Label menghindar atau memudar di bawahnya. */
   halangan: Kotak[] = []; private tirai: (Kotak & { a: number; ada: boolean })[] = []; /** tepi selatan peta, km */ private KH0: number;
   private kotakNama: [number, number, number, number][] = []; /** pusat pion di layar pada bingkai ini, dan lingkaran-lingkaran label yang sudah ditempatkan */ private pusatPion: number[] = []; private terisi: { q: Tempat; p: number[]; r: number; t: number }[] = [];
@@ -58,7 +58,7 @@ export class Lapis {
   private ringkas = 0;
   /** tempat korps tanpa geseran hiasan */
   private dasar = (u: Korps): P2 => { const p = this.pos.get(u.id); return p ? [p.x, p.y] : [u.x, u.y]; };
-  reset() { this.pos.clear(); this.satuan.bersih(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); this.rupa.medan.kosongkan(); this.pulau.kosongkan(); }
+  reset() { this.tujuan = []; this.pos.clear(); this.satuan.bersih(); this.hilang = []; this.angka = []; this.rLama = null; this.nama = []; this.aNama = 9; this.panahT.clear(); this.terisi = []; this.efek = new Efek(); this.rupa.medan.kosongkan(); this.pulau.kosongkan(); }
   /** negeri-negeri kecil yang berdekatan: nama dan kota dijarangkan */ private get rapat() { return TEATER.iklim === 'asia' || this.pulau.aktif; }
   private berlayar(s: Sim, u: Korps) { return this.pulau.aktif ? s.berlayar(u) : berlayar(u); }
 
@@ -68,13 +68,13 @@ export class Lapis {
     this.kotakNama = []; this.segarTirai(dt); this.pinggir(); if (this.rupa.aktif) this.kotaRapat(s, dt); else { if (!this.tanpaNama) this.namaNegara(s, dt); if (this.pulau.aktif) this.kotaPulau(s, dt); else this.kota(s, W, H); const td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e); this.geo.tandai(c, K, this.tema, this.kotakNama, td, s.tanggal.getUTCFullYear(), this.pionLayar, this.D / 2); this.geo.tulis(c, K, this.tema, this.kotakNama, td, this.nama.map(q => NEGARA[q.n].nama)); }
     if (this.pulau.aktif) this.pulau.bawah(c, K, s, this.tema); else if (s.komando) this.pulau.panahRencana(c, K, s, this.tema); this.efek.gambarBawah(c, (x, y) => K.kePx(x, y), W, H, B, this.tema); this.operasiSemua(s, dt, B);
     this.pion(s, W, H, D, dt, dpr); this.labelPanah(dt, B); if (s.laga) this.rupa.kepung(c, K, s, this.tema, D / 2, u => this.posisi(u)); else this.angkaFront(s, dt, B); // jumlah orang di kota hanya taksiran
-    if (this.hantu) this.contoh(s, this.hantu, B);
+    this.tandaTujuan(); if (this.hantu) this.contoh(s, this.hantu, B);
     this.efek.gambar(c, (x, y) => K.kePx(x, y), W, H, B); if (this.rupa.aktif) this.rupa.medan.gambarAtas(c, K, this.tema);
     if (this.sketsa) this.lukisSketsa(this.sketsa, B); if (this.bidik) this.reticle(this.bidik);
   }
   /** Peta kepulauan: kota menurut arti militernya, lalu tanda tempat yang menghindari kota dan pion. */
   private kotaPulau(s: Sim, dt: number) {
-    const { c, K, pulau } = this, pion: P2[] = this.pionLayar = [], R = this.D / 2 + 1.5, td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e), tj = this.hantu?.[this.hantu.length - 1]; for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0 || p.kapal > .5) continue; const q = K.kePx(...this.posisi(u)); if (q[0] > -30 && q[1] > -30 && q[0] < K.W + 30 && q[1] < K.H + 30) pion.push(q); }
+    const { c, K, pulau } = this, pion: P2[] = this.pionLayar = [], R = this.D / 2 + 1.5, td = (a: number, b: number, d: number, e: number) => this.teduh(a, b, d, e), tj = this.hantu?.[this.hantu.length - 1] ?? (this.tujuan[0] && [this.tujuan[0].x, this.tujuan[0].y] as P2); for (const u of s.U) { const p = this.pos.get(u.id); if (!p || p.v <= 0 || p.kapal > .5) continue; const q = K.kePx(...this.posisi(u)); if (q[0] > -30 && q[1] > -30 && q[0] < K.W + 30 && q[1] < K.H + 30) pion.push(q); }
     pulau.hemat = this.efek.hemat; pulau.langkah(s, dt, this.efek, this.dasar, u => this.pos.get(u.id)?.kapal ?? 0); pulau.tulisKota(c, K, s, this.tema, this.kotakNama, td, pion, R, tj); pulau.tandaTempat(c, K, s, this.tema, this.kotakNama, td, pion, R);
   }
   /** Peta satu kota: api dan asap di bawah pasukan, lalu nama yang menghindari garis depan, pion, dan kompi. */
@@ -140,7 +140,7 @@ export class Lapis {
       if (gelap) { c.fillStyle = 'rgba(40,34,26,.55)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       else { const g = r * 3.2; c.globalAlpha = .34; c.fillStyle = '#a5b1a2'; c.beginPath(); c.ellipse(x, y, g, g * .8, 0, 0, 7); c.fill(); c.globalAlpha = .9; c.fillStyle = '#dfe5dc'; c.beginPath(); c.arc(x, y, Math.max(1.2, r * .55), 0, 7); c.fill(); c.globalAlpha = 1; }
       if (ibu && z > .26) { c.strokeStyle = gelap ? 'rgba(40,34,26,.7)' : 'rgba(223,229,220,.8)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r * 1.9, 0, 7); c.stroke(); }
-      if (tj && k.x === tj[0] && k.y === tj[1]) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(trNama(k.n)).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
+      if (tj && k.x === tj[0] && k.y === tj[1] || this.tujuan.some(q => q.n === k.n)) continue; const fs = Math.max(10.5, Math.min(besar ? 25 : 18, (besar ? 13.5 : 11) * Math.pow(z / .5, .52))); c.font = `600 ${fs}px "Barlow Condensed"`; const w = c.measureText(trNama(k.n)).width; let dy = y - r; for (const q of pion) if (Math.abs(q[0] - x) < R + w / 2 - 3 && q[1] - R < y - r && q[1] + R > y - r - fs && q[1] - R > y - R * 3.6) dy = Math.min(dy, q[1] - R + 1); const b: [number, number, number, number] = [x - w / 2 - 3, dy - fs, x + w / 2 + 3, dy]; const td = this.teduh(...b); if (td < .02 || kotak.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; if (td > .3) kotak.push(b); c.globalAlpha = td;
       c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = gelap ? 'rgba(246,243,234,.72)' : 'rgba(14,21,22,.62)'; c.strokeText(trNama(k.n), x, dy - 3.5); c.fillStyle = gelap ? '#2a2822' : besar ? '#cfd8d9' : asia ? '#b9c4c5' : '#a3b0b3'; c.fillText(trNama(k.n), x, dy - 3.5); c.globalAlpha = 1;
     }
   }
@@ -261,6 +261,16 @@ export class Lapis {
     const pd = Math.min(E * .45, 22 + w * 2.2), pudar = (rgb: string, a: number, b0 = 0) => { const gr = c.createRadialGradient(q[0][0], q[0][1], w * .3, q[0][0], q[0][1], pd); gr.addColorStop(0, `rgba(${rgb},${b0})`); gr.addColorStop(.45, `rgba(${rgb},${a * .62})`); gr.addColorStop(1, `rgba(${rgb},${a})`); return gr; };
     c.save(); c.globalAlpha = alfa; c.lineJoin = 'round'; jejak(); c.lineWidth = tebal ? 5 : 2.6; c.strokeStyle = tebal ? pudar('255,255,255', .92) : pudar('7,13,14', this.tema === 1 ? .38 : .6); c.stroke(); c.fillStyle = pudar(rgbDari(warna), 1); c.fill();
     if (jalan >= 0) { const [x, y] = at(E * Math.min(1, jalan)); c.globalAlpha = Math.min(1, (1.25 - jalan) * 4); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 11, 0, 7); c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(8,14,15,.8)'; c.stroke(); }
+    c.restore();
+  }
+  /** Bintang dan nama kota tujuan misi, di atas pion supaya selalu terbaca. */
+  private tandaTujuan() {
+    const { c, K } = this, e = this.hantu?.[this.hantu.length - 1]; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+    for (const q of this.tujuan) {
+      const [x, y] = K.kePx(q.x, q.y); if (x < -40 || y < -40 || x > K.W + 40 || y > K.H + 40) continue; const Y = y - this.D / 2 - 15;
+      c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 4.6 : 10.5; c.lineTo(x + Math.cos(a) * r, Y + Math.sin(a) * r); } c.closePath(); c.lineWidth = 4; c.strokeStyle = 'rgba(7,13,14,.88)'; c.stroke(); c.fillStyle = '#f2c14e'; c.fill();
+      if (e && Math.hypot(e[0] - q.x, e[1] - q.y) < 45) continue; c.font = '700 19px "Barlow Condensed"'; const n = trNama(q.n); c.lineWidth = 5; c.strokeText(n, x, Y - 22); c.fillStyle = '#fff'; c.fillText(n, x, Y - 22);
+    }
     c.restore();
   }
   /** Panah contoh latihan: di atas pion, isi terang bertepi gelap, jari yang berjalan, dan nama kota sasaran yang selalu terbaca. */

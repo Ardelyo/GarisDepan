@@ -11,7 +11,15 @@ const PIHAK: { isi: string; motif: string; aksen: string; peta: [string, string,
 let pihak: number[] | null = null;
 /** @returns apakah ada yang berubah, jadi gambar tersimpan harus dibuat ulang */
 export function aturPihak(p: number[] | null): boolean { if (p === pihak || p && pihak && p.length === pihak.length && p.every((v, i) => v === pihak![i])) return false; pihak = p; return true; }
-const milikPihak = (nat: number) => pihak && nat > 0 ? PIHAK[pihak[nat] ?? 1] : null;
+/** warna pilihan pemain untuk negaranya sendiri di perang bebas; yang pertama berarti warna asli */
+export const WARNA_SENDIRI: { nama: string; isi: string; motif: string; aksen: string; peta: [string, string, string] }[] = [
+  { nama: 'Asli', ...PIHAK[1] }, { nama: 'Biru', isi: '#123e6b', motif: '#4a90cf', aksen: '#6db4f0', peta: ['#1d5587', '#9cc4e4', '#2b6aa3'] }, { nama: 'Hijau', isi: '#1c4a2c', motif: '#5fa56f', aksen: '#86d197', peta: ['#2a6a41', '#a9d3ae', '#37804f'] },
+  { nama: 'Ungu', isi: '#43255f', motif: '#9a6cc4', aksen: '#c39ae8', peta: ['#5c3880', '#ccb4e0', '#6f4798'] }, { nama: 'Kuning', isi: '#5c4408', motif: '#c79a2c', aksen: '#ecc452', peta: ['#80621a', '#e8d28e', '#9b7a24'] },
+];
+let sendiri: { nat: number; w: number } | null = null;
+/** @returns apakah ada yang berubah */
+export function aturWarna(nat: number, w: number): boolean { const b = w > 0 && w < WARNA_SENDIRI.length ? { nat, w } : null; if (b?.nat === sendiri?.nat && b?.w === sendiri?.w) return false; sendiri = b; return true; }
+const milikPihak = (nat: number) => pihak && nat > 0 ? PIHAK[pihak[nat] ?? 1] : sendiri?.nat === nat ? WARNA_SENDIRI[sendiri.w] : null;
 export const aksenPihak = (nat: number) => milikPihak(nat)?.aksen;
 /** warna wilayah di peta: rona pihak, dengan sedikit warna asli supaya dua sekutu tetap bisa dibedakan */
 export function warnaPeta(nat: number, tema: number): string { const n = NEGARA[nat], q = milikPihak(nat); if (!q) return n.w[tema]; const a = parseInt(q.peta[tema].slice(1), 16), b = parseInt(n.w[tema].slice(1), 16); return '#' + [16, 8, 0].map(s => Math.round(((a >> s) & 255) * .8 + ((b >> s) & 255) * .2).toString(16).padStart(2, '0')).join(''); }

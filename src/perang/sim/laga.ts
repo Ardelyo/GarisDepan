@@ -274,7 +274,7 @@ export class Laga {
   tahan(i: number) { const S = this.S; return S.rapuh < 1 && this.s.hari - this.s.M.direbut[i] < S.rapuhLama ? S.rapuh : 1; }
   /** tambahan perlindungan satuan yang diperintahkan menahan di garis yang disiapkan */
   lindung(u: Korps) { return u.nat !== this.bertahan ? 0 : u.jaga && !u.wakil ? this.kubu[this.s.sel(u.x, u.y)] : u.op ? 0 : this.S.sendiri - 1; }
-  kaliLawan() { const q = this.A.sulit ?? [.85, 1, 1.15], v = this.s.sulit; return v < .8 ? q[0] : v < 1.2 ? q[1] : q[2]; }
+  kaliLawan() { const q = this.A.sulit ?? [.85, 1, 1.15], v = this.s.sulit; return (v < .8 ? q[0] : v < 1.2 ? q[1] : q[2]) * (this.s.aturan?.kuat ?? 1); }
   /** pengali korban: menyerang di siang hari berarti terlihat oleh meriam kapal, artileri, dan pesawat */
   terbuka(u: Korps) { return this.A.malam && !this.gelap && u.nat === this.bertahan && this.menyerbu(u) ? this.A.malam.terbuka : 1; }
   /** sedang ikut serangan. Menggores garis pertahanan juga sebuah operasi, tetapi bukan menyerang */ private menyerbu(u: Korps) { return !!u.op && this.s.O.find(o => o.id === u.op)?.jenis !== 'tahan'; }

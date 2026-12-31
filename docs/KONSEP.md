@@ -1,6 +1,6 @@
 # Konsep GARIS DEPAN
 
-Konsep yang berlaku per 31 Desember 2026, versi 0.8.0. Kalau dokumen ini berbeda dengan kode, kodenya yang benar.
+Konsep yang berlaku per 31 Desember 2026, versi 0.9.0. Kalau dokumen ini berbeda dengan kode, kodenya yang benar.
 
 - Cara main dan pemasangan: [README](../README.md).
 - Cara kerja mesin perang: [ANALISIS.md](ANALISIS.md).
@@ -101,6 +101,8 @@ Tawaran "mainkan pertempurannya" dari peta besar ke peta khusus baru usulan, bel
 | Simpan otomatis | Selesai | Satu perang sebelumnya masih bisa dibuka. Bisa disalin ke berkas dan dimuat lagi lewat Setelan. |
 | Bahasa Indonesia dan Inggris | Selesai | Mengikuti bahasa HP, bisa diganti di tengah perang. Terjemahan Inggris belum dibaca penutur asli. Mode klasik tetap Indonesia. |
 | Layar Setelan | Selesai | Bahasa, tiga volume, ukuran tulisan, efek, gerak, warna aman buta warna, 30/60 gambar per detik, tangan kiri, kecepatan awal, jeda otomatis, data |
+| Misi di bola dunia | Selesai | 14 misi dalam lima operasi. Batasnya diukur dengan pemain otomatis, belum dengan orang. |
+| Perang bebas dan Atur perang | Selesai | Enam pengaturan; di Surabaya hanya tiga yang berlaku. Perang yang diatur tidak mencatat rekor. |
 | PWA (main tanpa internet) | Selesai | Belum diverifikasi di HP |
 | APK Android | Sebagian | Bisa dibangun (juga AAB untuk Play). Jalan di emulator Android 14; belum diverifikasi di HP dan belum ada rilis bertag. Tanpa kunci rilis, APK ditandatangani kunci debug. |
 | Web di GitHub Pages | Otomatis | Terbit dari `main` lewat `pages.yml` |
@@ -128,9 +130,9 @@ Menurut [catatan sejarah](riset/sejarah-indonesia.md), tidak semuanya cocok deng
 
 Ambarawa, Bandung, Medan, Palembang, dan Yogyakarta. Belum ada yang dibuat; dari masa ini baru Surabaya. Catatan yang sama menilai Serangan Umum 1 Maret di Yogyakarta bukan perang garis, sehingga perlu bentuk main lain.
 
-### Misi dan perang bebas di bola dunia (0.9)
+### Misi lain
 
-Dipilih langsung di bola dunia menu utama, bukan dari daftar terpisah. Rancangannya di [RENCANA-0.8.md](RENCANA-0.8.md).
+Polandia, Peiping, Hankow, Krembangan, Bataan, serangan malam, perusakan ladang minyak, dan menjepit pasukan. Alasannya belum masuk ada di [RENCANA-0.8.md](RENCANA-0.8.md).
 
 ### Lain-lain
 
